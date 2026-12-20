@@ -1,0 +1,267 @@
+// --- AÇÕES DE GESTÃO (interface + estado): alocação, equipamentos, liderança, mercado, farmácia ---
+
+// --- ALOCAÇÃO DE PESSOAL POR SECTOR (vários profissionais por sector, com rácio) ---
+function renderizarFormularioAlocacao() {
+    const container = document.getElementById('allocation-form');
+    container.innerHTML = '';
+
+    Object.keys(SECTORS).forEach((secId) => {
+        const sec = SECTORS[secId];
+        const alocados = pessoalDoSector(secId);
+        const cheio = alocados.length >= sec.slots;
+        const corRacio = alocados.length === 0 ? 'var(--accent-rose)' : cheio ? 'var(--accent-emerald)' : 'var(--heat-mid)';
+        const elegiveis = state.staff.filter((s) => s.role === sec.papelReq && !s.assignedSector);
+
+        let chips;
+        if (alocados.length) {
+            chips = alocados
+                .map(
+                    (st) => `
+                <span style="display:inline-flex; align-items:center; gap:6px; background:var(--card-bg); border:1px solid var(--border-highlight); border-radius:20px; padding:3px 8px 3px 4px; font-size:0.72rem;">
+                    <span style="width:20px;height:20px;border-radius:50%;overflow:hidden;display:inline-flex;">${gerarPixelAvatarSVG(st.avatarIdx)}</span>
+                    ${st.name.replace(/^(Dra?\.|Enf\.|Tec\.|Aux\.)\s*/, '')} · ${st.exp}%
+                    <button onclick="removerAlocacao(${st.id})" title="Retirar" style="background:none;color:var(--accent-rose);border:none;padding:0 2px;font-weight:800;cursor:pointer;">✕</button>
+                </span>`,
+                )
+                .join('');
+        } else {
+            chips = `<span style="font-size:0.72rem; color:var(--accent-rose);">⚠️ Sem ${sec.papelReq} atribuído</span>`;
+        }
+
+        const equips = equipDoSector(secId);
+        const equipTxt = equips.length ? equips.map((e) => EQUIP_CATALOG[e.tipo].emoji).join(' ') : '—';
+
+        let addBox;
+        if (cheio) {
+            addBox = `<div style="font-size:0.7rem; color:var(--text-muted);">Lotação completa (${sec.slots}/${sec.slots})</div>`;
+        } else if (elegiveis.length) {
+            addBox = `<select onchange="adicionarAlocacao('${secId}', this.value)">
+                <option value="">➕ Adicionar ${sec.papelReq}...</option>
+                ${elegiveis.map((st) => `<option value="${st.id}">${st.name} (${st.spec} · ${st.exp}%)</option>`).join('')}
+            </select>`;
+        } else {
+            addBox = `<div style="font-size:0.7rem; color:var(--text-muted);">Sem ${sec.papelReq}s disponíveis — contrate em Recursos Humanos</div>`;
+        }
+
+        const card = document.createElement('div');
+        card.style.cssText =
+            'background:var(--bg-color); padding:12px; border-radius:8px; border:1px solid var(--border-color); display:flex; flex-direction:column; gap:8px;';
+        card.innerHTML = `
+            <div style="display:flex; justify-content:space-between; align-items:center;">
+                <span style="font-size:0.85rem; font-weight:700; color:var(--accent-cyan);">${sec.nome}</span>
+                <span style="font-size:0.72rem; font-weight:800; color:${corRacio};">${alocados.length}/${sec.slots} ${sec.papelReq}s</span>
+            </div>
+            <div style="font-size:0.7rem; color:var(--text-muted);">${sec.desc}</div>
+            <div style="display:flex; flex-wrap:wrap; gap:6px; align-items:center;">${chips}</div>
+            <div style="font-size:0.7rem; color:var(--text-muted);">🛠️ Equipamento: ${equipTxt}</div>
+            ${addBox}
+        `;
+        container.appendChild(card);
+    });
+
+    renderizarEquipamentos();
+}
+
+function adicionarAlocacao(sectorId, staffId) {
+    if (!staffId) return;
+    const st = state.staff.find((s) => s.id === parseInt(staffId));
+    const sec = SECTORS[sectorId];
+    if (!st || !sec) return;
+    if (st.role !== sec.papelReq) {
+        mostrarToast(`⚠️ Apenas ${sec.papelReq}s podem ir para este sector!`);
+        return;
+    }
+    if (pessoalDoSector(sectorId).length >= sec.slots) {
+        mostrarToast('⚠️ Sector com lotação completa!');
+        return;
+    }
+    st.assignedSector = sectorId;
+    mostrarToast(`📌 ${st.name} → ${sec.nome}`);
+    renderizarFormularioAlocacao();
+    atualizarUI();
+}
+
+function removerAlocacao(staffId) {
+    const st = state.staff.find((s) => s.id === parseInt(staffId));
+    if (st) {
+        st.assignedSector = null;
+        mostrarToast(`↩️ ${st.name} retirado do sector.`);
+    }
+    renderizarFormularioAlocacao();
+    atualizarUI();
+}
+
+// --- EQUIPAMENTOS: LOJA, INVENTÁRIO E ALOCAÇÃO A SECTORES ---
+function renderizarEquipamentos() {
+    const shop = document.getElementById('equip-shop');
+    const inv = document.getElementById('equip-inventory');
+    if (!shop || !inv) return;
+    shop.innerHTML = '';
+    inv.innerHTML = '';
+
+    Object.keys(EQUIP_CATALOG).forEach((tipo) => {
+        const eq = EQUIP_CATALOG[tipo];
+        const nOwned = state.equipment.filter((e) => e.tipo === tipo).length;
+        const row = document.createElement('div');
+        row.style.cssText =
+            'background:var(--bg-color); padding:10px; border-radius:8px; border:1px solid var(--border-color); display:flex; justify-content:space-between; align-items:center; gap:8px;';
+        row.innerHTML = `
+            <div>
+                <strong style="font-size:0.8rem;">${eq.emoji} ${eq.nome}</strong>
+                <div style="font-size:0.7rem; color:var(--text-muted);">${eq.desc} · possui ${nOwned}</div>
+            </div>
+            <button class="btn-secondary" style="padding:6px 10px; font-size:0.72rem;" onclick="comprarEquipamento('${tipo}')">€${eq.custo.toLocaleString()}</button>
+        `;
+        shop.appendChild(row);
+    });
+
+    if (!state.equipment.length) {
+        inv.innerHTML =
+            '<div style="font-size:0.72rem; color:var(--text-muted);">Ainda não há equipamento. Compre acima e depois aloque a um sector.</div>';
+        return;
+    }
+    state.equipment.forEach((e) => {
+        const eq = EQUIP_CATALOG[e.tipo];
+        const opts = eq.sectores
+            .map((sid) => `<option value="${sid}" ${e.sector === sid ? 'selected' : ''}>${SECTORS[sid].nome}</option>`)
+            .join('');
+        const row = document.createElement('div');
+        row.style.cssText =
+            'background:var(--bg-color); padding:8px 10px; border-radius:8px; border:1px solid var(--border-color); display:flex; justify-content:space-between; align-items:center; gap:8px;';
+        row.innerHTML = `
+            <span style="font-size:0.78rem;">${eq.emoji} ${eq.nome}</span>
+            <select style="width:auto; padding:4px 8px; font-size:0.72rem;" onchange="alocarEquipamento(${e.id}, this.value)">
+                <option value="">— Por alocar —</option>
+                ${opts}
+            </select>
+        `;
+        inv.appendChild(row);
+    });
+}
+
+function comprarEquipamento(tipo) {
+    const eq = EQUIP_CATALOG[tipo];
+    if (!eq) return;
+    if (state.budget < eq.custo) {
+        mostrarToast('⚠️ Saldo insuficiente!');
+        return;
+    }
+    state.budget -= eq.custo;
+    state.equipment.push({ id: state.equipSeq++, tipo, sector: null });
+    mostrarToast(`🛒 ${eq.nome} adquirido. Aloque-o a um sector.`);
+    logConsole(`🛠️ Equipamento adquirido: ${eq.nome} (€${eq.custo.toLocaleString()}).`, 'success');
+    renderizarFormularioAlocacao();
+    atualizarUI();
+}
+
+function alocarEquipamento(equipId, sectorId) {
+    const e = state.equipment.find((x) => x.id === equipId);
+    if (!e) return;
+    const eq = EQUIP_CATALOG[e.tipo];
+    if (sectorId && !eq.sectores.includes(sectorId)) {
+        mostrarToast('⚠️ Este equipamento não pode ir para esse sector!');
+        renderizarFormularioAlocacao();
+        return;
+    }
+    e.sector = sectorId || null;
+    recalcularCapacidades();
+    mostrarToast(sectorId ? `🔧 ${eq.nome} → ${SECTORS[sectorId].nome}` : `📦 ${eq.nome} devolvido ao inventário`);
+    renderizarFormularioAlocacao();
+    atualizarUI();
+}
+
+// --- LIDERANÇA & ESCALAS ---
+function atualizarSelectsLideranca() {
+    const selMed = document.getElementById('select-chefe-medico');
+    const selEnf = document.getElementById('select-chefe-enfermeiro');
+
+    selMed.innerHTML = '<option value="">-- Nenhum Chefe Ativo --</option>';
+    selEnf.innerHTML = '<option value="">-- Nenhum Chefe Ativo --</option>';
+
+    state.staff
+        .filter((s) => s.role === 'medico')
+        .forEach((m) => {
+            selMed.innerHTML += `<option value="${m.id}" ${state.chiefDoctorId === m.id ? 'selected' : ''}>${m.name} (${m.spec})</option>`;
+        });
+
+    state.staff
+        .filter((s) => s.role === 'enfermeiro')
+        .forEach((e) => {
+            selEnf.innerHTML += `<option value="${e.id}" ${state.chiefNurseId === e.id ? 'selected' : ''}>${e.name} (${e.spec})</option>`;
+        });
+}
+
+function atribuirChefe(tipo, id) {
+    const val = id ? parseInt(id) : null;
+    if (tipo === 'medico') {
+        state.chiefDoctorId = val;
+        document.getElementById('desc-chefe-medico').innerText = val ? 'Bónus: +15% Eficácia nas salas críticas' : 'Bónus atual: Nenhum';
+    } else {
+        state.chiefNurseId = val;
+        document.getElementById('desc-chefe-enfermeiro').innerText = val
+            ? 'Bónus: -20% Tempo de Triagem de Manchester'
+            : 'Bónus atual: Nenhum';
+    }
+    mostrarToast('👑 Líder de equipa atualizado com sucesso!');
+}
+
+function mudarEstrategiaEscala(grupo, valor) {
+    if (grupo === 'medicos') state.strategyDoctors = valor;
+    if (grupo === 'enfermeiros') state.strategyNurses = valor;
+    mostrarToast(`🕒 Estratégia de descanso para ${grupo} alterada.`);
+}
+
+// --- MERCADO & RECURSOS HUMANOS ---
+function renderizarMercado() {
+    const list = document.getElementById('market-list');
+    list.innerHTML = '';
+    state.market.forEach((c) => {
+        const item = document.createElement('div');
+        item.className = 'staff-card';
+        item.innerHTML = `
+            <div class="pixel-avatar">${gerarPixelAvatarSVG(c.avatarIdx)}</div>
+            <div class="staff-info">
+                <div class="staff-header">
+                    <span>${c.name}</span>
+                    <span style="color:var(--accent-emerald);">€${c.salary}/turno</span>
+                </div>
+                <div class="staff-stats">
+                    <span>Papel: ${c.role.toUpperCase()} • ${c.spec}</span>
+                    <span>Exp: ${c.exp}%</span>
+                </div>
+                <button class="btn-success" style="margin-top:6px; padding:4px 8px; font-size:0.75rem;" onclick="contratarProfissional(${c.id})">➕ Contratar (€${(c.salary * 3).toLocaleString()})</button>
+            </div>
+        `;
+        list.appendChild(item);
+    });
+}
+
+function contratarProfissional(id) {
+    const idx = state.market.findIndex((m) => m.id === id);
+    if (idx === -1) return;
+    const p = state.market[idx];
+    const custoRecrutamento = p.salary * 3; // taxa única de recrutamento
+    if (state.budget < custoRecrutamento) {
+        mostrarToast('⚠️ Saldo insuficiente para o recrutamento!');
+        return;
+    }
+    state.budget -= custoRecrutamento;
+    state.market.splice(idx, 1);
+    state.staff.push({ ...p, fatigue: 0, assignedSector: null });
+    mostrarToast(`🤝 Contratado(a): ${p.name} (recrutamento €${custoRecrutamento.toLocaleString()})`);
+    logConsole(`🤝 Novo profissional contratado: ${p.name} (${p.role}).`, 'success');
+    renderizarMercado();
+    atualizarUI();
+}
+
+// --- FARMÁCIA ---
+function reabastecerFarmacia() {
+    if (state.budget >= 15000) {
+        state.budget -= 15000;
+        state.upgrades.pharmaStock = 100;
+        mostrarToast('💊 Stock da Farmácia 100% Reabastecido!');
+        atualizarUI();
+    } else {
+        mostrarToast('⚠️ Saldo insuficiente!');
+    }
+}

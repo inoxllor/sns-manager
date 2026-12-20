@@ -1,0 +1,26 @@
+// Dados: eventos aleatórios que podem acontecer em cada passo de 15 minutos.
+// São testados por ordem; cada um tem a sua probabilidade e só acontece um por passo.
+// aplicar(state) altera o estado; texto e tipo vão para a consola
+// (tipo: 'alert', 'warn' ou 'success').
+
+const EVENTOS = [
+    {
+        id: 'acidente-multiplo',
+        probabilidade: 0.04,
+        texto: '🚨 Acidente Rodoviário Múltiplo! Entrada súbita de 4 doentes críticos.',
+        tipo: 'alert',
+        aplicar(s) {
+            s.rooms.reanima.current = Math.min(s.rooms.reanima.max, s.rooms.reanima.current + 2);
+            s.rooms.laranja.current = Math.min(s.rooms.laranja.max, s.rooms.laranja.current + 2);
+        },
+    },
+    {
+        id: 'inspecao-igas',
+        probabilidade: 0.02,
+        texto: '🔍 Inspeção da IGAS realizada ao serviço de urgência. Avaliação positiva!',
+        tipo: 'success',
+        aplicar(s) {
+            s.reputation = Math.min(100, s.reputation + 2);
+        },
+    },
+];
