@@ -1,0 +1,50 @@
+name: Equilíbrio PR
+
+# Compara a simulação de 20 turnos entre a base (main) e o PR em várias sementes
+# e publica um único comentário atualizado com os deltas. Não usa IA nem API keys.
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
+    paths:
+      - "js/**"
+      - "data/**"
+      - "tools/simular.js"
+      - "tools/carregar-jogo.js"
+      - "tools/comparar-simulacao.js"
+      - ".github/workflows/equilibrio-pr.yml"
+
+permissions:
+  contents: read
+  pull-requests: write
+
+# Um push novo no mesmo PR cancela a comparação anterior.
+concurrency:
+  group: equilibrio-pr-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  comparar:
+    # Só corre em PRs do próprio repositório (não forks) e fora de rascunho.
+    if: >-
+      github.event.pull_request.head.repo.full_name == github.repository &&
+      !github.event.pull_request.draft
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Checkout do PR
+        uses: actions/checkout@v5
+      - name: Checkout da base
+        uses: actions/checkout@v5
+        with:
+          ref: ${{ github.event.pull_request.base.sha }}
+          path: _base
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+      - name: Comparar simulação (base vs. PR)
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          PR_NUMERO: ${{ github.event.pull_request.number }}
+          PR_SHA: ${{ github.event.pull_request.head.sha }}
+          PR_BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: node tools/comparar-simulacao.js --base-dir _base --pr-dir .
