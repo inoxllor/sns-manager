@@ -48,6 +48,11 @@ const PASSO_AMP = 0.18; // amplitude vertical da passada (muito subtil)
 
 const TOQUE_RAIO = 3.2; // distância (% do mapa) a que um profissional "toca" um doente
 const TOQUE_TIMEOUT = 7000; // ms máximos que um doente espera pelo toque antes de transitar na mesma
+// O limite acompanha a velocidade: a 4× um passo de 15 min dura 250 ms e o doente não pode
+// ficar várias horas simuladas na sala depois de o motor lhe ter dado alta.
+function limiteToque() {
+    return Math.min(TOQUE_TIMEOUT, Math.max(300, state.speed * 1.5));
+}
 const mapPatients = [];
 let mapStaff = [];
 let mapInit = false;
@@ -502,7 +507,7 @@ function loopMapa(ts) {
         for (let i = mapPatients.length - 1; i >= 0; i--) {
             const p = mapPatients[i];
             // Limite de segurança: se ninguém o tocar a tempo, transita na mesma
-            if (p.pendente && ts - p.pendenteDesde > TOQUE_TIMEOUT) libertarDoente(p);
+            if (p.pendente && ts - p.pendenteDesde > limiteToque()) libertarDoente(p);
             const legDone = atualizarAgente(p, ts);
             if (p.el) posicionar(p.el, p.x + (p.ox || 0), p.y + (p.oy || 0));
             if (!legDone) continue;

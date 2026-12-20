@@ -28,6 +28,7 @@ Este ficheiro é a regra comum para Claude, Copilot, OpenCode, Codex, Jules e An
 | `sns-manager.html` / `sns-manager.css` | estrutura e estilos |
 | `tools/carregar-jogo.js` | carrega o motor no Node para testes |
 | `tools/simular.js` | simula turnos e imprime um resumo em texto |
+| `tools/testar-browser.js` | teste de fumo da interface no Chromium (Playwright); não corre no CI |
 | `tools/revisao-ia.js` | revisão automática de PRs por Gemini, Groq e OpenRouter (corre no Actions) |
 | `docs/decisoes.md` | decisões de design já tomadas (não rediscutir) |
 
@@ -56,7 +57,9 @@ npm run simular      # 20 turnos com semente 1; opções: -- --turnos 10 --semen
 npx biome check --write .   # formatar e corrigir estilo antes de cada commit
 ```
 
-Antes de entregar: `npm test` e `npx biome ci .` sem erros. Se mudares o equilíbrio,
+Antes de entregar: `npm test` e `npx biome ci .` sem erros. Se mexeres na interface,
+corre também `npm run testar:browser` (se o Playwright existir na máquina) ou abre o jogo
+no browser e confirma que a consola não tem erros. Se mudares o equilíbrio,
 mostra o resumo de `npm run simular` antes e depois.
 
 ## Fluxo de trabalho
