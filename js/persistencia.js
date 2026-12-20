@@ -16,6 +16,15 @@ function aplicarCompatibilidade(s) {
     return s;
 }
 
+// Identificadores de temporizadores não sobrevivem a um reload do browser.
+// Mantém a indicação de turno em curso para que o temporizador seja recriado.
+function prepararRetomaTurno(s) {
+    const retomar = s.shiftRunning === true;
+    s.timerId = null;
+    s.pausado = false;
+    return retomar;
+}
+
 // automatico = true: gravação no fim de cada turno, sem toast (o relatório do turno já tem um)
 function salvarJogo(automatico = false) {
     try {
@@ -31,14 +40,25 @@ function salvarJogo(automatico = false) {
 function carregarJogoSalvo() {
     const saved = localStorage.getItem('sns_manager_save');
     if (saved) {
+        if (state.timerId) clearInterval(state.timerId); // evita dois temporizadores ao carregar durante um turno
         Object.assign(state, JSON.parse(saved));
         aplicarCompatibilidade(state);
+        const retomarTurno = prepararRetomaTurno(state);
+        pausaManual = false;
         setAutoFluxo(state.autoAbrirFluxo); // sincroniza preferência persistente
         aplicarPreferenciaAutoFluxo(); // atualiza a checkbox no ecrã
         recalcularCapacidades();
         mudarTema(state.theme || 'theme-comando');
         document.getElementById('main-menu-overlay').style.display = 'none';
+        const btnStart = document.getElementById('btn-start');
+        if (btnStart) btnStart.disabled = retomarTurno;
+        const btnPausa = document.getElementById('btn-pausa');
+        if (btnPausa) {
+            btnPausa.classList.remove('active');
+            btnPausa.setAttribute('aria-pressed', 'false');
+        }
         atualizarUI();
+        if (retomarTurno) state.timerId = setInterval(tickSimulacao, state.speed);
         mostrarToast('📂 Jogo Carregado com Sucesso!');
     } else {
         mostrarToast('⚠️ Nenhum jogo salvo encontrado!');

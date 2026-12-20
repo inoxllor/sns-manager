@@ -1,4 +1,13 @@
 // --- MENU, AJUDA, FERRAMENTAS DE TESTE NO JOGO E ARRANQUE ---
+// Página de apoio ao jogo (Buy Me a Coffee). Trocar só aqui: vale para todos os botões .btn-cafe.
+const LINK_BUY_ME_A_COFFEE = 'https://buymeacoffee.com/inoxllor';
+
+function prepararBotoesCafe() {
+    for (const botao of document.querySelectorAll('.btn-cafe')) {
+        botao.href = LINK_BUY_ME_A_COFFEE;
+    }
+}
+
 // --- MENU & SALVAGUARDA DE JOGO ---
 function iniciarNovoJogo() {
     state.directorName = document.getElementById('input-director-name').value || 'Dr. Henrique Vasconcelos';
@@ -42,6 +51,7 @@ function simularVagaDoentes() {
 
 // Inicialização imediata ao carregar a página
 window.onload = () => {
+    prepararBotoesCafe();
     inicializarPickerAvatares();
     aplicarPreferenciaAutoFluxo();
     atualizarUI();
