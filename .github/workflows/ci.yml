@@ -4,6 +4,7 @@ on:
   push:
     branches: [main]
   pull_request:
+  workflow_dispatch:
 
 jobs:
   testes:
@@ -21,3 +22,33 @@ jobs:
         run: npm test
       - name: Simulação de 20 turnos
         run: npm run simular
+
+  # Publica o jogo no GitHub Pages, só em main e só depois de os testes passarem.
+  # Em Settings → Pages, a Source tem de ser "GitHub Actions".
+  publicar:
+    needs: testes
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    concurrency:
+      group: pages
+      cancel-in-progress: false
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Preparar o site (só os ficheiros do jogo)
+        run: |
+          mkdir _site
+          cp -r index.html sns-manager.html sns-manager.css js data _site/
+          touch _site/.nojekyll
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+      - id: deploy
+        uses: actions/deploy-pages@v4

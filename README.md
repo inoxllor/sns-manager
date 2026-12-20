@@ -6,7 +6,7 @@ O jogador gere pessoal, equipamentos, farmácia e lideranças de um serviço de 
 
 ## Como jogar
 
-**Jogar online:** https://inoxllor.github.io/sns-manager/ (GitHub Pages, publicado a partir de `main`).
+**Jogar online:** https://inoxllor.github.io/sns-manager/ (GitHub Pages, publicado pelo GitHub Actions sempre que `main` muda e os testes passam).
 
 O jogo é feito só com HTML, CSS e JavaScript, sem dependências nem passo de compilação. Para jogar localmente:
 
