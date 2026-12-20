@@ -23,6 +23,7 @@ function carregarJogoSalvo() {
         setAutoFluxo(state.autoAbrirFluxo); // sincroniza preferência persistente
         aplicarPreferenciaAutoFluxo(); // atualiza a checkbox no ecrã
         recalcularCapacidades();
+        mudarTema(state.theme || 'theme-comando');
         document.getElementById('main-menu-overlay').style.display = 'none';
         atualizarUI();
         mostrarToast('📂 Jogo Carregado com Sucesso!');

@@ -1,12 +1,15 @@
 <!DOCTYPE html>
-<html lang="pt">
+<html lang="pt-PT">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>SNS Manager - Centro Tático de Urgências Hospitalares</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <!-- Fonte opcional: sem internet, usa a fonte do sistema -->
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500;600&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap">
     <link rel="stylesheet" href="sns-manager.css">
 </head>
-<body class="theme-cyberpunk">
+<body class="theme-comando">
 
 <div id="toast-container"></div>
 
@@ -35,6 +38,7 @@
 
             <label style="font-size:0.8rem; font-weight:700; color:var(--text-muted);">TEMA VISUAL INICIAL:</label>
             <select id="select-theme" onchange="mudarTema(this.value)">
+                <option value="theme-comando">Sala de Comando (escuro, recomendado)</option>
                 <option value="theme-cyberpunk">Cyberpunk / Dark Mode Moderno</option>
                 <option value="theme-hospital">Clássico Hospitalar (Clean Light)</option>
                 <option value="theme-retro">Retro Arcade 8-Bit</option>
@@ -113,98 +117,165 @@
     </div>
 </div>
 
-<div class="container">
-    <header>
-        <div class="title-area">
-            <div id="director-avatar-display" class="pixel-avatar" style="width:48px; height:48px;"></div>
-            <div>
-                <h1 id="hospital-name-display">🏥 SNS Manager</h1>
-                <p><span id="director-name-display" style="color:var(--accent-emerald); font-weight:700;">Diretor</span> • Serviço de Urgência Geral</p>
+<div class="app">
+    <!-- MENU LATERAL (substitui os separadores no topo) -->
+    <nav class="sidebar" aria-label="Navegação principal">
+        <div class="brand">
+            <div id="director-avatar-display" class="pixel-avatar"></div>
+            <div class="brand-text">
+                <div id="hospital-name-display" class="brand-hospital">SNS Manager</div>
+                <div id="director-name-display" class="brand-director">Diretor</div>
             </div>
         </div>
-        <div class="badge-group">
-            <div class="badge">💰 Saldo: <span id="b-val" style="color:var(--accent-emerald);">€500.000</span></div>
-            <div class="badge">⭐ Reputação: <span id="rep-val" style="color:var(--accent-cyan);">100%</span></div>
-            <div class="badge">🏆 Pos. Liga: <span id="ranking-pos-val" style="color:var(--accent-indigo);">1º</span></div>
-            <div class="badge">⏱️ Turno: <span id="t-val" style="color:var(--accent-indigo);">00:00 / 12:00</span> (<span id="turno-tipo" style="color:var(--accent-emerald);">Dia</span>)</div>
 
-            <div class="badge" style="gap:4px;">
-                ⚡ Vel:
-                <select id="sim-speed" onchange="alterarVelocidade(this.value)" style="width: auto; padding: 2px 6px; font-size: 0.75rem;">
-                    <option value="1000">1x</option>
-                    <option value="500">2x</option>
-                    <option value="250">4x</option>
-                </select>
-            </div>
+        <div class="nav-list">
+            <button class="tab-btn active" onclick="switchTab('simulacao')">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h4l3-8 4 16 3-8h4"/></svg>Urgência ao vivo
+            </button>
+            <button class="tab-btn" onclick="switchTab('tactical')">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 12h18M12 3v18"/></svg>Mapa tático
+            </button>
+            <button class="tab-btn" onclick="switchTab('lideranca')">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="4"/><path d="M2 21c0-4 3-6 7-6s7 2 7 6M17 11a3 3 0 1 0 0-6M22 21c0-3-2-5-5-5"/></svg>Liderança e escalas
+            </button>
+            <button class="tab-btn" onclick="switchTab('mercado')">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m21 21-5-5"/></svg>Recrutamento
+            </button>
+            <button class="tab-btn" onclick="switchTab('alocacao')">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16v12H4zM9 7V4h6v3"/></svg>Alocação e equipamentos
+            </button>
+            <button class="tab-btn" onclick="switchTab('ranking')">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0z"/></svg>Liga SNS
+            </button>
+            <button class="tab-btn" onclick="switchTab('testes')">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3h6M10 3v6l-5 10h14l-5-10V3"/></svg>Testes
+            </button>
+        </div>
 
-            <select id="theme-selector-ingame" onchange="mudarTema(this.value)" style="width: auto; padding: 6px 10px; font-size: 0.75rem;">
+        <div class="sidebar-footer">
+            <label class="sidebar-label" for="theme-selector-ingame">Tema</label>
+            <select id="theme-selector-ingame" onchange="mudarTema(this.value)">
+                <option value="theme-comando">Sala de Comando</option>
                 <option value="theme-cyberpunk">Cyberpunk</option>
                 <option value="theme-hospital">Clean Light</option>
                 <option value="theme-retro">Retro 8-Bit</option>
                 <option value="theme-emerald">Esmeralda</option>
             </select>
-            <button class="btn-secondary" style="padding:6px 12px; font-size:0.75rem;" onclick="salvarJogo()">💾 Guardar</button>
-            <button class="btn-secondary" style="padding:6px 12px; font-size:0.9rem; font-weight:800;" onclick="abrirAjuda()" title="Ajuda / Regras do jogo">❓</button>
-            <button class="btn-secondary" style="padding:6px 12px; font-size:0.75rem;" onclick="abrirMenuInicial()">⚙️ Menu</button>
+            <div class="sidebar-actions">
+                <button class="btn-secondary" onclick="salvarJogo()">Guardar</button>
+                <button class="btn-secondary" onclick="abrirAjuda()" aria-label="Ajuda e regras do jogo">?</button>
+                <button class="btn-secondary" onclick="abrirMenuInicial()">Menu</button>
+            </div>
         </div>
-    </header>
+    </nav>
 
-    <div class="tabs">
-        <button class="tab-btn active" onclick="switchTab('simulacao')">🔥 Heatmap & Operações</button>
-        <button class="tab-btn" onclick="switchTab('tactical')">⚽ Fluxo Tático Avançado</button>
-        <button class="tab-btn" onclick="switchTab('lideranca')">👑 Liderança & Escalas</button>
-        <button class="tab-btn" onclick="switchTab('mercado')">💼 Recursos Humanos</button>
-        <button class="tab-btn" onclick="switchTab('alocacao')">📌 Alocação & Equipamentos</button>
-        <button class="tab-btn" onclick="switchTab('testes')">🧪 Suíte de Testes</button>
-        <button class="tab-btn" onclick="switchTab('ranking')">🏆 Liga SNS & Ranking</button>
-    </div>
+    <div class="app-main">
+        <!-- CABEÇALHO: relógio do turno, velocidade e indicadores -->
+        <header class="topbar">
+            <div class="clock-block">
+                <div class="clock-row">
+                    <span id="t-val" class="clock-time">00:00 / 12:00</span>
+                    <span class="clock-label">Turno de <span id="turno-tipo">dia</span></span>
+                </div>
+                <div class="clock-progress"><div id="shift-progress-fill" class="clock-progress-fill"></div></div>
+            </div>
+            <div class="speed-group" role="group" aria-label="Velocidade da simulação">
+                <button id="btn-pausa" class="speed-btn" onclick="alternarPausa()" aria-label="Pausa" aria-pressed="false">❚❚</button>
+                <button class="speed-btn active" data-speed="1000" onclick="alterarVelocidade(1000)">1×</button>
+                <button class="speed-btn" data-speed="500" onclick="alterarVelocidade(500)">2×</button>
+                <button class="speed-btn" data-speed="250" onclick="alterarVelocidade(250)">4×</button>
+            </div>
+            <div class="kpis">
+                <div class="kpi"><span class="kpi-label">Saldo</span><span id="b-val" class="kpi-value kpi-good">€500.000</span></div>
+                <div class="kpi"><span class="kpi-label">Reputação</span><span id="rep-val" class="kpi-value">100%</span></div>
+                <div class="kpi"><span class="kpi-label">Liga</span><span id="ranking-pos-val" class="kpi-value">1º</span></div>
+                <div class="kpi"><span class="kpi-label">Altas no turno</span><span id="kpi-altas" class="kpi-value">0</span></div>
+            </div>
+        </header>
 
-    <!-- TAB 1: HEATMAP & OPERAÇÕES -->
+        <div class="app-content">
+    <!-- TAB 1: URGÊNCIA AO VIVO -->
     <div id="tab-simulacao" class="tab-content active">
-        <div class="grid-2">
-            <div class="card">
-                <div class="card-header"><span>🔥 Heatmap de Ocupação das Salas</span></div>
+        <div class="ops-layout">
+            <div class="ops-main">
+                <div class="section-head">
+                    <h2>Salas por prioridade (Manchester)</h2>
+                    <span>Aloca pessoal em <a href="#" onclick="switchTab('alocacao'); return false;">Alocação e equipamentos</a></span>
+                </div>
                 <div class="heatmap-grid">
                     <div class="room-card" id="room-reanima">
-                        <div class="room-title"><span>🚨 Reanimação</span><span id="cap-reanima">0/2</span></div>
-                        <div class="room-stats"><span>Críticos</span><span id="pct-reanima">0%</span></div>
-                        <div class="heat-indicator"><div class="heat-fill" id="heat-reanima"></div></div>
+                        <div class="room-title"><span><i class="tri-dot tri-reanima"></i>Reanimação</span><span id="cap-reanima" class="room-cap">0/2</span></div>
+                        <div class="heat-indicator"><div class="heat-fill tri-reanima" id="heat-reanima"></div></div>
+                        <div class="room-stats">
+                            <div>Ocupação<b id="pct-reanima">0%</b></div>
+                            <div>Prioridade<b>Emergente</b></div>
+                            <div>Equipa<b id="equipa-reanima">0</b></div>
+                        </div>
                     </div>
                     <div class="room-card" id="room-laranja">
-                        <div class="room-title"><span>🟧 Laranjas</span><span id="cap-laranja">0/6</span></div>
-                        <div class="room-stats"><span>Muito Urgente</span><span id="pct-laranja">0%</span></div>
-                        <div class="heat-indicator"><div class="heat-fill" id="heat-laranja"></div></div>
+                        <div class="room-title"><span><i class="tri-dot tri-laranja"></i>Laranjas</span><span id="cap-laranja" class="room-cap">0/6</span></div>
+                        <div class="heat-indicator"><div class="heat-fill tri-laranja" id="heat-laranja"></div></div>
+                        <div class="room-stats">
+                            <div>Ocupação<b id="pct-laranja">0%</b></div>
+                            <div>Prioridade<b>Muito urgente</b></div>
+                            <div>Equipa<b id="equipa-laranja">0</b></div>
+                        </div>
                     </div>
                     <div class="room-card" id="room-amarelo">
-                        <div class="room-title"><span>🟨 Amarelos</span><span id="cap-amarelo">0/12</span></div>
-                        <div class="room-stats"><span>Urgente</span><span id="pct-amarelo">0%</span></div>
-                        <div class="heat-indicator"><div class="heat-fill" id="heat-amarelo"></div></div>
+                        <div class="room-title"><span><i class="tri-dot tri-amarelo"></i>Amarelos</span><span id="cap-amarelo" class="room-cap">0/12</span></div>
+                        <div class="heat-indicator"><div class="heat-fill tri-amarelo" id="heat-amarelo"></div></div>
+                        <div class="room-stats">
+                            <div>Ocupação<b id="pct-amarelo">0%</b></div>
+                            <div>Prioridade<b>Urgente</b></div>
+                            <div>Equipa<b id="equipa-amarelo">0</b></div>
+                        </div>
                     </div>
                     <div class="room-card" id="room-verde">
-                        <div class="room-title"><span>🟩 Verdes</span><span id="cap-verde">0/20</span></div>
-                        <div class="room-stats"><span>Pouco Urgente</span><span id="pct-verde">0%</span></div>
-                        <div class="heat-indicator"><div class="heat-fill" id="heat-verde"></div></div>
+                        <div class="room-title"><span><i class="tri-dot tri-verde"></i>Verdes</span><span id="cap-verde" class="room-cap">0/20</span></div>
+                        <div class="heat-indicator"><div class="heat-fill tri-verde" id="heat-verde"></div></div>
+                        <div class="room-stats">
+                            <div>Ocupação<b id="pct-verde">0%</b></div>
+                            <div>Prioridade<b>Pouco urgente</b></div>
+                            <div>Equipa<b id="equipa-verde">0</b></div>
+                        </div>
                     </div>
                 </div>
 
-                <div style="margin-top: 10px;">
-                    <button id="btn-start" style="width:100%;" onclick="iniciarTurno()">▶️ Iniciar Turno de 12 Horas</button>
-                    <label style="display:flex; align-items:center; gap:8px; margin-top:8px; font-size:0.78rem; color:var(--text-muted); cursor:pointer;">
-                        <input type="checkbox" id="chk-auto-fluxo" style="width:auto; cursor:pointer;" onchange="setAutoFluxo(this.checked)">
-                        Abrir automaticamente o separador Fluxo Tático ao iniciar o turno
-                    </label>
+                <div class="card">
+                    <div class="card-header"><span>Fluxo do doente</span></div>
+                    <div class="flow-strip">
+                        <div class="flow-step"><span>Admissão</span><b id="ops-admissao">0</b></div>
+                        <div class="flow-step"><span>Triagem</span><b id="ops-triagem">0</b></div>
+                        <div class="flow-step"><span>Em tratamento</span><b id="ops-urgencia">0</b></div>
+                        <div class="flow-step"><span>Altas no turno</span><b id="ops-altas" class="kpi-good">0</b></div>
+                        <div class="flow-step"><span>Internados</span><b id="ops-internados">0</b></div>
+                        <div class="flow-step"><span>Críticos perdidos</span><b id="ops-perdidos">0</b></div>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-header"><span>Equipa de serviço</span><a href="#" onclick="switchTab('lideranca'); return false;">Ver escalas</a></div>
+                    <div id="active-staff" class="staff-grid"></div>
                 </div>
             </div>
 
-            <div class="card">
-                <div class="card-header"><span>🩺 Equipa Escalada & Cansaço</span></div>
-                <div id="active-staff" style="display:flex; flex-direction:column; gap:10px; max-height:280px; overflow-y:auto;"></div>
-            </div>
-        </div>
-
-        <div class="card">
-            <div class="card-header"><span>📜 Consola de Ocorrências, Catástrofes & Inspeções IGAS</span></div>
-            <div class="console-box" id="console-log"></div>
+            <aside class="ops-side">
+                <section class="card turno-card">
+                    <button id="btn-start" onclick="iniciarTurno()">▶ Iniciar turno de 12 horas</button>
+                    <label class="check-label">
+                        <input type="checkbox" id="chk-auto-fluxo" onchange="setAutoFluxo(this.checked)">
+                        Abrir o mapa tático ao iniciar o turno
+                    </label>
+                </section>
+                <section class="card">
+                    <div class="card-header"><span>Alertas</span><span id="ops-alertas-n" class="alert-count">0</span></div>
+                    <ul id="ops-alertas" class="alert-list"></ul>
+                </section>
+                <section class="card log-card">
+                    <div class="card-header"><span>Registo do turno</span></div>
+                    <div class="console-box" id="console-log"></div>
+                </section>
+            </aside>
         </div>
     </div>
 
@@ -439,6 +510,8 @@ var(--border-highlight); border-radius:10px; padding:15px; display:flex; flex-di
                 </div>
             </div>
         </div>
+    </div>
+</div>
     </div>
 </div>
 
