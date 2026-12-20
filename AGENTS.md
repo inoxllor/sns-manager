@@ -35,6 +35,7 @@ Este ficheiro é a regra comum para Claude, Copilot, OpenCode, Codex, Jules e An
 
 - Português de Portugal em código, comentários, textos do jogo e commits.
 - Scripts clássicos (sem `import`/`export`, sem módulos ES): funcionam em `file://`.
+  Esta regra é para `js/` e `data/`; `tools/` e `tests/` correm no Node e usam `require`/`module.exports`.
   Tudo é global; a ordem dos `<script>` no HTML importa (dados → motor → interface).
   Um ficheiro novo em `js/` ou `data/` tem de entrar no HTML; se for do motor, também em
   `FICHEIROS_MOTOR` (`tools/carregar-jogo.js`), pela mesma ordem. Há um teste que verifica.
