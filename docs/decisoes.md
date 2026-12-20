@@ -23,3 +23,10 @@ Lista curta para não voltar a discutir. Acrescentar uma linha por decisão nova
   noite (20h), com afluência por hora. A farmácia gasta stock por doente. Tempos médios por cor pela lei de Little
   (minutos acumulados ÷ saídas), sem seguir doentes individuais. Mercado renova-se no fecho do turno. Gravação
   automática só no fim do turno (estado consistente). Números em `js/config.js`.
+- 2026-12-20: Fase 2 (gabinete do diretor): assuntos com escolhas em `data/assuntos.js` chegam no fecho do turno; sem
+  decisão até ao prazo aplica-se a opção por omissão. Os efeitos temporários são `state.modificadores`
+  (afluência, ritmo, fadiga, salários, receita), lidos pelo motor com `modificador(tipo, sector)`.
+- 2026-12-20: Fase 3 (escalas), RG escolheu "margem pequena": sem gestão o lucro fica perto de zero. Salário pago por
+  turno de serviço; folga e baixa não se pagam. Quem trabalhou recupera 70% da fadiga entre turnos (folga: 100%).
+  Mais de 9 turnos de serviço em 14 = horas extra a 150%. Fadiga acima de 75 no fim do turno dá risco de baixa.
+  Tarefeiros por um turno, caros. Custos de funcionamento: €15 500 fixos + €60 por doente (`ECONOMIA`).

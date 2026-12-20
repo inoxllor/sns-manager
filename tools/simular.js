@@ -15,8 +15,11 @@ function opcao(nome, omissao) {
 const turnos = Number(opcao('turnos', 20));
 const semente = Number(opcao('semente', 1));
 const emJson = process.argv.includes('--json');
+// --gestor: liga a escala automática (folgas aos cansados), como faria um jogador atento
+const gestor = process.argv.includes('--gestor');
 
 const jogo = carregarJogo({ semente });
+if (gestor) jogo.correr('state.escalaAuto = true');
 const linhas = [];
 for (let t = 1; t <= turnos; t++) {
     const horaInicio = jogo.horaInicioTurno();
@@ -40,6 +43,9 @@ for (let t = 1; t <= turnos; t++) {
         tesouraria: s.budget,
         reputacao: Math.round(s.reputation),
         fadiga: r.fadigaFimTurno,
+        servico: r.deServico,
+        baixas: jogo.correr("state.staff.filter((p) => p.escala === 'baixa').length"),
+        extra: r.horasExtra,
         farmacia: Math.round(s.upgrades.pharmaStock),
         passos: r.passos,
     });
@@ -64,9 +70,12 @@ if (emJson) {
         'saldo',
         'reput',
         'fadiga',
+        'servico',
+        'baixas',
+        'extra',
         'farmacia',
     ];
-    console.log(`Simulação: ${turnos} turnos, semente ${semente}, equipa inicial`);
+    console.log(`Simulação: ${turnos} turnos, semente ${semente}, equipa inicial${gestor ? ', escala automática' : ', sem gestão'}`);
     console.log(cab.map((c) => c.padStart(9)).join(''));
     for (const l of linhas)
         console.log(cab.map((c) => String(l[c === 'intern' ? 'internados' : c === 'reput' ? 'reputacao' : c]).padStart(9)).join(''));

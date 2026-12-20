@@ -63,7 +63,10 @@ function switchTab(tabId) {
     if (tabId === 'mercado') renderizarMercado();
     if (tabId === 'ranking') renderizarRanking();
     if (tabId === 'gabinete') renderizarGabinete();
-    if (tabId === 'lideranca') atualizarSelectsLideranca();
+    if (tabId === 'lideranca') {
+        atualizarSelectsLideranca();
+        renderizarEscala();
+    }
     if (tabId === 'tactical') inicializarMapa();
 }
 
@@ -99,6 +102,7 @@ function atualizarUI() {
     badge.innerText = nAssuntos;
     badge.classList.toggle('has-alerts', nAssuntos > 0);
     if (document.getElementById('tab-gabinete').classList.contains('active')) renderizarGabinete();
+    if (document.getElementById('tab-lideranca').classList.contains('active')) renderizarEscala();
 
     const horas = Math.floor(state.shiftMinutes / 60)
         .toString()
@@ -154,7 +158,7 @@ function atualizarUI() {
             <div class="pixel-avatar">${gerarPixelAvatarSVG(s.avatarIdx)}</div>
             <div class="staff-mini-info">
                 <div class="staff-mini-name" title="${s.name} · ${s.spec} · exp ${s.exp}%${temAfinidade(s, s.assignedSector) ? ' · especialidade certa para o sector' : ''}${(s.perks || []).map((id) => (PERKS[id] ? ` · ${PERKS[id].emoji} ${PERKS[id].nome}` : '')).join('')}">${s.name}</div>
-                <div class="staff-mini-sub">${NOME_SECTOR_CURTO[s.assignedSector] || 'Sem sector'} · fadiga ${fadiga}%${temAfinidade(s, s.assignedSector) ? ' · ★' : ''}</div>
+                <div class="staff-mini-sub">${s.assignedSector ? NOME_SECTOR_CURTO[s.assignedSector] : { folga: 'Folga', baixa: 'Baixa' }[estadoEscala(s)] || 'Sem sector'} · fadiga ${fadiga}%${temAfinidade(s, s.assignedSector) ? ' · ★' : ''}</div>
                 <div class="fatigue-bar"><div class="fatigue-fill" style="width:${fadiga}%; background:${corFadiga};"></div></div>
             </div>
         `;

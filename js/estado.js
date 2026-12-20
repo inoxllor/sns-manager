@@ -59,4 +59,7 @@ const state = {
     // Gabinete do diretor: assuntos por decidir, decisões tomadas e efeitos temporários (js/gabinete.js)
     gabinete: { caixa: [], historico: [], seq: 1 },
     modificadores: [],
+
+    // Escalas (js/escalas.js): true = folgas e alocação automáticas no início de cada turno
+    escalaAuto: false,
 };

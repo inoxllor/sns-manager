@@ -47,7 +47,7 @@ function concluirTurno() {
         'success',
     );
     logConsole(
-        `   💸 Custos: €${r.custosTotal.toLocaleString()} (salários €${r.totalSalarios.toLocaleString()}${r.penalRep ? ' + penal. reputação €' + r.penalRep.toLocaleString() : ''}${r.multas ? ' + multas €' + r.multas.toLocaleString() : ''}${r.custoEventos ? ` + eventos adversos €${r.custoEventos.toLocaleString()}` : ''})`,
+        `   💸 Custos: €${r.custosTotal.toLocaleString()} (salários €${r.totalSalarios.toLocaleString()} + funcionamento €${r.custoFuncionamento.toLocaleString()}${r.penalRep ? ' + penal. reputação €' + r.penalRep.toLocaleString() : ''}${r.multas ? ' + multas €' + r.multas.toLocaleString() : ''}${r.custoEventos ? ` + eventos adversos €${r.custoEventos.toLocaleString()}` : ''})`,
         'alert',
     );
     logConsole(
@@ -62,6 +62,10 @@ function concluirTurno() {
     );
     if (r.eventosAdversos) logConsole(`   ⚠️ ${r.eventosAdversos} evento(s) adverso(s) · custo €${r.custoEventos.toLocaleString()}`, 'warn');
     logConsole('   😴 A equipa descansou entre turnos.', 'success');
+    logConsole(
+        `   🗓️ Escala: ${r.deServico} de serviço${r.horasExtra ? ` · horas extra €${r.horasExtra.toLocaleString()}` : ''}${r.custoTarefeiros ? ` · tarefeiros €${r.custoTarefeiros.toLocaleString()}` : ''} · funcionamento €${r.custoFuncionamento.toLocaleString()}${r.baixasNovas ? ` · ${r.baixasNovas} baixa(s) nova(s)` : ''}`,
+        r.baixasNovas ? 'warn' : '',
+    );
     if (r.assuntosExpirados) logConsole(`   ⌛ ${r.assuntosExpirados} assunto(s) do gabinete passaram o prazo.`, 'warn');
     if (r.assuntosNovos) logConsole(`   📨 ${r.assuntosNovos} assunto(s) novo(s) no Gabinete.`, 'warn');
     if (salvarJogo(true)) logConsole('   💾 Jogo gravado automaticamente.', '');

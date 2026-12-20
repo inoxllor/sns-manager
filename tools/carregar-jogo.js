@@ -19,6 +19,7 @@ const FICHEIROS_MOTOR = [
     'js/rng.js',
     'js/regras.js',
     'js/gabinete.js',
+    'js/escalas.js',
     'js/simulacao.js',
     'js/persistencia.js',
 ];

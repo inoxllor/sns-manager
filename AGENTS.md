@@ -16,6 +16,8 @@ Este ficheiro é a regra comum para Claude, Copilot, OpenCode, Codex, Jules e An
 | `js/estado.js` | objeto `state` (todo o estado do jogo, é o que se grava) |
 | `js/rng.js` | `aleatorio()`, `definirSemente(n)` |
 | `js/regras.js` | `pessoalDoSector`, `equipDoSector`, `ritmoAtendimento`, `fatorMCDT`, `recalcularCapacidades` |
+| `js/gabinete.js` | gabinete do diretor: `gerarAssuntos`, `decidirAssunto`, `modificador` (assuntos em `data/assuntos.js`) |
+| `js/escalas.js` | escalas: `definirEscala`, `contratarTarefeiro`, `aplicarEscalaAuto`, horas extra e baixas |
 | `js/simulacao.js` | motor sem DOM: `prepararTurno`, `passoSimulacao`, `processarEntradaDoentes`, `processarAtendimento`, `processarFadiga`, `eventosAleatorios`, `fecharTurno`, `simularTurnoCompleto` |
 | `js/persistencia.js` | `salvarJogo`, `carregarJogoSalvo`, `aplicarCompatibilidade`, preferências |
 | `js/turno.js` | temporizador do browser: `iniciarTurno`, `tickSimulacao`, `concluirTurno` |

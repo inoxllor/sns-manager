@@ -473,6 +473,27 @@ var(--border-highlight); border-radius:10px; padding:15px; display:flex; flex-di
                 </div>
             </div>
         </div>
+        <div class="card" style="margin-top:16px;">
+            <div class="card-header">
+                <span>🗓️ Escala do próximo turno</span>
+                <span id="escala-custo" style="font-size:0.75rem; color:var(--text-muted);"></span>
+            </div>
+            <p style="font-size:0.75rem; color:var(--text-muted); margin:0 0 10px;">
+                Só quem está de serviço pode ser alocado e é pago. Mais de 9 turnos de serviço em 14 pagam-se como horas extra (150%).
+                Quem acaba o turno com fadiga acima de 75% pode entrar de baixa. A escala só muda entre turnos.
+            </p>
+            <label style="display:flex; gap:8px; align-items:center; font-size:0.8rem; margin-bottom:10px;">
+                <input type="checkbox" id="escala-auto" onchange="alternarEscalaAuto(this.checked)">
+                Escala automática: folga a quem chega cansado, sem deixar sectores vazios
+            </label>
+            <div style="overflow-x:auto;">
+                <table class="ranking-table">
+                    <thead><tr><th>Profissional</th><th>Estado</th><th>Sector</th><th>Fadiga</th><th>Serviço (14 turnos)</th><th></th></tr></thead>
+                    <tbody id="escala-tabela"></tbody>
+                </table>
+            </div>
+            <div id="escala-tarefeiros" style="display:flex; gap:8px; flex-wrap:wrap; margin-top:12px;"></div>
+        </div>
     </div>
 
     <!-- TAB 5: MERCADO DE TRABALHO -->
@@ -555,6 +576,7 @@ var(--border-highlight); border-radius:10px; padding:15px; display:flex; flex-di
 <script src="js/rng.js"></script>
 <script src="js/regras.js"></script>
 <script src="js/gabinete.js"></script>
+<script src="js/escalas.js"></script>
 <script src="js/simulacao.js"></script>
 <script src="js/persistencia.js"></script>
 <script src="js/ui.js"></script>
