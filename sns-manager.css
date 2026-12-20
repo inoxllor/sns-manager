@@ -324,6 +324,16 @@ var(--border-color); border-radius: 10px;
         .sidebar-actions { display: flex; gap: 6px; }
         .sidebar-actions button { flex: 1; min-height: 40px; padding: 8px; }
 
+        /* Botão de apoio (Buy Me a Coffee): amarelo da marca, igual em todos os temas */
+        .btn-cafe {
+            display: flex; align-items: center; justify-content: center; gap: 6px;
+            min-height: 40px; padding: 8px 12px; border-radius: 8px;
+            background-color: #ffdd00; color: #000; font-weight: 700;
+            text-decoration: none; text-align: center;
+        }
+        .btn-cafe:hover { filter: brightness(0.92); }
+        .btn-cafe:focus-visible { outline: 2px solid var(--text-main); outline-offset: 2px; }
+
         .app-main { flex: 1; min-width: 0; display: flex; flex-direction: column; }
         .topbar {
             position: sticky; top: 0; z-index: 50; background: var(--bg-color);
