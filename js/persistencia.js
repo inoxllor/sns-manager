@@ -27,6 +27,7 @@ function salvarJogo() {
 function carregarJogoSalvo() {
     const saved = localStorage.getItem('sns_manager_save');
     if (saved) {
+        if (state.timerId) clearInterval(state.timerId); // evita dois temporizadores ao carregar durante um turno
         Object.assign(state, JSON.parse(saved));
         aplicarCompatibilidade(state);
         const retomarTurno = prepararRetomaTurno(state);
