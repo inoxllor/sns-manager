@@ -23,7 +23,7 @@ Este ficheiro é a regra comum para Claude, Copilot, OpenCode, Codex, Jules e An
 | `js/turno.js` | temporizador do browser: `iniciarTurno`, `tickSimulacao`, `concluirTurno` |
 | `js/ui.js` | `atualizarUI`, `switchTab`, `logConsole`, `mostrarToast`, avatares, ranking |
 | `js/gestao.js` | ações do jogador: alocação, equipamentos, liderança, mercado, farmácia |
-| `js/mapa.js` | mapa tático animado (só visual, 520 linhas: evitar ler se a tarefa não é o mapa) |
+| `js/mapa.js` | mapa tático animado com planta: salas com alertas, painel de gestão, arrastar profissionais (700 linhas: evitar ler se a tarefa não é o mapa) |
 | `js/main.js` | menu, ajuda, ferramentas de teste no jogo, `window.onload` |
 | `sns-manager.html` / `sns-manager.css` | estrutura e estilos |
 | `tools/carregar-jogo.js` | carrega o motor no Node para testes |

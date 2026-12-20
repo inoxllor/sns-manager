@@ -123,3 +123,15 @@ const TAREFEIRO = {
     exp: [55, 75],
     nomes: { medico: 'Dr(a). Tarefeiro', enfermeiro: 'Enf. Tarefeiro', auxiliar: 'Aux. Tarefeiro', tecnico: 'Tec. Tarefeiro' },
 };
+
+// --- PLANTA NO MAPA: limiares dos alertas de cada sector (estadoOperacional em js/regras.js) ---
+const OPERACAO = {
+    ocupacaoAviso: 0.9, // sala acima de 90% da lotação: aviso; cheia: alerta grave
+    fadigaAviso: 70, // fadiga média da equipa do sector acima de 70%: aviso
+};
+
+// Obras compráveis no MCDT (mapa tático). mcdt: soma ao fatorMCDT, que acelera o desfecho em todas as salas.
+const OBRAS = {
+    labFast: { nome: 'Laboratório rápido', custo: 60000, mcdt: 0.25, desc: 'Análises em metade do tempo' },
+    rxDigital: { nome: 'Radiologia digital', custo: 45000, mcdt: 0.2, desc: 'Raio-X sem revelação, relatório imediato' },
+};

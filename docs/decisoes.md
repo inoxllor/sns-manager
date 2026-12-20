@@ -30,3 +30,7 @@ Lista curta para não voltar a discutir. Acrescentar uma linha por decisão nova
   turno de serviço; folga e baixa não se pagam. Quem trabalhou recupera 70% da fadiga entre turnos (folga: 100%).
   Mais de 9 turnos de serviço em 14 = horas extra a 150%. Fadiga acima de 75 no fim do turno dá risco de baixa.
   Tarefeiros por um turno, caros. Custos de funcionamento: €15 500 fixos + €60 por doente (`ECONOMIA`).
+- 2026-12-20: Fase 1 (planta), RG escolheu juntar a planta ao mapa tático animado numa só vista. As salas mostram
+  dados e alertas de `estadoOperacional()` (motor, com testes), abrem um painel com as ações de `gestao.js` e aceitam
+  profissionais arrastados. Folgas e baixas saem do mapa. Obras `labFast`/`rxDigital` (`OBRAS` em `config.js`) somam
+  ao `fatorMCDT`. A animação usa `transform`, para fora do separador e respeita "reduzir movimento".
