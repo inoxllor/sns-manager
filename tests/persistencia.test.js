@@ -1,0 +1,47 @@
+// Testes de compatibilidade com jogos gravados (js/persistencia.js).
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const { carregarJogo } = require('../tools/carregar-jogo.js');
+
+test('jogo gravado antigo recebe valores por omissão', () => {
+    const j = carregarJogo();
+    const antigo = j.correr('aplicarCompatibilidade({ budget: 1 })');
+    assert.equal(antigo.equipment.length, 0);
+    assert.equal(antigo.equipSeq, 1000);
+    assert.equal(antigo.autoAbrirFluxo, false);
+    assert.equal(antigo.turno.altas, 0);
+});
+
+test('o estado gravado tem valor por omissão para todos os campos', () => {
+    // Se este teste falhar, falta acrescentar o campo novo a aplicarCompatibilidade().
+    const j = carregarJogo();
+    const camposOpcionais = j.correr('Object.keys(aplicarCompatibilidade({}))');
+    const conhecidos = new Set([
+        ...camposOpcionais,
+        // Campos que já existiam na primeira versão gravável do jogo:
+        'directorName',
+        'selectedAvatar',
+        'hospitalName',
+        'theme',
+        'budget',
+        'reputation',
+        'turnCount',
+        'shiftMinutes',
+        'shiftDuration',
+        'shiftRunning',
+        'speed',
+        'timerId',
+        'chiefDoctorId',
+        'chiefNurseId',
+        'strategyDoctors',
+        'strategyNurses',
+        'staff',
+        'market',
+        'rooms',
+        'flow',
+        'upgrades',
+        'league',
+    ]);
+    const emFalta = Object.keys(j.state).filter((k) => !conhecidos.has(k));
+    assert.deepEqual(emFalta, []);
+});

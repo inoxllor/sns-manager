@@ -1,0 +1,5 @@
+{
+    "$schema": "https://opencode.ai/config.json",
+    "model": "mistral/codestral-latest",
+    "instructions": ["docs/decisoes.md"]
+}

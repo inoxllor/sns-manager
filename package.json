@@ -1,0 +1,20 @@
+{
+    "name": "sns-manager",
+    "version": "0.1.0",
+    "private": true,
+    "description": "Jogo de estratégia de gestão de uma urgência do SNS (HTML/CSS/JS sem build)",
+    "license": "UNLICENSED",
+    "scripts": {
+        "test": "node --test \"tests/*.test.js\"",
+        "simular": "node tools/simular.js",
+        "lint": "biome lint .",
+        "format": "biome format --write .",
+        "check": "biome check ."
+    },
+    "engines": {
+        "node": ">=22"
+    },
+    "devDependencies": {
+        "@biomejs/biome": "2.6.11"
+    }
+}

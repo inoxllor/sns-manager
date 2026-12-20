@@ -1,0 +1,254 @@
+// --- INTERFACE: avatares, temas, separadores, toasts, consola, painel principal e ranking ---
+
+// --- GERADOR DE 33 AVATARES EM PIXEL ART ---
+function gerarPixelAvatarSVG(idx) {
+    const paletasCabelo = ['#4a3728', '#1a1a1a', '#d4a373', '#8d5b4c', '#e76f51', '#2b2d42', '#e9c46a'];
+    const paletasPele = ['#ffdbac', '#f1c27d', '#e0ac69', '#c68642', '#8d5524', '#523318'];
+    const roupas = ['#06b6d4', '#10b981', '#6366f1', '#f43f5e', '#ec4899', '#8b5cf6', '#3b82f6'];
+
+    const hair = paletasCabelo[idx % paletasCabelo.length];
+    const skin = paletasPele[idx % paletasPele.length];
+    const cloth = roupas[idx % roupas.length];
+    const tieneOculos = idx % 3 === 0;
+    const tieneEstetoscopio = idx % 2 === 0;
+
+    return `
+    <svg viewBox="0 0 16 16" width="100%" height="100%" style="image-rendering: pixelated;">
+        <rect width="16" height="16" fill="#111827"/>
+        <rect x="3" y="1" width="10" height="4" fill="${hair}"/>
+        <rect x="4" y="5" width="8" height="6" fill="${skin}"/>
+        <rect x="5" y="7" width="2" height="2" fill="#000"/>
+        <rect x="9" y="7" width="2" height="2" fill="#000"/>
+        ${tieneOculos ? '<rect x="4" y="6" width="8" height="3" fill="none" stroke="#64748b" stroke-width="0.8"/>' : ''}
+        <rect x="2" y="11" width="12" height="5" fill="${cloth}"/>
+        ${tieneEstetoscopio ? '<path d="M5 11 v3 h6 v-3" fill="none" stroke="#f59e0b" stroke-width="0.8"/>' : ''}
+    </svg>`;
+}
+
+function inicializarPickerAvatares() {
+    const picker = document.getElementById('avatar-picker');
+    picker.innerHTML = '';
+    for (let i = 0; i < 33; i++) {
+        const div = document.createElement('div');
+        div.className = `avatar-option ${i === state.selectedAvatar ? 'selected' : ''}`;
+        div.innerHTML = gerarPixelAvatarSVG(i);
+        div.onclick = () => {
+            document.querySelectorAll('.avatar-option').forEach((el) => el.classList.remove('selected'));
+            div.classList.add('selected');
+            state.selectedAvatar = i;
+        };
+        picker.appendChild(div);
+    }
+}
+
+// --- GESTÃO DE TEMAS E INTERFACE ---
+function mudarTema(tema) {
+    document.body.className = tema;
+    state.theme = tema;
+    document.getElementById('select-theme').value = tema;
+    document.getElementById('theme-selector-ingame').value = tema;
+}
+
+function switchTab(tabId) {
+    document.querySelectorAll('.tab-btn').forEach((btn) => btn.classList.remove('active'));
+    document.querySelectorAll('.tab-content').forEach((c) => c.classList.remove('active'));
+
+    const targetContent = document.getElementById(`tab-${tabId}`);
+    if (targetContent) targetContent.classList.add('active');
+
+    const activeBtn = Array.from(document.querySelectorAll('.tab-btn')).find((b) => b.getAttribute('onclick').includes(tabId));
+    if (activeBtn) activeBtn.classList.add('active');
+
+    if (tabId === 'alocacao') renderizarFormularioAlocacao();
+    if (tabId === 'mercado') renderizarMercado();
+    if (tabId === 'ranking') renderizarRanking();
+    if (tabId === 'lideranca') atualizarSelectsLideranca();
+    if (tabId === 'tactical') inicializarMapa();
+}
+
+function mostrarToast(msg) {
+    const container = document.getElementById('toast-container');
+    const toast = document.createElement('div');
+    toast.className = 'toast';
+    toast.innerHTML = msg;
+    container.appendChild(toast);
+    setTimeout(() => toast.remove(), 4000);
+}
+
+function logConsole(msg, tipo = '') {
+    const box = document.getElementById('console-log');
+    const hora = new Date().toLocaleTimeString('pt-PT');
+    const div = document.createElement('div');
+    if (tipo) div.className = `log-${tipo}`;
+    div.innerHTML = `[${hora}] ${msg}`;
+    box.appendChild(div);
+    box.scrollTop = box.scrollHeight;
+}
+
+// --- ATUALIZAÇÃO DA INTERFACE (UI) ---
+function atualizarUI() {
+    document.getElementById('director-name-display').innerText = state.directorName;
+    document.getElementById('hospital-name-display').innerText = `🏥 ${state.hospitalName}`;
+    document.getElementById('director-avatar-display').innerHTML = gerarPixelAvatarSVG(state.selectedAvatar);
+
+    document.getElementById('b-val').innerText = `€${state.budget.toLocaleString()}`;
+    document.getElementById('rep-val').innerText = `${Math.round(state.reputation)}%`;
+
+    const horas = Math.floor(state.shiftMinutes / 60)
+        .toString()
+        .padStart(2, '0');
+    const mins = (state.shiftMinutes % 60).toString().padStart(2, '0');
+    document.getElementById('t-val').innerText = `${horas}:${mins} / 12:00`;
+
+    // Relógio + progresso do turno no separador Fluxo Tático
+    const emProrrogacao = state.shiftRunning && state.shiftMinutes >= state.shiftDuration;
+    const clk = document.getElementById('ed-clock');
+    if (clk) {
+        clk.textContent = emProrrogacao ? `⏱️ 12:00 / 12:00 · ⏳ PRORROGAÇÃO` : `⏱️ ${horas}:${mins} / 12:00`;
+        clk.classList.toggle('running', state.shiftRunning);
+    }
+    const pf = document.getElementById('ed-progress-fill');
+    if (pf) pf.style.width = Math.min(100, (state.shiftMinutes / state.shiftDuration) * 100) + '%';
+
+    // Atualização do Heatmap
+    SALAS.forEach((r) => {
+        const cur = state.rooms[r].current;
+        const max = state.rooms[r].max;
+        const pct = Math.min(100, Math.round((cur / max) * 100));
+
+        document.getElementById(`cap-${r}`).innerText = `${cur}/${max}`;
+        document.getElementById(`pct-${r}`).innerText = `${pct}%`;
+
+        const heatFill = document.getElementById(`heat-${r}`);
+        heatFill.style.width = `${pct}%`;
+
+        if (pct > 85) heatFill.style.backgroundColor = 'var(--heat-critical)';
+        else if (pct > 50) heatFill.style.backgroundColor = 'var(--heat-mid)';
+        else heatFill.style.backgroundColor = 'var(--heat-low)';
+
+        const card = document.getElementById(`room-${r}`);
+        if (pct >= 100) card.classList.add('overload');
+        else card.classList.remove('overload');
+    });
+
+    // Atualizar Lista de Pessoal no Turno
+    const activeStaffDiv = document.getElementById('active-staff');
+    activeStaffDiv.innerHTML = '';
+    state.staff.forEach((s) => {
+        const div = document.createElement('div');
+        div.className = 'staff-card';
+        div.innerHTML = `
+            <div class="pixel-avatar">${gerarPixelAvatarSVG(s.avatarIdx)}</div>
+            <div class="staff-info">
+                <div class="staff-header">
+                    <span>${s.name} (${s.role.toUpperCase()})</span>
+                    <span style="color:var(--accent-cyan);">${s.assignedSector ? s.assignedSector.toUpperCase() : 'Não Alocado'}</span>
+                </div>
+                <div class="staff-stats">
+                    <span>Esp: ${s.spec}</span>
+                    <span>Fadiga: ${s.fatigue}%</span>
+                </div>
+                <div class="fatigue-bar"><div class="fatigue-fill" style="width:${s.fatigue}%;"></div></div>
+            </div>
+        `;
+        activeStaffDiv.appendChild(div);
+    });
+
+    // Métricas Táticas (separador Fluxo Tático)
+    setTxt('flow-admissao', state.flow.admissao);
+    setTxt('flow-triagem', state.flow.triagem);
+    setTxt('flow-urgencia', state.rooms.reanima.current + state.rooms.laranja.current + state.rooms.amarelo.current);
+    setTxt('flow-altas', state.flow.altas);
+    setTxt('flow-internados', state.flow.internados);
+    setTxt('sub-triagem', `${pessoalDoSector('triagem').length} enfermeiro(s) de triagem`);
+    setTxt(
+        'flow-ecg',
+        equipDoSector('reanima')
+            .concat(equipDoSector('laranja'))
+            .filter((e) => e.tipo === 'ecg' || e.tipo === 'monitor').length,
+    );
+    setTxt('flow-img', state.equipment.filter((e) => e.tipo === 'imagiologia' && e.sector === 'mcdt').length);
+    setTxt('flow-lab', pessoalDoSector('mcdt').length);
+    const equipMcdt = equipDoSector('mcdt');
+    setTxt('sub-lab', equipMcdt.length ? 'Equip.: ' + equipMcdt.map((e) => EQUIP_CATALOG[e.tipo].emoji).join(' ') : 'Equipamento: Padrão');
+
+    atualizarStatusCockpit();
+
+    // Conselho Clínico da Direção
+    const adviceBox = document.getElementById('tactical-advice-box');
+    const avisos = [];
+    Object.keys(SECTORS).forEach((secId) => {
+        if (pessoalDoSector(secId).length === 0) avisos.push(`Sem ${SECTORS[secId].papelReq} em ${secId.toUpperCase()}`);
+    });
+    SALAS.forEach((sala) => {
+        if (state.rooms[sala].max > 0 && state.rooms[sala].current >= state.rooms[sala].max)
+            avisos.push(`${sala.toUpperCase()} em sobrelotação`);
+    });
+    if (!avisos.length) {
+        adviceBox.innerHTML = `✅ Operações estáveis. Rácios clínicos dentro dos parâmetros normativos do SNS.`;
+    } else {
+        adviceBox.innerHTML =
+            `⚠️ <strong style="color:var(--accent-rose);">${avisos.length} alerta(s):</strong> ` + avisos.slice(0, 4).join(' · ');
+    }
+
+    // Mapa tático animado (se o separador já foi aberto)
+    if (typeof sincronizarMapa === 'function') sincronizarMapa();
+}
+
+function setTxt(id, v) {
+    const el = document.getElementById(id);
+    if (el) el.innerText = v;
+}
+
+function atualizarStatusCockpit() {
+    const setStatus = (id, txt, cor) => {
+        const el = document.getElementById(id);
+        if (el) {
+            el.style.color = cor;
+            el.textContent = txt;
+        }
+    };
+    const filaEntrada = state.flow.admissao + state.flow.triagem;
+    setStatus(
+        'status-sec-1',
+        filaEntrada > 25 ? '● Congestionado' : filaEntrada > 10 ? '● Ativo' : '● Ótimo',
+        filaEntrada > 25 ? 'var(--accent-rose)' : filaEntrada > 10 ? 'var(--heat-mid)' : 'var(--accent-emerald)',
+    );
+    const tec = pessoalDoSector('mcdt').length;
+    setStatus('status-sec-2', tec > 0 ? '● Operacional' : '● Sem técnico', tec > 0 ? 'var(--accent-emerald)' : 'var(--accent-rose)');
+    const ocup = state.rooms.reanima.current + state.rooms.laranja.current + state.rooms.amarelo.current + state.rooms.verde.current;
+    const capTotal = state.rooms.reanima.max + state.rooms.laranja.max + state.rooms.amarelo.max + state.rooms.verde.max;
+    const r = capTotal ? ocup / capTotal : 0;
+    setStatus(
+        'status-sec-3',
+        r > 0.85 ? '● Sobrelotado' : r > 0.5 ? '● Ativo' : '● Ótimo',
+        r > 0.85 ? 'var(--accent-rose)' : r > 0.5 ? 'var(--heat-mid)' : 'var(--accent-emerald)',
+    );
+}
+
+// --- RANKING DA LIGA SNS ---
+function renderizarRanking() {
+    const tbody = document.getElementById('ranking-table-body');
+    tbody.innerHTML = '';
+
+    // Ordena por pontos
+    const listaOrdenada = [...state.league].sort((a, b) => b.pts - a.pts);
+
+    listaOrdenada.forEach((h, index) => {
+        const tr = document.createElement('tr');
+        if (h.isPlayer) {
+            tr.className = 'highlight-player';
+            document.getElementById('ranking-pos-val').innerText = `${index + 1}º`;
+        }
+        tr.innerHTML = `
+            <td>#${index + 1}</td>
+            <td>${h.name}</td>
+            <td>${h.director}</td>
+            <td>${h.turns}</td>
+            <td>${h.v}</td>
+            <td>${h.rep}%</td>
+            <td><strong>${h.pts} pts</strong></td>
+        `;
+        tbody.appendChild(tr);
+    });
+}

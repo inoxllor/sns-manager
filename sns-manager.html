@@ -442,7 +442,22 @@ var(--border-highlight); border-radius:10px; padding:15px; display:flex; flex-di
     </div>
 </div>
 
-<script src="sns-manager.js"></script>
+<!-- Ordem importa: dados, depois regras e motor, depois interface. Ver AGENTS.md. -->
+<script src="data/pessoal.js"></script>
+<script src="data/liga.js"></script>
+<script src="data/equipamentos.js"></script>
+<script src="data/eventos.js"></script>
+<script src="js/config.js"></script>
+<script src="js/estado.js"></script>
+<script src="js/rng.js"></script>
+<script src="js/regras.js"></script>
+<script src="js/simulacao.js"></script>
+<script src="js/persistencia.js"></script>
+<script src="js/ui.js"></script>
+<script src="js/gestao.js"></script>
+<script src="js/turno.js"></script>
+<script src="js/mapa.js"></script>
+<script src="js/main.js"></script>
 </body>
 </html>
 

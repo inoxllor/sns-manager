@@ -1,0 +1,66 @@
+// Dados: catálogo de equipamentos (compráveis e alocáveis a sectores).
+// throughput: acréscimo ao ritmo de atendimento da sala; capacidade: +lugares na sala;
+// mcdt: acelera o diagnóstico global. sectores: ids de SECTORS (js/config.js).
+
+const EQUIP_CATALOG = {
+    monitor: {
+        nome: 'Monitor de Sinais Vitais',
+        emoji: '🩺',
+        custo: 6000,
+        sectores: ['reanima', 'laranja', 'amarelo'],
+        throughput: 0.5,
+        capacidade: 0,
+        mcdt: 0,
+        desc: 'Aumenta o ritmo de atendimento',
+    },
+    ecg: {
+        nome: 'ECG / Desfibrilhador',
+        emoji: '🫀',
+        custo: 9000,
+        sectores: ['reanima', 'laranja'],
+        throughput: 0.6,
+        capacidade: 0,
+        mcdt: 0,
+        desc: 'Diagnóstico e suporte cardíaco',
+    },
+    ventilador: {
+        nome: 'Ventilador',
+        emoji: '🌬️',
+        custo: 18000,
+        sectores: ['reanima'],
+        throughput: 0.9,
+        capacidade: 0,
+        mcdt: 0,
+        desc: 'Essencial para doentes críticos',
+    },
+    cama: {
+        nome: 'Cama de Observação',
+        emoji: '🛏️',
+        custo: 4000,
+        sectores: ['reanima', 'laranja', 'amarelo', 'verde'],
+        throughput: 0.2,
+        capacidade: 2,
+        mcdt: 0,
+        desc: '+2 lugares na sala',
+    },
+    imagiologia: {
+        nome: 'RX / TC Digital',
+        emoji: '📟',
+        custo: 40000,
+        sectores: ['mcdt'],
+        throughput: 0,
+        capacidade: 0,
+        mcdt: 0.4,
+        desc: 'Acelera o diagnóstico global',
+    },
+    laboratorio: {
+        nome: 'Automação Laboratorial',
+        emoji: '🧪',
+        custo: 30000,
+        sectores: ['mcdt'],
+        throughput: 0,
+        capacidade: 0,
+        mcdt: 0.3,
+        desc: 'Acelera as análises clínicas',
+    },
+};
