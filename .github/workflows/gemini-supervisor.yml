@@ -113,3 +113,6 @@ jobs:
           call_gemini
           call_openai_compatible "Mistral" "https://api.mistral.ai/v1/chat/completions" "mistral-small-latest" "MISTRAL_API_KEY"
           call_openai_compatible "Groq" "https://api.groq.com/openai/v1/chat/completions" "openai/gpt-oss-120b" "GROQ_API_KEY"
+
+          # Copia o relatório para o log, para se ler também pela API (o resumo só aparece na página).
+          cat "$GITHUB_STEP_SUMMARY"

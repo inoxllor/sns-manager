@@ -26,6 +26,10 @@ const LIMITE_DIFF = { gemini: 400000, groq: 18000 };
 // Ficheiros que não vale a pena mandar para a IA (gerados ou enormes).
 const IGNORAR = [/^package-lock\.json$/, /^node_modules\//, /\.min\.(js|css)$/];
 
+// Erros temporários (quota por minuto, sobrecarga): repete o pedido depois destas esperas (ms).
+const ESPERAS_REPETICAO = [5000, 20000];
+const HTTP_TEMPORARIO = [429, 500, 502, 503, 504];
+
 const FORNECEDORES = [
     {
         id: 'gemini',
@@ -34,6 +38,8 @@ const FORNECEDORES = [
         chave: 'GEMINI_API_KEY',
         // Alias estável da Google para o Flash mais recente; troca-se com REVISAO_MODELO_GEMINI.
         modelo: process.env.REVISAO_MODELO_GEMINI || 'gemini-flash-latest',
+        // Se o modelo principal estiver sobrecarregado (HTTP 503) ou não existir, tenta este.
+        alternativo: 'gemini-flash-lite-latest',
     },
     {
         id: 'groq',
@@ -78,7 +84,7 @@ function lerConvencoes() {
 }
 
 /** Instruções de sistema comuns aos fornecedores. */
-function instrucoes(convencoes, curto) {
+function instrucoes(convencoes, curto, cortado = false) {
     return [
         'És um revisor de código independente do projeto SNS Manager, um jogo em HTML, CSS e JavaScript puro.',
         'Vais receber o diff de um pull request entre as marcas <diff> e </diff>.',
@@ -89,6 +95,12 @@ function instrucoes(convencoes, curto) {
         '(3) problemas de segurança; (4) funcionalidade nova no motor sem teste. Ignora gostos de estilo, que o Biome já trata.',
         'Para cada problema indica o ficheiro e a linha, a gravidade (Alta, Média ou Baixa) e a correção mínima.',
         'Se não houver problemas relevantes, responde só "Sem problemas relevantes." e uma frase sobre o que o PR faz.',
+        ...(cortado
+            ? [
+                  'ATENÇÃO: o diff foi cortado e só vês o início. Não assinales como erro nada que possa estar na parte omitida',
+                  '(por exemplo exports, fim de ficheiros ou ficheiros que não aparecem). Revê só o que vês.',
+              ]
+            : []),
         curto ? 'Responde em no máximo 150 palavras.' : 'Responde em no máximo 400 palavras.',
         'Responde em português europeu, em Markdown, sem títulos de nível 1 ou 2.',
         '',
@@ -139,10 +151,36 @@ function extrairTexto(fornecedor, json) {
     return (json?.choices?.[0]?.message?.content || '').trim();
 }
 
-/** Chama um fornecedor. Devolve { ok, texto } sem nunca lançar erro. */
-async function consultar(fornecedor, sistema, conteudo, fetchFn = fetch) {
+/**
+ * Chama um fornecedor. Devolve { ok, texto, modelo } sem nunca lançar erro.
+ * Repete os erros temporários (ESPERAS_REPETICAO) e, no Gemini, passa ao modelo alternativo
+ * se o principal continuar sobrecarregado ou não existir.
+ */
+async function consultar(fornecedor, sistema, conteudo, fetchFn = fetch, esperar = dormir) {
     const chave = process.env[fornecedor.chave];
-    if (!chave) return { ok: false, texto: `Secret \`${fornecedor.chave}\` não configurado; revisão não executada.` };
+    if (!chave)
+        return { ok: false, texto: `Secret \`${fornecedor.chave}\` não configurado; revisão não executada.`, modelo: fornecedor.modelo };
+    const modelos = [fornecedor.modelo, fornecedor.alternativo].filter(Boolean);
+    let r;
+    for (const modelo of modelos) {
+        for (let tentativa = 0; ; tentativa++) {
+            r = await pedirUmaVez({ ...fornecedor, modelo }, chave, sistema, conteudo, fetchFn);
+            r.modelo = modelo;
+            if (r.ok || !HTTP_TEMPORARIO.includes(r.status) || tentativa >= ESPERAS_REPETICAO.length) break;
+            await esperar(ESPERAS_REPETICAO[tentativa]);
+        }
+        if (r.ok || ![404, ...HTTP_TEMPORARIO].includes(r.status)) break;
+    }
+    delete r.status;
+    return r;
+}
+
+function dormir(ms) {
+    return new Promise((resolve) => setTimeout(resolve, ms));
+}
+
+/** Um único pedido HTTP. Devolve { ok, texto, status }. */
+async function pedirUmaVez(fornecedor, chave, sistema, conteudo, fetchFn) {
     const pedido = montarPedido(fornecedor, chave, sistema, conteudo);
     try {
         const resp = await fetchFn(pedido.url, {
@@ -154,12 +192,12 @@ async function consultar(fornecedor, sistema, conteudo, fetchFn = fetch) {
         const json = await resp.json().catch(() => ({}));
         if (!resp.ok) {
             const detalhe = json?.error?.message || json?.message || 'sem detalhe';
-            return { ok: false, texto: `Pedido falhou (HTTP ${resp.status}): ${detalhe}` };
+            return { ok: false, status: resp.status, texto: `Pedido falhou (HTTP ${resp.status}): ${detalhe}` };
         }
         const texto = extrairTexto(fornecedor, json);
         return texto ? { ok: true, texto } : { ok: false, texto: 'A API respondeu, mas sem texto de revisão.' };
     } catch (erro) {
-        return { ok: false, texto: `Pedido falhou: ${erro.message}` };
+        return { ok: false, status: 0, texto: `Pedido falhou: ${erro.message}` };
     }
 }
 
@@ -186,7 +224,7 @@ async function rever(diff, fetchFn = fetch) {
     return Promise.all(
         FORNECEDORES.map(async (f) => {
             const { texto, cortado } = cortar(diff, LIMITE_DIFF[f.id]);
-            const r = await consultar(f, instrucoes(convencoes, f.id === 'groq'), `<diff>\n${texto}\n</diff>`, fetchFn);
+            const r = await consultar(f, instrucoes(convencoes, f.id === 'groq', cortado), `<diff>\n${texto}\n</diff>`, fetchFn);
             return { ...f, ...r, cortado };
         }),
     );
@@ -228,7 +266,7 @@ async function main() {
         let falhas = 0;
         for (const f of FORNECEDORES) {
             const r = await consultar(f, 'Responde só com a palavra OK.', 'Teste de ligação.');
-            console.log(`${f.nome} (${f.modelo}): ${r.ok ? 'ligação OK' : r.texto}`);
+            console.log(`${f.nome} (${r.modelo}): ${r.ok ? 'ligação OK' : r.texto}`);
             if (!r.ok) falhas++;
         }
         process.exitCode = falhas ? 1 : 0;
@@ -269,6 +307,7 @@ if (require.main === module) {
 }
 
 module.exports = {
+    ESPERAS_REPETICAO,
     MARCADOR,
     FORNECEDORES,
     LIMITE_DIFF,

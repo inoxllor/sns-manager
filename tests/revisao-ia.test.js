@@ -83,14 +83,16 @@ test('consultar sem chave não chama a API e explica que falta o secret', async 
 test('consultar transforma erros HTTP num aviso, sem lançar', async () => {
     const antes = process.env.GROQ_API_KEY;
     process.env.GROQ_API_KEY = 'teste';
-    const r = await ia.consultar(groq, 's', 'c', async () => ({
-        ok: false,
-        status: 429,
-        json: async () => ({ error: { message: 'Rate limit' } }),
-    }));
+    const r = await ia.consultar(
+        groq,
+        's',
+        'c',
+        async () => ({ ok: false, status: 429, json: async () => ({ error: { message: 'Rate limit' } }) }),
+        async () => {},
+    );
     if (antes === undefined) delete process.env.GROQ_API_KEY;
     else process.env.GROQ_API_KEY = antes;
-    assert.deepEqual(r, { ok: false, texto: 'Pedido falhou (HTTP 429): Rate limit' });
+    assert.equal(r.texto, 'Pedido falhou (HTTP 429): Rate limit');
 });
 
 test('montarComentario começa pelo marcador e diz que não bloqueia o merge', () => {
@@ -106,4 +108,57 @@ test('montarComentario começa pelo marcador e diz que não bloqueia o merge', (
     assert.match(corpo, /`abcdef1`/);
     assert.match(corpo, /> ⚠️ Secret em falta/);
     assert.match(corpo, /foi cortado/);
+});
+
+function respostaHttp(status, json) {
+    return { ok: status >= 200 && status < 300, status, json: async () => json };
+}
+
+test('consultar repete erros temporários e depois passa ao modelo alternativo do Gemini', async () => {
+    const antes = process.env.GEMINI_API_KEY;
+    process.env.GEMINI_API_KEY = 'teste';
+    const urls = [];
+    const esperas = [];
+    const r = await ia.consultar(
+        gemini,
+        's',
+        'c',
+        async (url) => {
+            urls.push(url);
+            if (url.includes(`/${gemini.modelo}:`)) return respostaHttp(503, { error: { message: 'high demand' } });
+            return respostaHttp(200, { candidates: [{ content: { parts: [{ text: 'Sem problemas relevantes.' }] } }] });
+        },
+        async (ms) => esperas.push(ms),
+    );
+    if (antes === undefined) delete process.env.GEMINI_API_KEY;
+    else process.env.GEMINI_API_KEY = antes;
+    assert.equal(r.ok, true);
+    assert.equal(r.modelo, gemini.alternativo);
+    assert.equal(urls.length, ia.ESPERAS_REPETICAO.length + 2);
+    assert.deepEqual(esperas, ia.ESPERAS_REPETICAO);
+});
+
+test('consultar não repete erros definitivos (ex.: chave inválida)', async () => {
+    const antes = process.env.GROQ_API_KEY;
+    process.env.GROQ_API_KEY = 'teste';
+    let chamadas = 0;
+    const r = await ia.consultar(
+        groq,
+        's',
+        'c',
+        async () => {
+            chamadas++;
+            return respostaHttp(401, { error: { message: 'Invalid API Key' } });
+        },
+        async () => {},
+    );
+    if (antes === undefined) delete process.env.GROQ_API_KEY;
+    else process.env.GROQ_API_KEY = antes;
+    assert.equal(chamadas, 1);
+    assert.match(r.texto, /401/);
+});
+
+test('com o diff cortado, a IA é avisada para não acusar o que não vê', () => {
+    assert.match(ia.instrucoes('', true, true), /diff foi cortado/);
+    assert.doesNotMatch(ia.instrucoes('', true, false), /diff foi cortado/);
 });
