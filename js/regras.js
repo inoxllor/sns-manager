@@ -34,7 +34,7 @@ function ritmoAtendimento(sectorId) {
         }, 0);
     });
     const penalizacao = equipa.reduce((total, s) => total + Math.max(0, s.fatigue - 40) * 0.002, 0);
-    ritmo *= Math.max(0.55,1-penalizacao);
+    ritmo *= Math.max(0.55, 1 - penalizacao);
     equipDoSector(sectorId).forEach((e) => {
         ritmo += EQUIP_CATALOG[e.tipo].throughput || 0;
     });
