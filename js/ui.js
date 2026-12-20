@@ -147,7 +147,7 @@ function atualizarUI() {
         div.innerHTML = `
             <div class="pixel-avatar">${gerarPixelAvatarSVG(s.avatarIdx)}</div>
             <div class="staff-mini-info">
-                <div class="staff-mini-name" title="${s.name} · ${s.spec} · exp ${s.exp}%${temAfinidade(s, s.assignedSector) ? ' · especialidade certa para o sector' : ''}">${s.name}</div>
+                <div class="staff-mini-name" title="${s.name} · ${s.spec} · exp ${s.exp}%${temAfinidade(s, s.assignedSector) ? ' · especialidade certa para o sector' : ''}${(s.perks || []).map((id) => (PERKS[id] ? ` · ${PERKS[id].emoji} ${PERKS[id].nome}` : '')).join('')}">${s.name}</div>
                 <div class="staff-mini-sub">${NOME_SECTOR_CURTO[s.assignedSector] || 'Sem sector'} · fadiga ${fadiga}%${temAfinidade(s, s.assignedSector) ? ' · ★' : ''}</div>
                 <div class="fatigue-bar"><div class="fatigue-fill" style="width:${fadiga}%; background:${corFadiga};"></div></div>
             </div>

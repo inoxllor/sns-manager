@@ -197,7 +197,12 @@ function consumirFarmacia(sala) {
 // Quem está alocado cansa-se conforme a escala; quem não está alocado descansa
 function processarFadiga() {
     state.staff.forEach((s) => {
-        const delta = s.assignedSector ? FADIGA.porPasso[estrategiaDe(s)] || FADIGA.porPasso.padrao : -FADIGA.recuperacaoSemSector;
+        let delta = -FADIGA.recuperacaoSemSector;
+        if (s.assignedSector) {
+            // Perks de fadiga reduzem em percentagem a fadiga ganha em serviço (nunca abaixo de 0)
+            const reducao = Math.min(1, bonusPerkDe(s, 'fadiga', s.assignedSector));
+            delta = (FADIGA.porPasso[estrategiaDe(s)] || FADIGA.porPasso.padrao) * (1 - reducao);
+        }
         s.fatigue = Math.round(Math.min(100, Math.max(0, s.fatigue + delta)) * 10) / 10;
     });
 }
@@ -239,7 +244,18 @@ function gerarCandidato() {
         exp,
         salary,
         avatarIdx: Math.floor(aleatorio() * 33),
+        perks: sortearPerks(role),
     };
+}
+// Até MERCADO.maxPerks perks diferentes, só dos que servem a este papel
+function sortearPerks(role) {
+    const possiveis = Object.keys(PERKS).filter((id) => PERKS[id].papeis.includes(role));
+    const n = Math.floor(aleatorio() * (MERCADO.maxPerks + 1));
+    const escolhidos = [];
+    while (escolhidos.length < n && possiveis.length) {
+        escolhidos.push(possiveis.splice(Math.floor(aleatorio() * possiveis.length), 1)[0]);
+    }
+    return escolhidos;
 }
 // No fim de cada turno: alguns candidatos desistem e chegam novos. Devolve quantos entraram.
 function renovarMercado() {

@@ -2,6 +2,16 @@
 function pessoalDoSector(sectorId) {
     return state.staff.filter((s) => s.assignedSector === sectorId);
 }
+function perkAplicavel(perk, papel, sectorId) {
+    return perk && Array.isArray(perk.papeis) && perk.papeis.includes(papel) && (!perk.sectores || perk.sectores.includes(sectorId));
+}
+// Soma dos perks de um profissional com um dado efeito que se aplicam ao seu papel e sector
+function bonusPerkDe(p, efeito, sectorId) {
+    return (p.perks || []).reduce((total, id) => {
+        const perk = PERKS[id];
+        return total + (perkAplicavel(perk, p.role, sectorId) && perk.efeito === efeito ? perk.valor : 0);
+    }, 0);
+}
 function equipDoSector(sectorId) {
     return state.equipment.filter((e) => e.sector === sectorId);
 }
@@ -31,9 +41,10 @@ function qualidadeProfissional(p, sectorId) {
     const esp = temAfinidade(p, sectorId) ? EXPERIENCIA.bonusEspecialidade : 1;
     return fatorExperiencia(p) * esp * fatorFadiga(p);
 }
-// Rendimento = qualidade × efeito da estratégia de escala
+// Rendimento = qualidade × efeito da estratégia de escala × perks de ritmo (percentuais)
 function rendimentoProfissional(p, sectorId) {
-    return qualidadeProfissional(p, sectorId) * (FADIGA.ritmoEstrategia[estrategiaDe(p)] || 1);
+    const perks = 1 + bonusPerkDe(p, 'ritmo', sectorId);
+    return qualidadeProfissional(p, sectorId) * (FADIGA.ritmoEstrategia[estrategiaDe(p)] || 1) * perks;
 }
 // Qualidade média da equipa de um sector (0 sem pessoal)
 function qualidadeSector(sectorId) {
@@ -56,11 +67,11 @@ function ritmoAtendimento(sectorId) {
     if (state.chiefDoctorId && SECTORS[sectorId] && SECTORS[sectorId].papelReq === 'medico') ritmo *= 1.15;
     return ritmo;
 }
-// Doentes que a triagem classifica por passo (4 por enfermeiro com rendimento 1.0)
+// Doentes que a triagem classifica por passo (4 por enfermeiro com rendimento 1.0, mais perks de triagem)
 function capacidadeTriagem() {
     const equipa = pessoalDoSector('triagem');
     if (!equipa.length) return 1;
-    let cap = equipa.reduce((t, p) => t + 4 * rendimentoProfissional(p, 'triagem'), 0);
+    let cap = equipa.reduce((t, p) => t + (4 + bonusPerkDe(p, 'triagem', 'triagem')) * rendimentoProfissional(p, 'triagem'), 0);
     if (state.chiefNurseId) cap *= 1.2;
     return Math.max(1, Math.round(cap));
 }
@@ -68,7 +79,7 @@ function capacidadeTriagem() {
 function fatorMCDT() {
     let f = 1.0;
     pessoalDoSector('mcdt').forEach((p) => {
-        f += 0.1 * rendimentoProfissional(p, 'mcdt');
+        f += (0.1 + bonusPerkDe(p, 'mcdt', 'mcdt')) * rendimentoProfissional(p, 'mcdt');
     });
     equipDoSector('mcdt').forEach((e) => {
         f += EQUIP_CATALOG[e.tipo].mcdt || 0;
@@ -95,7 +106,7 @@ function probabilidadeErro(sala) {
 // Recalcula a lotação das salas (base + camas de observação alocadas)
 function recalcularCapacidades() {
     SALAS.forEach((sala) => {
-        const sectorId = sala; // sala e sector partilham o mesmo id nas salas de cor
+        const sectorId = sala;
         let extra = 0;
         equipDoSector(sectorId).forEach((e) => {
             extra += EQUIP_CATALOG[e.tipo].capacidade || 0;

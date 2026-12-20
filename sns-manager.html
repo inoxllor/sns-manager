@@ -456,7 +456,7 @@ var(--border-highlight); border-radius:10px; padding:15px; display:flex; flex-di
                 <span>💼 Mercado de Contratação de Profissionais de Saúde</span>
                 <span style="font-size:0.75rem; color:var(--text-muted);">Chegam candidatos novos no fim de cada turno; os outros podem desistir</span>
             </div>
-            <div id="market-list" class="grid-2"></div>
+            <div class="market-controls"><label>Profissão<select id="market-role-filter" onchange="filtrarMercado()"><option value="todos">Todas</option><option value="medico">Médicos</option><option value="enfermeiro">Enfermeiros</option><option value="auxiliar">Auxiliares</option><option value="tecnico">Técnicos</option></select></label><label>Ordenar<select id="market-sort" onchange="filtrarMercado()"><option value="equilibrado">Melhor equilíbrio</option><option value="experiencia">Experiência</option><option value="salario">Menor salário</option></select></label><span id="market-summary" aria-live="polite"></span></div><div id="market-list" class="grid-2"></div>
         </div>
     </div>
 

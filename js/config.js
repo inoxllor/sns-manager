@@ -82,4 +82,5 @@ const MERCADO = {
     tamanhoMaximo: 8, // candidatos visíveis ao mesmo tempo
     novosPorTurno: 2, // entram até 2 candidatos novos no fim de cada turno
     probSaida: 0.25, // cada candidato não contratado sai do mercado com esta probabilidade
+    maxPerks: 2, // candidatos gerados trazem 0 a 2 perks (ver PERKS em data/pessoal.js)
 };

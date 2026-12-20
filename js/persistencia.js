@@ -4,6 +4,16 @@
 // Cada campo novo do state precisa de uma linha aqui. Testado em tests/persistencia.test.js.
 function aplicarCompatibilidade(s) {
     if (!Array.isArray(s.equipment)) s.equipment = [];
+    if (Array.isArray(s.staff)) {
+        s.staff.forEach((p) => {
+            if (!Array.isArray(p.perks)) p.perks = [];
+        });
+    }
+    if (Array.isArray(s.market)) {
+        s.market.forEach((p) => {
+            if (!Array.isArray(p.perks)) p.perks = [];
+        });
+    }
     if (typeof s.equipSeq !== 'number') s.equipSeq = 1000;
     if (!s.turno) s.turno = turnoVazio();
     if (!s.turno.espera) s.turno.espera = turnoVazio().espera;
