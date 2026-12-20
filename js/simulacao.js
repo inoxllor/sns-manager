@@ -48,6 +48,7 @@ function processarEntradaDoentes() {
     // Triagem: capacidade depende dos enfermeiros de triagem (+ chefe de enfermagem)
     const triadores = pessoalDoSector('triagem').length;
     let capacidadeTriagem = triadores > 0 ? triadores * 4 : 1;
+    capacidadeTriagem += bonusPerk('enfermeiro','triagem');
     if (state.chiefNurseId) capacidadeTriagem = Math.round(capacidadeTriagem * 1.2);
 
     const triados = Math.min(state.flow.admissao, capacidadeTriagem);
@@ -133,7 +134,8 @@ function processarFadiga() {
         if (s.role === 'enfermeiro' && state.strategyNurses === 'rotativo') inc = 1;
         if (s.role === 'medico' && state.strategyDoctors === 'intensivo') inc = 4;
 
-        s.fatigue = Math.min(100, s.fatigue + inc);
+        const reducao = (s.perks||[]).reduce((v,id)=>{const p=PERKS[id];return v+(p&&p.efeito==='fadiga'?p.valor:0);},0);
+        s.fatigue = Math.min(100, s.fatigue + Math.max(0,inc-reducao));
     });
 }
 
