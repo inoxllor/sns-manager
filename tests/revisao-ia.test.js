@@ -184,3 +184,22 @@ test('se o Gemini esgotar o tempo, tenta o modelo alternativo sem repetir o mesm
     assert.equal(r.modelo, gemini.alternativo);
     assert.equal(urls.length, 2);
 });
+
+test('o OpenRouter usa a API compatível com OpenAI, sem opções próprias do Groq, e mostra o modelo escolhido', async () => {
+    const openrouter = ia.FORNECEDORES.find((f) => f.id === 'openrouter');
+    const p = ia.montarPedido(openrouter, 'CHAVE', 'sis', 'diff');
+    assert.equal(p.url, 'https://openrouter.ai/api/v1/chat/completions');
+    assert.equal(p.body.model, 'openrouter/free');
+    assert.equal(p.body.reasoning_effort, undefined);
+    assert.equal(ia.montarPedido(groq, 'C', 's', 'd').body.reasoning_effort, 'low');
+
+    const antes = process.env.OPENROUTER_API_KEY;
+    process.env.OPENROUTER_API_KEY = 'teste';
+    const r = await ia.consultar(openrouter, 's', 'c', async () =>
+        respostaHttp(200, { model: 'qualquer/modelo:free', choices: [{ message: { content: 'ok' } }] }),
+    );
+    if (antes === undefined) delete process.env.OPENROUTER_API_KEY;
+    else process.env.OPENROUTER_API_KEY = antes;
+    assert.equal(r.ok, true);
+    assert.equal(r.modelo, 'openrouter/free → qualquer/modelo:free');
+});
