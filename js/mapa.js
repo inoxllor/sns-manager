@@ -52,6 +52,36 @@ const mapPatients = [];
 let mapStaff = [];
 let mapInit = false;
 let mapRAF = null;
+// Tamanho do mapa em px (as posições são em %): os pontos movem-se com transform, sem recalcular o layout
+let mapW = 0;
+let mapH = 0;
+// Opção do sistema "reduzir movimento": pontos parados nos seus lugares, sem passadas nem deambulação
+const mqMovimento = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : null;
+let reduzMovimento = !!mqMovimento?.matches;
+mqMovimento?.addEventListener?.('change', (e) => {
+    reduzMovimento = e.matches;
+});
+// Sectores com painel de gestão (a entrada abre a triagem)
+const ZONA_SECTOR = {
+    entrada: 'triagem',
+    triagem: 'triagem',
+    reanima: 'reanima',
+    laranja: 'laranja',
+    amarelo: 'amarelo',
+    verde: 'verde',
+    mcdt: 'mcdt',
+};
+let zonaSelecionada = null;
+
+function posicionar(el, x, y) {
+    el.style.transform = `translate3d(${(x * mapW) / 100}px, ${(y * mapH) / 100}px, 0) translate(-50%, -50%)`;
+}
+function medirMapa() {
+    const map = document.getElementById('ed-map');
+    if (!map) return;
+    mapW = map.clientWidth;
+    mapH = map.clientHeight;
+}
 
 function _rand(min, max) {
     return min + Math.random() * (max - min);
@@ -68,20 +98,40 @@ function inicializarMapa() {
         map.innerHTML = '';
         Object.keys(MAP_ZONES).forEach((id) => {
             const z = MAP_ZONES[id];
-            const room = document.createElement('div');
+            const room = document.createElement('button');
+            room.type = 'button';
             room.className = 'ed-room';
+            if (ZONA_SECTOR[id] || id === 'pessoal') {
+                room.addEventListener('click', () => selecionarZona(id));
+                room.addEventListener('dragover', (e) => e.preventDefault());
+                room.addEventListener('drop', (e) => {
+                    e.preventDefault();
+                    largarProfissional(id, e.dataTransfer.getData('text/plain'));
+                });
+            } else room.tabIndex = -1;
             room.id = 'edroom-' + id;
             room.style.left = z.x + '%';
             room.style.top = z.y + '%';
             room.style.width = z.w + '%';
             room.style.height = z.h + '%';
-            room.innerHTML = `<span class="ed-room-label">${z.label}</span><span class="ed-room-count" id="edcount-${id}"></span>`;
+            room.innerHTML = `<span class="ed-room-label">${z.label}</span><span class="ed-room-count" id="edcount-${id}"></span><span class="ed-room-info" id="edinfo-${id}"></span>`;
             map.appendChild(room);
         });
         construirLegenda();
+        if (window.ResizeObserver) new ResizeObserver(medirMapa).observe(map);
+        document.addEventListener('visibilitychange', () => {
+            if (!document.hidden) retomarAnimacaoMapa();
+        });
         mapInit = true;
     }
+    medirMapa();
     sincronizarMapa();
+    renderizarPainelMapa();
+    retomarAnimacaoMapa();
+}
+
+// O ciclo de animação para quando o separador ou a janela não estão visíveis; recomeça aqui
+function retomarAnimacaoMapa() {
     if (!mapRAF) mapRAF = requestAnimationFrame(loopMapa);
 }
 
@@ -131,8 +181,7 @@ function _spawnPatientDot(zoneId) {
         pendenteDesde: 0,
     };
     el.style.background = COR_TRIAGEM[zoneId] || '#94a3b8';
-    el.style.left = p.x + '%';
-    el.style.top = p.y + '%';
+    posicionar(el, p.x, p.y);
     map.appendChild(el);
     mapPatients.push(p);
     return p;
@@ -140,6 +189,13 @@ function _spawnPatientDot(zoneId) {
 
 // Marca um doente como "à espera de ser tocado" antes de transitar para outra zona.
 function marcarPendente(p, destino) {
+    if (reduzMovimento) {
+        // Sem animação ninguém vai "tocar" no doente: transita logo
+        p.pendente = true;
+        p.destino = destino;
+        libertarDoente(p);
+        return;
+    }
     p.pendente = true;
     p.destino = destino;
     p.pendenteDesde = performance.now();
@@ -233,7 +289,9 @@ function sincronizarMapa() {
     });
 
     // ---- PROFISSIONAIS ----
-    const ids = state.staff.map((s) => s.id);
+    // Só quem está de serviço anda no mapa; folgas e baixas contam na sala de pessoal
+    const deServicoAgora = state.staff.filter((s) => deServico(s));
+    const ids = deServicoAgora.map((s) => s.id);
     mapStaff = mapStaff.filter((m) => {
         if (!ids.includes(m.staffId)) {
             if (m.el) m.el.remove();
@@ -241,14 +299,15 @@ function sincronizarMapa() {
         }
         return true;
     });
-    state.staff.forEach((s) => {
+    deServicoAgora.forEach((s) => {
         let m = mapStaff.find((x) => x.staffId === s.id);
         const zoneId = s.assignedSector && MAP_ZONES[s.assignedSector] ? s.assignedSector : 'pessoal';
         if (!m) {
             const el = document.createElement('div');
             el.className = 'ed-agent ed-staff';
             el.style.background = COR_STAFF[s.role] || '#fff';
-            el.title = `${s.name} (${NOME_ROLE[s.role] || s.role})`;
+            el.draggable = true;
+            el.addEventListener('dragstart', (e) => e.dataTransfer.setData('text/plain', String(s.id)));
             const pt = pontoNaZona(MAP_ZONES[zoneId]);
             m = {
                 staffId: s.id,
@@ -267,11 +326,15 @@ function sincronizarMapa() {
                 chegouEm: 0,
                 emPausa: false,
             };
-            el.style.left = pt.x + '%';
-            el.style.top = pt.y + '%';
+            posicionar(el, pt.x, pt.y);
             map.appendChild(el);
             mapStaff.push(m);
         }
+        // Fadiga, tarefeiro e dica atualizados a cada passo
+        m.el.classList.toggle('ed-cansado', s.fatigue > OPERACAO.fadigaAviso && s.fatigue <= ESCALA.baixaLimiar);
+        m.el.classList.toggle('ed-exausto', s.fatigue > ESCALA.baixaLimiar);
+        m.el.classList.toggle('ed-tarefeiro', !!s.tarefeiro);
+        m.el.title = `${s.name} (${NOME_ROLE[s.role] || s.role}) · fadiga ${Math.round(s.fatigue)}%${s.tarefeiro ? ' · tarefeiro' : ''} · arrasta para outra sala`;
         // Só reposiciona quando o sector ATRIBUÍDO muda (não interfere com pausas/tratamentos)
         if (m.sector !== zoneId) {
             m.sector = zoneId;
@@ -286,10 +349,31 @@ function sincronizarMapa() {
     // ---- CONTADORES NAS SALAS ----
     SALAS.forEach((id) => {
         const el = document.getElementById('edcount-' + id);
-        if (el) el.textContent = `${state.rooms[id].current}/${state.rooms[id].max}`;
-        const room = document.getElementById('edroom-' + id);
-        if (room) room.classList.toggle('ed-overload', state.rooms[id].max > 0 && state.rooms[id].current >= state.rooms[id].max);
+        const fora = state.rooms[id].current - MAX_DOTS_ZONA;
+        if (el) el.textContent = `${state.rooms[id].current}/${state.rooms[id].max}${fora > 0 ? ` (+${fora} fora do mapa)` : ''}`;
     });
+    // Planta: alertas e equipa de cada sector, a partir do motor (estadoOperacional)
+    Object.keys(SECTORS).forEach((id) => {
+        const op = estadoOperacional(id);
+        const room = document.getElementById('edroom-' + id);
+        if (room) {
+            room.classList.toggle('ed-overload', op.gravidade === 'grave');
+            room.classList.toggle('ed-aviso', op.gravidade === 'aviso');
+            room.classList.toggle('ed-selecionada', ZONA_SECTOR[zonaSelecionada] === id);
+            room.setAttribute(
+                'aria-label',
+                `${SECTORS[id].nome}: ${op.alertas.map((a) => a.texto).join(', ') || 'sem alertas'}. Abrir painel.`,
+            );
+        }
+        const info = document.getElementById('edinfo-' + id);
+        if (info)
+            info.textContent = `${op.equipa.length} prof. · fadiga ${op.fadigaMedia}%${op.alertas.length ? ` · ${op.alertas.length} alerta(s)` : ''}`;
+    });
+    const folgas = state.staff.filter((s) => estadoEscala(s) === 'folga').length;
+    const baixas = state.staff.filter((s) => estadoEscala(s) === 'baixa').length;
+    const elP = document.getElementById('edinfo-pessoal');
+    if (elP) elP.textContent = `${folgas} de folga · ${baixas} de baixa`;
+    renderizarPainelMapa();
     const elE = document.getElementById('edcount-entrada');
     if (elE) elE.textContent = state.flow.admissao || '';
     const elT = document.getElementById('edcount-triagem');
@@ -307,7 +391,7 @@ function _leg(a, tx, ty, velRef) {
     a.vel = velRef;
     const dist = Math.hypot(tx - a.x, ty - a.y);
     a.legLen = dist || 0.0001;
-    a.dur = Math.max(250, (dist / velRef) * 1000);
+    a.dur = reduzMovimento ? 0 : Math.max(250, (dist / velRef) * 1000);
     a.idleAte = 0;
 }
 
@@ -409,17 +493,18 @@ function pontoNaZonaPerto(zoneId, x, y, r) {
 function loopMapa(ts) {
     if (ts == null) ts = performance.now();
     const tab = document.getElementById('tab-tactical');
-    const ativo = tab && tab.classList.contains('active');
-    if (ativo && !state.pausado) {
+    const ativo = tab && tab.classList.contains('active') && !document.hidden;
+    if (!ativo) {
+        mapRAF = null; // para; inicializarMapa() ou o regresso à janela recomeçam
+        return;
+    }
+    if (!state.pausado) {
         for (let i = mapPatients.length - 1; i >= 0; i--) {
             const p = mapPatients[i];
             // Limite de segurança: se ninguém o tocar a tempo, transita na mesma
             if (p.pendente && ts - p.pendenteDesde > TOQUE_TIMEOUT) libertarDoente(p);
             const legDone = atualizarAgente(p, ts);
-            if (p.el) {
-                p.el.style.left = p.x + (p.ox || 0) + '%';
-                p.el.style.top = p.y + (p.oy || 0) + '%';
-            }
+            if (p.el) posicionar(p.el, p.x + (p.ox || 0), p.y + (p.oy || 0));
             if (!legDone) continue;
             if (p.wps && p.wps.length) {
                 const nx = p.wps.shift();
@@ -430,16 +515,13 @@ function loopMapa(ts) {
             if (p.dead) {
                 if (p.el) p.el.remove();
                 mapPatients.splice(i, 1);
-            } else if (state.shiftRunning) {
+            } else if (state.shiftRunning && !reduzMovimento) {
                 deambular(p, ts, velDoenteZona(p.zone), 2.5, 900, 2600);
             }
         }
         mapStaff.forEach((m) => {
             const legDone = atualizarAgente(m, ts);
-            if (m.el) {
-                m.el.style.left = m.x + (m.ox || 0) + '%';
-                m.el.style.top = m.y + (m.oy || 0) + '%';
-            }
+            if (m.el) posicionar(m.el, m.x + (m.ox || 0), m.y + (m.oy || 0));
             // Deteção de toque: liberta doentes pendentes da mesma zona que estejam ao alcance
             if (!m.emPausa) {
                 for (const p of mapPatients) {
@@ -456,7 +538,7 @@ function loopMapa(ts) {
                 m.chegouEm = 0;
                 return;
             }
-            if (state.shiftRunning) {
+            if (state.shiftRunning && !reduzMovimento) {
                 if (!m.chegouEm) m.chegouEm = ts; // marca a chegada ao destino final
                 if (ts - m.chegouEm >= (m.dwell || 0)) acaoStaff(m, ts);
             }
@@ -517,4 +599,104 @@ function acaoStaff(m, ts) {
             m.dwell = _rand(900, 1800);
         }
     }
+}
+
+// --- PLANTA: PAINEL DE GESTÃO DO SECTOR SELECIONADO (ações reais de gestao.js) ---
+function selecionarZona(zoneId) {
+    zonaSelecionada = zoneId;
+    chavePainelMapa = '';
+    sincronizarMapa();
+    document.getElementById('ed-painel')?.focus();
+}
+
+// Arrastar um profissional para uma sala = alocação, com as regras de adicionarAlocacao()
+function largarProfissional(zoneId, staffId) {
+    const sectorId = ZONA_SECTOR[zoneId];
+    if (!staffId) return;
+    if (!sectorId) {
+        removerAlocacao(staffId); // largado na sala de pessoal: fica sem sector
+        return;
+    }
+    adicionarAlocacao(sectorId, staffId);
+    zonaSelecionada = zoneId;
+    chavePainelMapa = '';
+}
+
+let chavePainelMapa = '';
+function renderizarPainelMapa() {
+    const painel = document.getElementById('ed-painel');
+    if (!painel) return;
+    const estado = document.getElementById('ed-painel-estado');
+    const acoes = document.getElementById('ed-painel-acoes');
+    if (!zonaSelecionada) {
+        estado.innerHTML =
+            '<p class="ed-painel-vazio">Clica numa sala do mapa para ver o estado e gerir a equipa. Também podes arrastar um profissional para outra sala.</p>';
+        acoes.innerHTML = '';
+        chavePainelMapa = '';
+        return;
+    }
+    if (zonaSelecionada === 'pessoal') {
+        const fora = state.staff.filter((s) => !deServico(s) || !s.assignedSector);
+        estado.innerHTML = `<h3>Sala de pessoal</h3>${
+            fora.length
+                ? `<ul>${fora.map((s) => `<li>${s.name} · ${{ folga: 'folga', baixa: `baixa (${s.baixaTurnos} t.)` }[estadoEscala(s)] || 'sem sector'} · fadiga ${Math.round(s.fatigue)}%</li>`).join('')}</ul>`
+                : '<p class="ed-painel-vazio">Toda a equipa de serviço está alocada.</p>'
+        }`;
+        acoes.innerHTML = `<button class="btn-secondary" onclick="switchTab('lideranca')">Abrir a escala</button>`;
+        return;
+    }
+    const sectorId = ZONA_SECTOR[zonaSelecionada];
+    const sec = SECTORS[sectorId];
+    const op = estadoOperacional(sectorId);
+    const fmt = (t) => (t === null ? '—' : `${t} min`);
+    estado.innerHTML = `<h3>${sec.nome}</h3>
+        <div class="ed-painel-num">${op.max ? `${op.atual}/${op.max} doentes · ` : sectorId === 'triagem' ? `${op.atual} à espera · ` : ''}ritmo ${op.ritmo.toFixed(1)}${op.meta ? ` · tempo ${fmt(op.tempo)} (meta ${op.meta} min)` : ''}${sectorId === 'mcdt' ? ` · fator MCDT ${fatorMCDT().toFixed(2)}×` : ''}</div>
+        <ul class="ed-painel-equipa">${op.equipa.map((p) => `<li>${p.name}${p.tarefeiro ? ' (tarefeiro)' : ''} · fadiga ${Math.round(p.fatigue)}%</li>`).join('') || '<li>Sem equipa</li>'}</ul>
+        <ul class="ed-painel-alertas">${op.alertas.map((a) => `<li class="${a.gravidade === 'grave' ? 'alert-grave' : ''}">${a.texto}</li>`).join('') || '<li class="alert-ok">Sem alertas</li>'}</ul>`;
+
+    // Os controlos só se redesenham quando mudam, para não fechar uma lista aberta a meio do turno
+    const elegiveis = state.staff.filter((s) => s.role === sec.papelReq && !s.assignedSector && deServico(s));
+    const livres = state.equipment.filter((e) => !e.sector && EQUIP_CATALOG[e.tipo].sectores.includes(sectorId));
+    const chave = JSON.stringify([
+        sectorId,
+        op.equipa.map((p) => p.id),
+        elegiveis.map((p) => p.id),
+        equipDoSector(sectorId).map((e) => e.id),
+        livres.map((e) => e.id),
+        Object.keys(OBRAS).map((id) => [state.upgrades[id], state.budget >= OBRAS[id].custo]),
+    ]);
+    if (chave === chavePainelMapa) return;
+    chavePainelMapa = chave;
+    const cheio = op.equipa.length >= sec.slots;
+    let html = op.equipa.map((p) => `<button class="btn-secondary" onclick="removerAlocacao(${p.id})">Retirar ${p.name}</button>`).join('');
+    if (!cheio && elegiveis.length) {
+        html += `<label class="ed-painel-campo">Adicionar ${sec.papelReq}<select onchange="adicionarAlocacao('${sectorId}', this.value)"><option value="">Escolher…</option>${elegiveis.map((p) => `<option value="${p.id}">${p.name} · exp ${p.exp}% · fadiga ${Math.round(p.fatigue)}%</option>`).join('')}</select></label>`;
+    } else if (!cheio) html += `<p class="ed-painel-vazio">Sem ${sec.papelReq}s de serviço livres.</p>`;
+    html += equipDoSector(sectorId)
+        .map(
+            (e) =>
+                `<button class="btn-secondary" onclick="alocarEquipamento(${e.id}, null)">Devolver ${EQUIP_CATALOG[e.tipo].nome}</button>`,
+        )
+        .join('');
+    if (livres.length) {
+        html += `<label class="ed-painel-campo">Alocar equipamento<select onchange="alocarEquipamento(parseInt(this.value, 10), '${sectorId}')"><option value="">Escolher…</option>${livres.map((e) => `<option value="${e.id}">${EQUIP_CATALOG[e.tipo].nome}</option>`).join('')}</select></label>`;
+    }
+    if (sectorId === 'mcdt') {
+        html += Object.entries(OBRAS)
+            .map(([id, o]) =>
+                state.upgrades[id]
+                    ? `<p class="ed-painel-vazio">${o.nome}: feita (+${o.mcdt} no fator MCDT)</p>`
+                    : `<button class="btn-success" onclick="fazerObraMapa('${id}')" ${state.budget < o.custo ? 'disabled' : ''}>Obra: ${o.nome} · €${o.custo.toLocaleString('pt-PT')}<br><small>${o.desc}</small></button>`,
+            )
+            .join('');
+    }
+    acoes.innerHTML = html;
+}
+
+function fazerObraMapa(id) {
+    if (comprarObra(id)) {
+        mostrarToast(`🏗️ ${OBRAS[id].nome} concluída`);
+        chavePainelMapa = '';
+        atualizarUI();
+    } else mostrarToast('⚠️ Saldo insuficiente para a obra.');
 }

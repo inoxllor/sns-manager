@@ -85,6 +85,10 @@ function fatorMCDT() {
     equipDoSector('mcdt').forEach((e) => {
         f += EQUIP_CATALOG[e.tipo].mcdt || 0;
     });
+    // Obras feitas no MCDT (laboratório rápido, radiologia digital)
+    Object.keys(OBRAS).forEach((id) => {
+        if (state.upgrades[id]) f += OBRAS[id].mcdt;
+    });
     return f;
 }
 // Hora do relógio (0-23) no momento atual do turno: turnos pares de dia, ímpares de noite
@@ -115,4 +119,44 @@ function recalcularCapacidades() {
         state.rooms[sala].max = ROOM_BASE[sala] + extra;
         if (state.rooms[sala].current > state.rooms[sala].max) state.rooms[sala].current = state.rooms[sala].max;
     });
+}
+
+// --- ESTADO OPERACIONAL DE CADA SECTOR (o mapa tático desenha-o; sem DOM) ---
+// Ocupação, equipa, tempo face à meta e alertas ({ gravidade: 'grave'|'aviso', texto }).
+function estadoOperacional(sectorId) {
+    const sec = SECTORS[sectorId];
+    const equipa = pessoalDoSector(sectorId);
+    const room = sec.sala ? state.rooms[sec.sala] : null;
+    const atual = room ? room.current : sectorId === 'triagem' ? state.flow.admissao + state.flow.triagem : 0;
+    const max = room ? room.max : null;
+    const ocupacao = max ? atual / max : null;
+    const fadigaMedia = equipa.length ? Math.round(equipa.reduce((t, p) => t + p.fatigue, 0) / equipa.length) : 0;
+    const fila = sec.sala || sectorId === 'triagem' ? sec.sala || 'triagem' : null;
+    const tempo = fila ? tempoMedio(fila) : null;
+    const meta = fila ? TEMPO_META[fila] : null;
+    const alertas = [];
+    if (!equipa.length) alertas.push({ gravidade: 'grave', texto: `Sem ${sec.papelReq} no sector` });
+    if (ocupacao !== null && ocupacao >= 1) alertas.push({ gravidade: 'grave', texto: 'Sala cheia' });
+    else if (ocupacao !== null && ocupacao >= OPERACAO.ocupacaoAviso)
+        alertas.push({ gravidade: 'aviso', texto: `Ocupação a ${Math.round(ocupacao * 100)}%` });
+    if (tempo !== null && meta && tempo > 2 * meta) alertas.push({ gravidade: 'grave', texto: `Tempo ${tempo} min (meta ${meta})` });
+    else if (tempo !== null && meta && tempo > meta) alertas.push({ gravidade: 'aviso', texto: `Tempo ${tempo} min (meta ${meta})` });
+    if (fadigaMedia > OPERACAO.fadigaAviso) alertas.push({ gravidade: 'aviso', texto: `Equipa com fadiga média de ${fadigaMedia}%` });
+    equipa
+        .filter((p) => p.fatigue > ESCALA.baixaLimiar)
+        .forEach((p) => {
+            alertas.push({ gravidade: 'aviso', texto: `${p.name}: risco de baixa (fadiga ${Math.round(p.fatigue)}%)` });
+        });
+    const gravidade = alertas.some((a) => a.gravidade === 'grave') ? 'grave' : alertas.length ? 'aviso' : null;
+    return { sectorId, atual, max, ocupacao, equipa, fadigaMedia, ritmo: ritmoAtendimento(sectorId), tempo, meta, alertas, gravidade };
+}
+
+// Obra no MCDT: paga uma vez e fica para sempre. Devolve true se foi feita.
+function comprarObra(id) {
+    const obra = OBRAS[id];
+    if (!obra || state.upgrades[id] || state.budget < obra.custo) return false;
+    state.budget -= obra.custo;
+    state.upgrades[id] = true;
+    logConsole(`🏗️ Obra concluída: ${obra.nome} (−€${obra.custo.toLocaleString('pt-PT')}). MCDT mais rápido.`, 'success');
+    return true;
 }

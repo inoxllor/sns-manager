@@ -274,8 +274,8 @@ var(--border-color); border-radius: 10px;
         }
         .ed-room.ed-overload { border-color: var(--accent-rose); animation: pulseOverload 1.2s infinite ease-in-out; }
         .ed-agent {
-            position: absolute; transform: translate(-50%, -50%);
-            pointer-events: none; will-change: left, top;
+            position: absolute; left: 0; top: 0; transform: translate(-50%, -50%);
+            pointer-events: none; will-change: transform;
         }
         .ed-patient { width: 11px; height: 11px; border-radius: 50%; border: 1px solid rgba(0,0,0,0.35); }
         .ed-staff { width: 13px; height: 13px; border-radius: 3px; border: 1px solid rgba(255,255,255,0.6); box-shadow: 0 0 6px rgba(0,0,0,0.4); }
@@ -632,3 +632,16 @@ button:disabled:hover {
 
 /* Gabinete do diretor */
 .gabinete-lista{display:flex;flex-direction:column;gap:12px}.gabinete-assunto{border:1px solid var(--border-color);border-radius:8px;padding:12px;background:var(--bg-color)}.gabinete-assunto.crise{border-left:4px solid var(--accent-rose)}.gabinete-assunto h4{margin:0 0 4px;font-size:.9rem}.gabinete-meta{font-size:.7rem;color:var(--text-muted);margin-bottom:6px}.gabinete-assunto p{font-size:.8rem;margin:0 0 10px}.gabinete-opcoes{display:flex;flex-direction:column;gap:6px}.gabinete-opcoes button{text-align:left;padding:8px 10px;font-size:.78rem}.gabinete-opcoes small{display:block;opacity:.8;font-size:.7rem;margin-top:2px}.gabinete-efeitos{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px;font-size:.78rem}.gabinete-efeitos li{padding:6px 8px;border-radius:6px;background:var(--bg-color)}.gabinete-vazio{font-size:.8rem;color:var(--text-muted)}
+
+/* Mapa tático com planta: salas clicáveis, alertas, painel de gestão */
+.ed-planta{display:flex;gap:14px;flex-wrap:wrap}.ed-planta .ed-map{flex:999 1 560px;min-width:0}
+.ed-painel{flex:1 1 260px;background:var(--bg-color);border:1px solid var(--border-color);border-radius:12px;padding:12px;font-size:.78rem;display:flex;flex-direction:column;gap:10px;max-height:480px;overflow-y:auto}
+.ed-painel h3{font-size:.9rem;margin-bottom:4px}.ed-painel ul{list-style:none;display:flex;flex-direction:column;gap:4px}
+.ed-painel-num{color:var(--text-muted);font-family:var(--font-mono);font-size:.72rem;margin-bottom:6px}
+.ed-painel-alertas li{color:var(--heat-mid)}.ed-painel-alertas li.alert-grave{color:var(--accent-rose)}.ed-painel-alertas li.alert-ok{color:var(--accent-emerald)}
+.ed-painel-acoes{display:flex;flex-direction:column;gap:6px}.ed-painel-acoes button{text-align:left;font-size:.75rem;padding:8px 10px;min-height:36px}
+.ed-painel-campo{display:flex;flex-direction:column;gap:4px;color:var(--text-muted);font-size:.72rem}.ed-painel-vazio{color:var(--text-muted)}
+button.ed-room{color:inherit;font:inherit;padding:0;cursor:pointer;text-align:left}button.ed-room:focus-visible{outline:2px solid var(--accent-cyan)}
+.ed-room .ed-room-info{position:absolute;bottom:4px;left:6px;right:6px;font-size:.6rem;color:var(--text-muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ed-room.ed-aviso{border-color:var(--heat-mid)}.ed-room.ed-selecionada{border-color:var(--accent-cyan);border-width:2px}
+.ed-staff{pointer-events:auto;cursor:grab}.ed-staff.ed-cansado{box-shadow:0 0 0 2px var(--heat-mid)}.ed-staff.ed-exausto{box-shadow:0 0 0 3px var(--accent-rose)}.ed-staff.ed-tarefeiro{border:2px dashed #fff}
