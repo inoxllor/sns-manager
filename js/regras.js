@@ -3,12 +3,7 @@ function pessoalDoSector(sectorId) {
     return state.staff.filter((s) => s.assignedSector === sectorId);
 }
 function perkAplicavel(perk, papel, sectorId) {
-    return (
-        perk &&
-        Array.isArray(perk.papeis) &&
-        perk.papeis.includes(papel) &&
-        (!perk.sectores || perk.sectores.includes(sectorId))
-    );
+    return perk && Array.isArray(perk.papeis) && perk.papeis.includes(papel) && (!perk.sectores || perk.sectores.includes(sectorId));
 }
 function bonusPerk(papel, efeito, sectorId) {
     return state.staff
