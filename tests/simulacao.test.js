@@ -29,10 +29,7 @@ test('as contas do turno batem certo com a tesouraria', () => {
     const r = j.simularTurnoCompleto();
     assert.equal(r.saldoTurno, r.receitaTotal - r.custosTotal);
     assert.equal(j.state.budget, antes + r.saldoTurno);
-    assert.equal(
-        r.totalSalarios,
-        j.state.staff.reduce((a, s) => a + s.salary, 0),
-    );
+    assert.equal(r.totalSalarios, j.state.staff.reduce((a, s) => a + s.salary, 0));
 });
 
 test('reanimação sem médico acaba por perder doentes críticos', () => {
@@ -47,9 +44,18 @@ test('reanimação sem médico acaba por perder doentes críticos', () => {
     assert.ok(j.logs.some((l) => l.msg.includes('desfecho fatal')));
 });
 
-test('fadiga sobe 2 por passo no modo padrão e 1 no rotativo', () => {
+test('fadiga base sobe 2 por passo e 1 para médicos em rotação', () => {
     const j = carregarJogo();
-    j.correr("state.strategyDoctors = 'rotativo'; processarFadiga()");
+    j.correr("state.staff.forEach((s) => { s.perks = []; }); state.strategyDoctors = 'rotativo'; processarFadiga()");
+    const medico = j.state.staff.find((s) => s.role === 'medico');
+    const aux = j.state.staff.find((s) => s.role === 'auxiliar');
+    assert.equal(medico.fatigue, 1);
+    assert.equal(aux.fatigue, 2);
+});
+
+test('perks de fadiga reduzem o aumento sem o tornar negativo', () => {
+    const j = carregarJogo();
+    j.correr("state.staff.forEach((s) => { s.perks = []; }); state.staff.find((s) => s.role === 'medico').perks = ['resiliencia']; processarFadiga()");
     const medico = j.state.staff.find((s) => s.role === 'medico');
     const aux = j.state.staff.find((s) => s.role === 'auxiliar');
     assert.equal(medico.fatigue, 1);
