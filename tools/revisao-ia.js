@@ -64,6 +64,8 @@ const FORNECEDORES = [
         // Router da OpenRouter que escolhe um modelo ":free" disponível (os grátis mudam muito);
         // troca-se por um modelo fixo com REVISAO_MODELO_OPENROUTER.
         modelo: process.env.REVISAO_MODELO_OPENROUTER || 'openrouter/free',
+        // Muitos modelos grátis "pensam" antes de responder e gastavam os 1500 tokens sem texto final.
+        extra: { max_tokens: 6000, reasoning: { effort: 'low' } },
         curto: true,
     },
 ];
@@ -218,7 +220,11 @@ async function pedirUmaVez(fornecedor, chave, sistema, conteudo, fetchFn) {
         const texto = extrairTexto(fornecedor, json);
         // O router do OpenRouter diz que modelo respondeu de facto.
         const real = typeof json.model === 'string' && json.model !== fornecedor.modelo ? json.model : '';
-        if (!texto) return { ok: false, texto: 'A API respondeu, mas sem texto de revisão.' };
+        if (!texto) {
+            const fim = json?.choices?.[0]?.finish_reason || json?.candidates?.[0]?.finishReason;
+            const pista = [fim && `fim: ${fim}`, real && `modelo: ${real}`].filter(Boolean).join(', ');
+            return { ok: false, texto: `A API respondeu, mas sem texto de revisão${pista ? ` (${pista})` : ''}.` };
+        }
         return { ok: true, texto, ...(real ? { modeloReal: real } : {}) };
     } catch (erro) {
         return { ok: false, status: 0, texto: `Pedido falhou: ${erro.message}` };

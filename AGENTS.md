@@ -78,8 +78,7 @@ O Claude é o gestor responsável; as IAs grátis poupam tokens e dão segunda o
 | **Gemini** (Actions) | Revê o diff inteiro de cada PR e deixa um comentário (aceita muito contexto). |
 | **Groq** (Actions) | Parecer rápido no mesmo comentário (só o início do diff; quota grátis pequena). |
 | **OpenRouter** (Actions) | Terceira opinião no mesmo comentário, com um modelo grátis escolhido pelo router `openrouter/free`. |
-| **OpenCode + Codestral** (PC do RG) | Tarefas simples e bem delimitadas: dados em `data/`, textos, eventos, CSS, testes simples. Abre PRs normais. |
-| **Mistral** (opcional) | Casos de teste e documentação a partir das especificações do Claude. A API só funciona com o plano grátis Experiment ativo. |
+| **OpenCode + Gemini** (PC do RG) | Tarefas simples e bem delimitadas: dados em `data/`, textos, eventos, CSS, testes simples e documentação a partir das especificações do Claude. Abre PRs normais. |
 
 Regras comuns:
 
