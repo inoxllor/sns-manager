@@ -227,7 +227,7 @@ function renderizarMercado() {
                 </div>
                 <div class="staff-stats">
                     <span>Papel: ${c.role.toUpperCase()} • ${c.spec}</span>
-                    <span>Exp: ${c.exp}%</span>
+                    <span>Exp: ${c.exp}%${AFINIDADE_ESPECIALIDADE[c.spec] ? ` · rende mais em ${AFINIDADE_ESPECIALIDADE[c.spec].map((id) => NOME_SECTOR_CURTO[id]).join(', ')}` : ''}</span>
                 </div>
                 <button class="btn-success" style="margin-top:6px; padding:4px 8px; font-size:0.75rem;" onclick="contratarProfissional(${c.id})">➕ Contratar (€${(c.salary * 3).toLocaleString()})</button>
             </div>
@@ -256,8 +256,8 @@ function contratarProfissional(id) {
 
 // --- FARMÁCIA ---
 function reabastecerFarmacia() {
-    if (state.budget >= 15000) {
-        state.budget -= 15000;
+    if (state.budget >= FARMACIA.custoReabastecer) {
+        state.budget -= FARMACIA.custoReabastecer;
         state.upgrades.pharmaStock = 100;
         mostrarToast('💊 Stock da Farmácia 100% Reabastecido!');
         atualizarUI();

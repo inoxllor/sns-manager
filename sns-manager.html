@@ -85,17 +85,17 @@
 
             <div>
                 <div style="font-weight:800; color:var(--accent-cyan);">👥 Pessoal e Alocação</div>
-                Quatro papéis: <strong>médicos</strong> (salas de tratamento), <strong>enfermeiros</strong> (triagem), <strong>técnicos</strong> (MCDT) e <strong>auxiliares</strong> (verde). No separador <em>Alocação &amp; Equipamentos</em> podes colocar vários profissionais por sector (respeitando o papel e a lotação). Mais pessoal = mais ritmo de atendimento. Contratar tem custo de recrutamento; cada profissional paga salário por turno e acumula <strong>fadiga</strong>.
+                Quatro papéis: <strong>médicos</strong> (salas de tratamento), <strong>enfermeiros</strong> (triagem), <strong>técnicos</strong> (MCDT) e <strong>auxiliares</strong> (verde). No separador <em>Alocação &amp; Equipamentos</em> podes colocar vários profissionais por sector (respeitando o papel e a lotação). Mais pessoal = mais ritmo de atendimento. Contratar tem custo de recrutamento; cada profissional paga salário por turno e acumula <strong>fadiga</strong>. A <strong>experiência</strong> acelera o tratamento e reduz os erros clínicos, e a <strong>especialidade</strong> certa para o sector dá +15%. O mercado traz candidatos novos no fim de cada turno.
             </div>
 
             <div>
                 <div style="font-weight:800; color:var(--accent-cyan);">👑 Liderança &amp; Escalas</div>
-                Nomeia <strong>chefes de equipa</strong> (bónus de eficácia/triagem) e define a <strong>estratégia de escala</strong> (rotativa reduz fadiga; intensiva aumenta-a). A fadiga elevada prejudica o desempenho.
+                Nomeia <strong>chefes de equipa</strong> (bónus de eficácia/triagem) e define a <strong>estratégia de escala</strong> (rotativa reduz fadiga; intensiva aumenta-a). Acima de 50% de fadiga o desempenho cai (até metade com 100%) e os erros aumentam. Quem fica sem sector descansa; entre turnos todos recuperam 50 pontos.
             </div>
 
             <div>
                 <div style="font-weight:800; color:var(--accent-cyan);">🛠️ Equipamentos</div>
-                Compra equipamento e <strong>aloca-o a sectores</strong>: monitores/ECG/ventilador aumentam o ritmo de atendimento; a <strong>cama de observação</strong> dá +2 lugares na sala; RX/TC e automação laboratorial (MCDT) aceleram o diagnóstico global. Reabastece também a farmácia.
+                Compra equipamento e <strong>aloca-o a sectores</strong>: monitores/ECG/ventilador aumentam o ritmo de atendimento; a <strong>cama de observação</strong> dá +2 lugares na sala; RX/TC e automação laboratorial (MCDT) aceleram o diagnóstico global. Cada doente tratado gasta medicamentos: reabastece a farmácia antes que esgote. Há mais doentes de manhã e ao fim do dia; o turno de noite (20h-08h) é mais calmo. O jogo grava-se sozinho no fim de cada turno.
             </div>
 
             <div>
@@ -210,7 +210,7 @@
                         <div class="heat-indicator"><div class="heat-fill tri-reanima" id="heat-reanima"></div></div>
                         <div class="room-stats">
                             <div>Ocupação<b id="pct-reanima">0%</b></div>
-                            <div>Prioridade<b>Emergente</b></div>
+                            <div title="Emergente: tempo médio desde a triagem até sair da sala, neste turno">Tempo médio<b id="tempo-reanima">—</b></div>
                             <div>Equipa<b id="equipa-reanima">0</b></div>
                         </div>
                     </div>
@@ -219,7 +219,7 @@
                         <div class="heat-indicator"><div class="heat-fill tri-laranja" id="heat-laranja"></div></div>
                         <div class="room-stats">
                             <div>Ocupação<b id="pct-laranja">0%</b></div>
-                            <div>Prioridade<b>Muito urgente</b></div>
+                            <div title="Muito urgente: tempo médio desde a triagem até sair da sala, neste turno">Tempo médio<b id="tempo-laranja">—</b></div>
                             <div>Equipa<b id="equipa-laranja">0</b></div>
                         </div>
                     </div>
@@ -228,7 +228,7 @@
                         <div class="heat-indicator"><div class="heat-fill tri-amarelo" id="heat-amarelo"></div></div>
                         <div class="room-stats">
                             <div>Ocupação<b id="pct-amarelo">0%</b></div>
-                            <div>Prioridade<b>Urgente</b></div>
+                            <div title="Urgente: tempo médio desde a triagem até sair da sala, neste turno">Tempo médio<b id="tempo-amarelo">—</b></div>
                             <div>Equipa<b id="equipa-amarelo">0</b></div>
                         </div>
                     </div>
@@ -237,7 +237,7 @@
                         <div class="heat-indicator"><div class="heat-fill tri-verde" id="heat-verde"></div></div>
                         <div class="room-stats">
                             <div>Ocupação<b id="pct-verde">0%</b></div>
-                            <div>Prioridade<b>Pouco urgente</b></div>
+                            <div title="Pouco urgente: tempo médio desde a triagem até sair da sala, neste turno">Tempo médio<b id="tempo-verde">—</b></div>
                             <div>Equipa<b id="equipa-verde">0</b></div>
                         </div>
                     </div>
@@ -248,6 +248,7 @@
                     <div class="flow-strip">
                         <div class="flow-step"><span>Admissão</span><b id="ops-admissao">0</b></div>
                         <div class="flow-step"><span>Triagem</span><b id="ops-triagem">0</b></div>
+                        <div class="flow-step" title="Tempo médio à espera de triagem e de vaga, neste turno"><span>Espera à entrada</span><b id="ops-espera-triagem">—</b></div>
                         <div class="flow-step"><span>Em tratamento</span><b id="ops-urgencia">0</b></div>
                         <div class="flow-step"><span>Altas no turno</span><b id="ops-altas" class="kpi-good">0</b></div>
                         <div class="flow-step"><span>Internados</span><b id="ops-internados">0</b></div>
@@ -430,8 +431,8 @@ var(--border-highlight); border-radius:10px; padding:15px; display:flex; flex-di
                         <label style="font-size:0.8rem; font-weight:700; color:var(--text-main);">Estratégia para Médicos:</label>
                         <select id="escala-medicos" onchange="mudarEstrategiaEscala('medicos', this.value)">
                             <option value="padrao">Padrão Contínuo (Esforço Máximo)</option>
-                            <option value="rotativo">Turnos Rotativos de Descanso (Fadiga -30%)</option>
-                            <option value="intensivo">Sprint Intensivo de Alta Eficácia (Fadiga +20%)</option>
+                            <option value="rotativo">Turnos Rotativos de Descanso (fadiga -40%, ritmo -10%)</option>
+                            <option value="intensivo">Sprint Intensivo de Alta Eficácia (fadiga +60%, ritmo +15%)</option>
                         </select>
                     </div>
 
@@ -439,8 +440,8 @@ var(--border-highlight); border-radius:10px; padding:15px; display:flex; flex-di
                         <label style="font-size:0.8rem; font-weight:700; color:var(--text-main);">Estratégia para Enfermeiros:</label>
                         <select id="escala-enfermeiros" onchange="mudarEstrategiaEscala('enfermeiros', this.value)">
                             <option value="padrao">Padrão Contínuo (Esforço Máximo)</option>
-                            <option value="rotativo">Turnos Rotativos de Descanso (Fadiga -30%)</option>
-                            <option value="intensivo">Sprint Intensivo de Alta Eficácia (Fadiga +20%)</option>
+                            <option value="rotativo">Turnos Rotativos de Descanso (fadiga -40%, ritmo -10%)</option>
+                            <option value="intensivo">Sprint Intensivo de Alta Eficácia (fadiga +60%, ritmo +15%)</option>
                         </select>
                     </div>
                 </div>
@@ -453,7 +454,7 @@ var(--border-highlight); border-radius:10px; padding:15px; display:flex; flex-di
         <div class="card">
             <div class="card-header">
                 <span>💼 Mercado de Contratação de Profissionais de Saúde</span>
-                <span style="font-size:0.75rem; color:var(--text-muted);">Contrate reforços para equilibrar as escalas hospitalares</span>
+                <span style="font-size:0.75rem; color:var(--text-muted);">Chegam candidatos novos no fim de cada turno; os outros podem desistir</span>
             </div>
             <div id="market-list" class="grid-2"></div>
         </div>
@@ -480,8 +481,8 @@ var(--border-highlight); border-radius:10px; padding:15px; display:flex; flex-di
 
                 <div style="background:var(--bg-color); padding:12px; border-radius:8px; border:1px solid var(--border-color); display:flex; justify-content:space-between; align-items:center;">
                     <div>
-                        <strong>💊 Stock Farmacêutico Global:</strong>
-                        <div style="font-size:0.75rem; color:var(--text-muted);">Reabastecer garante medicamentos críticos</div>
+                        <strong>💊 Stock Farmacêutico Global: <span id="farmacia-stock">100%</span></strong>
+                        <div style="font-size:0.75rem; color:var(--text-muted);">Cada doente tratado gasta stock; esgotada, as salas abrandam e erram mais</div>
                     </div>
                     <button class="btn-success" onclick="reabastecerFarmacia()">Reabastecer (€15.000)</button>
                 </div>

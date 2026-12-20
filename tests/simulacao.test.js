@@ -47,13 +47,15 @@ test('reanimação sem médico acaba por perder doentes críticos', () => {
     assert.ok(j.logs.some((l) => l.msg.includes('desfecho fatal')));
 });
 
-test('fadiga sobe 2 por passo no modo padrão e 1 no rotativo', () => {
+test('fadiga sobe 1 por passo no modo padrão, 0.6 no rotativo e 1.6 no intensivo', () => {
     const j = carregarJogo();
-    j.correr("state.strategyDoctors = 'rotativo'; processarFadiga()");
+    j.correr("state.strategyDoctors = 'rotativo'; state.strategyNurses = 'intensivo'; processarFadiga()");
     const medico = j.state.staff.find((s) => s.role === 'medico');
+    const enf = j.state.staff.find((s) => s.role === 'enfermeiro');
     const aux = j.state.staff.find((s) => s.role === 'auxiliar');
-    assert.equal(medico.fatigue, 1);
-    assert.equal(aux.fatigue, 2);
+    assert.equal(medico.fatigue, 0.6);
+    assert.equal(enf.fatigue, 1.6);
+    assert.equal(aux.fatigue, 1);
 });
 
 test('reputação fica sempre entre 0 e 100', () => {

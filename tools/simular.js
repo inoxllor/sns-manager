@@ -19,21 +19,28 @@ const emJson = process.argv.includes('--json');
 const jogo = carregarJogo({ semente });
 const linhas = [];
 for (let t = 1; t <= turnos; t++) {
-    const r = jogo.simularTurnoCompleto();
+    const horaInicio = jogo.horaInicioTurno();
+    const r = { ...jogo.simularTurnoCompleto(), horaInicio };
     const s = jogo.state;
-    const fadigaMedia = s.staff.reduce((a, p) => a + p.fatigue, 0) / s.staff.length;
     linhas.push({
         turno: t,
+        hora: `${String(r.horaInicio).padStart(2, '0')}h`,
         altas: s.turno.altas,
         internados: s.turno.internados,
         mortes: s.turno.criticosPerdidos,
+        erros: r.eventosAdversos,
         espera: s.flow.admissao + s.flow.triagem,
+        tTriagem: r.tempos.triagem ?? '-',
+        tLaranja: r.tempos.laranja ?? '-',
+        tAmarelo: r.tempos.amarelo ?? '-',
+        tVerde: r.tempos.verde ?? '-',
         receita: r.receitaTotal,
         custos: r.custosTotal,
         saldo: r.saldoTurno,
         tesouraria: s.budget,
         reputacao: Math.round(s.reputation),
-        fadiga: Math.round(fadigaMedia),
+        fadiga: r.fadigaFimTurno,
+        farmacia: Math.round(s.upgrades.pharmaStock),
         passos: r.passos,
     });
 }
@@ -41,10 +48,30 @@ for (let t = 1; t <= turnos; t++) {
 if (emJson) {
     console.log(JSON.stringify(linhas, null, 2));
 } else {
-    const cab = ['turno', 'altas', 'internados', 'mortes', 'espera', 'saldo', 'tesouraria', 'reputacao', 'fadiga'];
+    // t*: tempo médio em minutos por fila (triagem e cores); fadiga: média no fim do turno, antes do descanso
+    const cab = [
+        'turno',
+        'hora',
+        'altas',
+        'intern',
+        'mortes',
+        'erros',
+        'espera',
+        'tTriagem',
+        'tLaranja',
+        'tAmarelo',
+        'tVerde',
+        'saldo',
+        'reput',
+        'fadiga',
+        'farmacia',
+    ];
     console.log(`Simulação: ${turnos} turnos, semente ${semente}, equipa inicial`);
-    console.log(cab.map((c) => c.padStart(11)).join(''));
-    for (const l of linhas) console.log(cab.map((c) => String(l[c]).padStart(11)).join(''));
+    console.log(cab.map((c) => c.padStart(9)).join(''));
+    for (const l of linhas)
+        console.log(cab.map((c) => String(l[c === 'intern' ? 'internados' : c === 'reput' ? 'reputacao' : c]).padStart(9)).join(''));
     const soma = (k) => linhas.reduce((a, l) => a + l[k], 0);
-    console.log(`Total: ${soma('altas')} altas, ${soma('internados')} internamentos, ${soma('mortes')} mortes, saldo €${soma('saldo')}`);
+    console.log(
+        `Total: ${soma('altas')} altas, ${soma('internados')} internamentos, ${soma('mortes')} mortes, ${soma('erros')} erros, saldo €${soma('saldo')}`,
+    );
 }

@@ -9,18 +9,22 @@ test('sector sem pessoal tem ritmo 0', () => {
     assert.equal(j.ritmoAtendimento('amarelo'), 0);
 });
 
-test('ritmo = 0.5 + nº de profissionais, mais equipamento', () => {
+test('ritmo = 0.5 + rendimento de cada profissional, mais equipamento', () => {
     const j = carregarJogo();
-    assert.equal(j.ritmoAtendimento('amarelo'), 1.5); // 1 médico
+    // Profissional de referência: exp 80, sem afinidade com a sala, descansado → rende 1.0
+    j.correr("{ const m = state.staff.find(s => s.assignedSector === 'amarelo'); m.exp = 80; m.spec = 'Sem especialidade'; }");
+    assert.equal(j.ritmoAtendimento('amarelo'), 1.5);
     j.correr("state.equipment.push({ id: 1, tipo: 'monitor', sector: 'amarelo' })");
     assert.equal(j.ritmoAtendimento('amarelo'), 2.0);
 });
 
 test('chefe médico dá +15% nas salas de médicos', () => {
     const j = carregarJogo();
+    const semChefe = j.ritmoAtendimento('laranja');
+    const verde = j.ritmoAtendimento('verde');
     j.correr('state.chiefDoctorId = 1');
-    assert.ok(Math.abs(j.ritmoAtendimento('laranja') - 1.5 * 1.15) < 1e-9);
-    assert.equal(j.ritmoAtendimento('verde'), 1.5); // auxiliares: sem bónus
+    assert.ok(Math.abs(j.ritmoAtendimento('laranja') - semChefe * 1.15) < 1e-9);
+    assert.equal(j.ritmoAtendimento('verde'), verde); // auxiliares: sem bónus
 });
 
 test('camas de observação aumentam a lotação da sala', () => {
@@ -31,6 +35,7 @@ test('camas de observação aumentam a lotação da sala', () => {
 
 test('fatorMCDT cresce com técnicos e equipamento', () => {
     const j = carregarJogo();
+    j.correr("{ const t = state.staff.find(s => s.role === 'tecnico'); t.exp = 80; t.spec = 'Sem especialidade'; }");
     assert.ok(Math.abs(j.fatorMCDT() - 1.1) < 1e-9);
     j.correr("state.equipment.push({ id: 1, tipo: 'imagiologia', sector: 'mcdt' })");
     assert.ok(Math.abs(j.fatorMCDT() - 1.5) < 1e-9);
