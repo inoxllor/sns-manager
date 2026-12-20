@@ -82,7 +82,7 @@ function adicionarAlocacao(sectorId, staffId) {
 }
 
 function removerAlocacao(staffId) {
-    const st = state.staff.find((s) => s.id === parseInt(staffId));
+    const st = state.staff.find((s) => s.id === parseInt(staffId, 10));
     if (st) {
         st.assignedSector = null;
         mostrarToast(`↩️ ${st.name} retirado do sector.`);
