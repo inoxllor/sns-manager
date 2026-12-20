@@ -116,7 +116,7 @@ const STAFF_INICIAL = [
 
 const MERCADO_INICIAL = [
     { id: 101, name: 'Dra. Inês Coimbra', role: 'medico', spec: 'Pediatria', exp: 90,
-        perks: ["triagem_manchester","versatilidade"], salary: 400, avatarIdx: 2 },
+        perks: ["decisao_rapida","versatilidade"], salary: 400, avatarIdx: 2 },
     { id: 102, name: 'Dr. Miguel Ferreira', role: 'medico', spec: 'Cardiologia', exp: 94,
         perks: ["decisao_rapida","lideranca_clinica"], salary: 420, avatarIdx: 5 },
     { id: 103, name: 'Enf. Tiago Mendes', role: 'enfermeiro', spec: 'Reanimação', exp: 86,
