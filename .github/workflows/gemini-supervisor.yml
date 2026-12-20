@@ -24,16 +24,20 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Verificar configuração
+        id: check
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
         run: |
           if [ -z "$GEMINI_API_KEY" ]; then
+            echo "enabled=false" >> "$GITHUB_OUTPUT"
             echo "## Supervisor Gemini" >> "$GITHUB_STEP_SUMMARY"
             echo "Não foi executada a análise: falta configurar o secret `GEMINI_API_KEY` em Settings → Secrets and variables → Actions." >> "$GITHUB_STEP_SUMMARY"
-            exit 0
+          else
+            echo "enabled=true" >> "$GITHUB_OUTPUT"
           fi
 
       - name: Recolher logs da execução com falhas
+        if: steps.check.outputs.enabled == 'true'
         id: logs
         env:
           GH_TOKEN: ${{ github.token }}
@@ -62,9 +66,10 @@ jobs:
           } >> "$GITHUB_OUTPUT"
 
       - name: Pedir análise ao Gemini
+        if: steps.check.outputs.enabled == 'true'
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
-          DIAGNOSTICO: ${{ steps.logs.outputs.diagnostico }}
+          DIAGNOSTICO_B64: ${{ steps.logs.outputs.diagnostico_b64 }}
         shell: bash
         run: |
           set -euo pipefail
