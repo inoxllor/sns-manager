@@ -9,7 +9,7 @@ test('quem não está alocado descansa e toda a equipa recupera entre turnos', (
     assert.equal(j.state.staff[0].fatigue, 78.5);
     assert.equal(j.state.staff[1].fatigue, 81);
     j.correr('descansoEntreTurnos()');
-    assert.equal(j.state.staff[1].fatigue, 31);
+    assert.equal(j.state.staff[1].fatigue, 24.3); // 81 × 30% (fase 3: quem trabalhou recupera 70%)
 });
 
 test('fadiga alta baixa o ritmo da sala', () => {

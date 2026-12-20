@@ -5,6 +5,7 @@
 
 // Reinicia os contadores no início de um turno (usado pelo browser e pelos testes)
 function prepararTurno() {
+    iniciarEscalaDoTurno(); // antes de o turno arrancar: a escala só muda entre turnos
     state.shiftRunning = true;
     state.turno = turnoVazio();
     state.avisouProrrogacao = false;
@@ -208,9 +209,12 @@ function processarFadiga() {
 }
 
 // Intervalo entre turnos: toda a equipa recupera
+// Quem trabalhou recupera a fração FADIGA.descansoEntreTurnos da fadiga; quem esteve de folga ou de baixa recupera tudo.
+// Trabalhar todos os turnos estabiliza a fadiga perto de 70 no fim do turno (modo padrão).
 function descansoEntreTurnos() {
     state.staff.forEach((s) => {
-        s.fatigue = Math.max(0, Math.round((s.fatigue - FADIGA.descansoEntreTurnos) * 10) / 10);
+        const resta = s.trabalhou === false ? 0 : 1 - FADIGA.descansoEntreTurnos;
+        s.fatigue = Math.round(s.fatigue * resta * 10) / 10;
     });
 }
 
@@ -297,11 +301,14 @@ function fecharTurno() {
     const receitaTotal = receitaBase + receitaAltas + receitaInt + bonusRep;
 
     // --- CUSTOS ---
-    const totalSalarios = Math.round(state.staff.reduce((acc, s) => acc + s.salary, 0) * modificador('salarios'));
+    // Salários de quem esteve de serviço (horas extra e tarefeiros incluídos); baixas novas
+    const escala = fecharEscalaDoTurno();
+    const totalSalarios = escala.salarios;
+    const custoFuncionamento = ECONOMIA.custoEstrutura + (state.turno.altas + state.turno.internados) * ECONOMIA.custoPorDoente;
     const penalRep = rep < 70 ? Math.round((70 - rep) * ECONOMIA.penalizacaoReputacao) : 0;
     const multas = state.turno.criticosPerdidos * ECONOMIA.multaCriticoPerdido;
     const custoEventos = state.turno.eventosAdversos * ERROS.custo;
-    const custosTotal = totalSalarios + penalRep + multas + custoEventos;
+    const custosTotal = totalSalarios + custoFuncionamento + penalRep + multas + custoEventos;
 
     const saldoTurno = receitaTotal - custosTotal;
     state.budget += saldoTurno;
@@ -342,6 +349,11 @@ function fecharTurno() {
         totalSalarios,
         penalRep,
         multas,
+        custoFuncionamento,
+        horasExtra: escala.horasExtra,
+        custoTarefeiros: escala.tarefeiros,
+        baixasNovas: escala.baixasNovas,
+        deServico: escala.deServico,
         custosTotal,
         saldoTurno,
     };

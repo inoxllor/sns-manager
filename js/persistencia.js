@@ -21,6 +21,13 @@ function aplicarCompatibilidade(s) {
     if (typeof s.autoAbrirFluxo !== 'boolean') s.autoAbrirFluxo = false;
     if (!s.gabinete) s.gabinete = { caixa: [], historico: [], seq: 1 };
     if (!Array.isArray(s.modificadores)) s.modificadores = [];
+    if (typeof s.escalaAuto !== 'boolean') s.escalaAuto = false;
+    if (Array.isArray(s.staff)) {
+        s.staff.forEach((p) => {
+            if (!p.escala) p.escala = 'servico';
+            if (!Array.isArray(p.servicoRecente)) p.servicoRecente = [];
+        });
+    }
     if (typeof s.pessoaSeq !== 'number') {
         const ids = [...(s.staff || []), ...(s.market || [])].map((p) => p.id);
         s.pessoaSeq = Math.max(200, ...ids.map((id) => id + 1));

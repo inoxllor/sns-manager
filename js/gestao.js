@@ -10,7 +10,7 @@ function renderizarFormularioAlocacao() {
         const alocados = pessoalDoSector(secId);
         const cheio = alocados.length >= sec.slots;
         const corRacio = alocados.length === 0 ? 'var(--accent-rose)' : cheio ? 'var(--accent-emerald)' : 'var(--heat-mid)';
-        const elegiveis = state.staff.filter((s) => s.role === sec.papelReq && !s.assignedSector);
+        const elegiveis = state.staff.filter((s) => s.role === sec.papelReq && !s.assignedSector && deServico(s));
 
         let chips;
         if (alocados.length) {
@@ -69,6 +69,10 @@ function adicionarAlocacao(sectorId, staffId) {
     if (!st || !sec) return;
     if (st.role !== sec.papelReq) {
         mostrarToast(`⚠️ Apenas ${sec.papelReq}s podem ir para este sector!`);
+        return;
+    }
+    if (!deServico(st)) {
+        mostrarToast(`⚠️ ${st.name} não está de serviço (ver Escala do próximo turno).`);
         return;
     }
     if (pessoalDoSector(sectorId).length >= sec.slots) {
@@ -261,7 +265,7 @@ function contratarProfissional(id) {
     }
     state.budget -= custo;
     state.market.splice(idx, 1);
-    state.staff.push({ ...p, perks: [...(p.perks || [])], fatigue: 0, assignedSector: null });
+    state.staff.push({ ...p, perks: [...(p.perks || [])], fatigue: 0, assignedSector: null, escala: 'servico', servicoRecente: [] });
     mostrarToast(`🤝 ${p.name} contratado(a). Integração: €${custo.toLocaleString('pt-PT')}`);
     logConsole(`🤝 Novo profissional: ${p.name} (${p.role}), ${(p.perks || []).length} perk(s).`, 'success');
     renderizarMercado();
@@ -342,6 +346,75 @@ function decidirNoGabinete(uid, indice) {
     if (decidirAssunto(uid, indice)) {
         mostrarToast('🏛️ Decisão registada');
         recalcularCapacidades();
+        atualizarUI();
+    }
+}
+
+// --- ESCALAS E REFORÇOS (ecrã; a lógica está em js/escalas.js) ---
+const NOME_ESTADO_ESCALA = { servico: '🟢 Serviço', folga: '🛌 Folga', baixa: '🤒 Baixa' };
+
+function renderizarEscala() {
+    const tabela = document.getElementById('escala-tabela');
+    if (!tabela) return;
+    const bloqueado = state.shiftRunning;
+    document.getElementById('escala-auto').checked = state.escalaAuto;
+    document.getElementById('escala-custo').innerText =
+        `Salários previstos: €${custoPrevistoTurno().toLocaleString('pt-PT')}${bloqueado ? ' · turno em curso: escala bloqueada' : ''}`;
+    tabela.innerHTML = state.staff
+        .map((p) => {
+            const est = estadoEscala(p);
+            const recentes = turnosRecentes(p);
+            const extra = !p.tarefeiro && emHorasExtra(p);
+            let acao = '';
+            if (p.tarefeiro)
+                acao = `<button class="btn-secondary" onclick="dispensarTarefeiroUI(${p.id})" ${bloqueado ? 'disabled' : ''}>Dispensar</button>`;
+            else if (est === 'servico')
+                acao = `<button class="btn-secondary" onclick="mudarEscala(${p.id}, 'folga')" ${bloqueado ? 'disabled' : ''}>Dar folga</button>`;
+            else if (est === 'folga')
+                acao = `<button class="btn-success" onclick="mudarEscala(${p.id}, 'servico')" ${bloqueado ? 'disabled' : ''}>Pôr de serviço</button>`;
+            const estado = p.tarefeiro
+                ? '🧳 Tarefeiro (1 turno)'
+                : `${NOME_ESTADO_ESCALA[est]}${est === 'baixa' ? ` (${p.baixaTurnos} t.)` : ''}`;
+            return `<tr><td>${p.name}<br><small>${p.role} · €${p.salary}/turno</small></td><td>${estado}</td><td>${NOME_SECTOR_CURTO[p.assignedSector] || '—'}</td><td>${Math.round(p.fatigue)}%</td><td>${p.tarefeiro ? '—' : `${recentes}/${ESCALA.janela}${extra ? ' · <strong style="color:var(--accent-rose);">horas extra</strong>' : ''}`}</td><td>${acao}</td></tr>`;
+        })
+        .join('');
+    document.getElementById('escala-tarefeiros').innerHTML = Object.entries(TAREFEIRO.custo)
+        .map(
+            ([papel, custo]) =>
+                `<button class="btn-warning" onclick="contratarTarefeiroUI('${papel}')" ${bloqueado ? 'disabled' : ''}>🧳 Tarefeiro ${papel} (€${custo}/turno)</button>`,
+        )
+        .join('');
+}
+
+function mudarEscala(id, novo) {
+    if (definirEscala(id, novo)) {
+        renderizarEscala();
+        atualizarUI();
+    } else mostrarToast('⚠️ A escala só muda entre turnos.');
+}
+
+function alternarEscalaAuto(ligada) {
+    state.escalaAuto = ligada;
+    mostrarToast(ligada ? '🗓️ Escala automática ligada (aplica-se no início de cada turno)' : '🗓️ Escala automática desligada');
+}
+
+function contratarTarefeiroUI(papel) {
+    const p = contratarTarefeiro(papel);
+    if (!p) {
+        mostrarToast('⚠️ Só se contratam tarefeiros entre turnos.');
+        return;
+    }
+    alocarLivres();
+    mostrarToast(
+        `🧳 ${p.name} contratado para o próximo turno (€${p.salary}) · ${NOME_SECTOR_CURTO[p.assignedSector] || 'sem sector livre'}`,
+    );
+    renderizarEscala();
+    atualizarUI();
+}
+
+function dispensarTarefeiroUI(id) {
+    if (dispensarTarefeiro(id)) {
+        renderizarEscala();
         atualizarUI();
     }
 }

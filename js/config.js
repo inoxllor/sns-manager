@@ -36,6 +36,8 @@ const ECONOMIA = {
     bonusReputacao: 60, // € por ponto de reputação acima de 70
     penalizacaoReputacao: 90, // € por ponto abaixo de 70
     multaCriticoPerdido: 800, // penalização por doente crítico sem vaga
+    custoEstrutura: 15500, // custos fixos de funcionamento por turno (energia, limpeza, segurança, manutenção)
+    custoPorDoente: 60, // consumíveis e MCDT por doente atendido (alta ou internamento)
 };
 
 // --- FADIGA E ESCALAS ---
@@ -45,7 +47,7 @@ const FADIGA = {
     // Rendimento de cada profissional conforme a estratégia (rotativo descansa durante o turno)
     ritmoEstrategia: { padrao: 1, rotativo: 0.9, intensivo: 1.15 },
     recuperacaoSemSector: 1.5, // por passo, quem não está alocado descansa
-    descansoEntreTurnos: 50, // recuperação no intervalo entre dois turnos
+    descansoEntreTurnos: 0.7, // entre turnos, quem trabalhou recupera 70% da fadiga (quem esteve de folga ou de baixa recupera tudo)
     limiarDesempenho: 50, // acima desta fadiga o desempenho começa a cair
     perdaMaxima: 0.5, // com 100% de fadiga o profissional rende metade
 };
@@ -101,4 +103,23 @@ const GABINETE = {
     maxCaixa: 6, // caixa de entrada cheia: não chegam mais assuntos
     maxHistorico: 30, // decisões guardadas no histórico (as mais recentes)
     intervaloRepeticao: 4, // o mesmo assunto só volta 4 turnos depois de decidido
+};
+
+// --- ESCALAS E REFORÇOS (js/escalas.js) ---
+const ESCALA = {
+    janela: 14, // turnos considerados para as horas extra (7 dias × 2 turnos)
+    limiteServico: 9, // acima de 9 turnos de serviço nos últimos 14, o turno paga-se como horas extra
+    fatorHorasExtra: 1.5, // turno em horas extra custa 150%
+    baixaLimiar: 75, // fadiga no fim do turno acima da qual há risco de baixa
+    baixaRiscoPorPonto: 0.015, // +1,5% de risco por ponto acima do limiar (fadiga 100 → 37,5%)
+    baixaTurnos: [2, 4], // duração da baixa (turnos), sorteada
+    // Escala automática: folga a quem chega a esta fadiga no início do turno, se a cobertura deixar
+    autoFolgaFadiga: 40,
+};
+
+// Tarefeiros (prestadores por um turno): caros, sem perks nem afinidade, experiência sorteada
+const TAREFEIRO = {
+    custo: { medico: 840, enfermeiro: 360, auxiliar: 180, tecnico: 300 }, // € por turno de 12 h
+    exp: [55, 75],
+    nomes: { medico: 'Dr(a). Tarefeiro', enfermeiro: 'Enf. Tarefeiro', auxiliar: 'Aux. Tarefeiro', tecnico: 'Tec. Tarefeiro' },
 };
