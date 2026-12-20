@@ -1,4 +1,4 @@
-// Revisão automática de PRs por IAs grátis (Gemini e Groq), corrida pelo GitHub Actions
+// Revisão automática de PRs por IAs grátis (Gemini, Groq e OpenRouter), corrida pelo GitHub Actions
 // (.github/workflows/revisao-pr.yml). Lê o diff do PR, pede um parecer a cada fornecedor
 // e publica um único comentário no PR, atualizado a cada push.
 //
@@ -21,7 +21,8 @@ const MARCADOR = '<!-- revisao-ia -->';
 // Limites de tamanho do diff por fornecedor (em caracteres; ~4 caracteres por token).
 // O Gemini aceita muito contexto e revê o diff inteiro; o Groq grátis tem ~8 mil tokens/minuto
 // no gpt-oss-120b, por isso recebe só o início do diff e dá um parecer rápido.
-const LIMITE_DIFF = { gemini: 400000, groq: 18000 };
+// O OpenRouter escolhe um modelo grátis qualquer (contexto variável, ~32 mil tokens no mínimo).
+const LIMITE_DIFF = { gemini: 400000, groq: 18000, openrouter: 80000 };
 
 // Ficheiros que não vale a pena mandar para a IA (gerados ou enormes).
 const IGNORAR = [/^package-lock\.json$/, /^node_modules\//, /\.min\.(js|css)$/];
@@ -49,7 +50,21 @@ const FORNECEDORES = [
         nome: 'Groq',
         papel: 'parecer rápido',
         chave: 'GROQ_API_KEY',
+        url: 'https://api.groq.com/openai/v1/chat/completions',
         modelo: process.env.REVISAO_MODELO_GROQ || 'openai/gpt-oss-120b',
+        extra: { reasoning_effort: 'low' },
+        curto: true,
+    },
+    {
+        id: 'openrouter',
+        nome: 'OpenRouter',
+        papel: 'terceira opinião',
+        chave: 'OPENROUTER_API_KEY',
+        url: 'https://openrouter.ai/api/v1/chat/completions',
+        // Router da OpenRouter que escolhe um modelo ":free" disponível (os grátis mudam muito);
+        // troca-se por um modelo fixo com REVISAO_MODELO_OPENROUTER.
+        modelo: process.env.REVISAO_MODELO_OPENROUTER || 'openrouter/free',
+        curto: true,
     },
 ];
 
@@ -128,7 +143,7 @@ function montarPedido(fornecedor, chave, sistema, conteudo) {
         };
     }
     return {
-        url: 'https://api.groq.com/openai/v1/chat/completions',
+        url: fornecedor.url,
         headers: { Authorization: `Bearer ${chave}`, 'Content-Type': 'application/json' },
         body: {
             model: fornecedor.modelo,
@@ -138,7 +153,7 @@ function montarPedido(fornecedor, chave, sistema, conteudo) {
             ],
             temperature: 0.2,
             max_tokens: 1500,
-            reasoning_effort: 'low',
+            ...(fornecedor.extra || {}),
         },
     };
 }
@@ -170,7 +185,8 @@ async function consultar(fornecedor, sistema, conteudo, fetchFn = fetch, esperar
     for (const modelo of modelos) {
         for (let tentativa = 0; ; tentativa++) {
             r = await pedirUmaVez({ ...fornecedor, modelo }, chave, sistema, conteudo, fetchFn);
-            r.modelo = modelo;
+            r.modelo = r.modeloReal ? `${modelo} → ${r.modeloReal}` : modelo;
+            delete r.modeloReal;
             if (r.ok || !HTTP_TEMPORARIO.includes(r.status) || tentativa >= ESPERAS_REPETICAO.length) break;
             await esperar(ESPERAS_REPETICAO[tentativa]);
         }
@@ -200,7 +216,10 @@ async function pedirUmaVez(fornecedor, chave, sistema, conteudo, fetchFn) {
             return { ok: false, status: resp.status, texto: `Pedido falhou (HTTP ${resp.status}): ${detalhe}` };
         }
         const texto = extrairTexto(fornecedor, json);
-        return texto ? { ok: true, texto } : { ok: false, texto: 'A API respondeu, mas sem texto de revisão.' };
+        // O router do OpenRouter diz que modelo respondeu de facto.
+        const real = typeof json.model === 'string' && json.model !== fornecedor.modelo ? json.model : '';
+        if (!texto) return { ok: false, texto: 'A API respondeu, mas sem texto de revisão.' };
+        return { ok: true, texto, ...(real ? { modeloReal: real } : {}) };
     } catch (erro) {
         return { ok: false, status: 0, texto: `Pedido falhou: ${erro.message}` };
     }
@@ -229,7 +248,7 @@ async function rever(diff, fetchFn = fetch) {
     return Promise.all(
         FORNECEDORES.map(async (f) => {
             const { texto, cortado } = cortar(diff, LIMITE_DIFF[f.id]);
-            const r = await consultar(f, instrucoes(convencoes, f.id === 'groq', cortado), `<diff>\n${texto}\n</diff>`, fetchFn);
+            const r = await consultar(f, instrucoes(convencoes, Boolean(f.curto), cortado), `<diff>\n${texto}\n</diff>`, fetchFn);
             return { ...f, ...r, cortado };
         }),
     );

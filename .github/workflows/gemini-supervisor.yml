@@ -20,11 +20,12 @@ jobs:
     if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'failure'
     runs-on: ubuntu-latest
     steps:
-      - name: Analisar falha com Gemini, Mistral e Groq
+      - name: Analisar falha com Gemini, Groq e OpenRouter (Mistral opcional)
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           MISTRAL_API_KEY: ${{ secrets.MISTRAL_API_KEY }}
           GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
+          OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
           GH_TOKEN: ${{ github.token }}
           EVENT_NAME: ${{ github.event_name }}
           FAILED_RUN_ID: ${{ github.event.workflow_run.id }}
@@ -73,6 +74,7 @@ jobs:
             fi
 
             report="$(jq -r '.choices[0].message.content // empty' "$response" 2>/dev/null || true)"
+            echo "Modelo: $(jq -r '.model // empty' "$response" 2>/dev/null || true)" >> "$GITHUB_STEP_SUMMARY"
             if [ -z "$report" ]; then
               echo "A API respondeu, mas não foi possível extrair uma análise." >> "$GITHUB_STEP_SUMMARY"
               return 0
@@ -119,8 +121,13 @@ jobs:
           echo "As análises são consultivas; os testes determinísticos continuam a ser a autoridade. Nenhum modelo altera código ou faz merge." >> "$GITHUB_STEP_SUMMARY"
 
           call_gemini
-          call_openai_compatible "Mistral" "https://api.mistral.ai/v1/chat/completions" "mistral-small-latest" "MISTRAL_API_KEY"
           call_openai_compatible "Groq" "https://api.groq.com/openai/v1/chat/completions" "openai/gpt-oss-120b" "GROQ_API_KEY" 12000
+          # OpenRouter: o router openrouter/free escolhe um modelo grátis disponível.
+          call_openai_compatible "OpenRouter" "https://openrouter.ai/api/v1/chat/completions" "openrouter/free" "OPENROUTER_API_KEY"
+          # Mistral é opcional: só corre se o secret MISTRAL_API_KEY existir (a conta precisa do plano Experiment).
+          if [ -n "$MISTRAL_API_KEY" ]; then
+            call_openai_compatible "Mistral" "https://api.mistral.ai/v1/chat/completions" "mistral-small-latest" "MISTRAL_API_KEY"
+          fi
 
           # Copia o relatório para o log, para se ler também pela API (o resumo só aparece na página).
           cat "$GITHUB_STEP_SUMMARY"
