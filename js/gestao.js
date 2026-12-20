@@ -325,7 +325,8 @@ function renderizarGabinete() {
         ? state.modificadores
               .map((m) => {
                   const def = definicaoAssunto(m.origem);
-                  return `<li>${descreverEfeitos({ modificadores: [m] })}${def ? ` · ${def.titulo}` : ''}</li>`;
+                  const titulo = m.origem === 'liga' ? 'Resultado do mês na Liga SNS' : def?.titulo;
+                  return `<li>${descreverEfeitos({ modificadores: [m] })}${titulo ? ` · ${titulo}` : ''}</li>`;
               })
               .join('')
         : '<li class="gabinete-vazio">Nenhum efeito temporário ativo.</li>';

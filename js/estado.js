@@ -49,12 +49,17 @@ const state = {
         eventosAdversos: 0,
         receita: 0,
         custos: 0,
+        chegadas: 0,
         espera: Object.fromEntries(['triagem', ...SALAS].map((k) => [k, { minutos: 0, saidas: 0 }])),
     },
 
     upgrades: { labFast: false, rxDigital: false, pharmaStock: 100 },
 
     league: copiar(LIGA_INICIAL),
+    // Liga dinâmica (js/liga.js): mês corrente, turnos já jogados nele e resultados dos meses fechados
+    liga: { mes: 1, turnoNoMes: 0, resultados: [] },
+    // Indicadores por turno (js/indicadores.js), os últimos INDICADORES.maxHistorico
+    historico: [],
 
     // Gabinete do diretor: assuntos por decidir, decisões tomadas e efeitos temporários (js/gabinete.js)
     gabinete: { caixa: [], historico: [], seq: 1 },

@@ -22,6 +22,18 @@ function aplicarCompatibilidade(s) {
     if (!s.gabinete) s.gabinete = { caixa: [], historico: [], seq: 1 };
     if (!Array.isArray(s.modificadores)) s.modificadores = [];
     if (typeof s.escalaAuto !== 'boolean') s.escalaAuto = false;
+    if (!Array.isArray(s.historico)) s.historico = [];
+    if (!s.liga) {
+        // Jogos antigos: a tabela que já existe continua, e o mês fecha quando completar os turnos
+        const jogador = (s.league || []).find((h) => h.isPlayer);
+        s.liga = { mes: 1, turnoNoMes: jogador ? jogador.turns % LIGA.turnosPorMes : 0, resultados: [] };
+    }
+    if (Array.isArray(s.league)) {
+        // Rivais antigos sem perfil: a reputação que tinham passa a ser a típica
+        s.league.forEach((h) => {
+            if (!h.isPlayer && !h.perfil) h.perfil = { rep: h.rep, variacao: 5, eficacia: 0.6 };
+        });
+    }
     if (Array.isArray(s.staff)) {
         s.staff.forEach((p) => {
             if (!p.escala) p.escala = 'servico';
