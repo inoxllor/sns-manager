@@ -1,0 +1,51 @@
+name: Revisão IA
+
+# Revisão automática de cada PR por IAs grátis (Gemini e Groq). Só deixa conselhos num
+# comentário do PR: não bloqueia o merge, não altera código e não é um check obrigatório.
+# O código está em tools/revisao-ia.js.
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
+  workflow_dispatch:
+    inputs:
+      pr:
+        description: "Número do PR a rever; vazio para só testar a ligação às APIs"
+        required: false
+        type: string
+
+permissions:
+  contents: read
+  pull-requests: write
+
+# Um push novo no mesmo PR cancela a revisão anterior, para poupar quota das APIs.
+concurrency:
+  group: revisao-ia-${{ github.event.pull_request.number || inputs.pr || github.run_id }}
+  cancel-in-progress: true
+
+jobs:
+  rever:
+    # PRs de forks não recebem os secrets, por isso não há revisão; rascunhos também ficam de fora.
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      (github.event.pull_request.head.repo.full_name == github.repository && !github.event.pull_request.draft)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+      - name: Testar ligação às APIs
+        if: github.event_name == 'workflow_dispatch' && inputs.pr == ''
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
+        run: node tools/revisao-ia.js --testar-ligacao
+      - name: Rever o PR e comentar
+        if: github.event_name == 'pull_request' || inputs.pr != ''
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
+          GITHUB_TOKEN: ${{ github.token }}
+          PR_NUMERO: ${{ github.event.pull_request.number || inputs.pr }}
+        run: node tools/revisao-ia.js
