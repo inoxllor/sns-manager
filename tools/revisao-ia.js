@@ -268,4 +268,16 @@ if (require.main === module) {
     });
 }
 
-module.exports = { MARCADOR, FORNECEDORES, LIMITE_DIFF, filtrarDiff, cortar, instrucoes, montarPedido, extrairTexto, consultar, montarComentario, rever };
+module.exports = {
+    MARCADOR,
+    FORNECEDORES,
+    LIMITE_DIFF,
+    filtrarDiff,
+    cortar,
+    instrucoes,
+    montarPedido,
+    extrairTexto,
+    consultar,
+    montarComentario,
+    rever,
+};
