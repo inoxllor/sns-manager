@@ -203,3 +203,17 @@ test('o OpenRouter usa a API compatível com OpenAI, sem opções próprias do G
     assert.equal(r.ok, true);
     assert.equal(r.modelo, 'openrouter/free → qualquer/modelo:free');
 });
+
+test('sem texto na resposta, o aviso diz porquê (finish_reason e modelo)', async () => {
+    const openrouter = ia.FORNECEDORES.find((f) => f.id === 'openrouter');
+    assert.equal(ia.montarPedido(openrouter, 'C', 's', 'd').body.max_tokens, 6000);
+    const antes = process.env.OPENROUTER_API_KEY;
+    process.env.OPENROUTER_API_KEY = 'teste';
+    const r = await ia.consultar(openrouter, 's', 'c', async () =>
+        respostaHttp(200, { model: 'x/y:free', choices: [{ finish_reason: 'length', message: { content: '' } }] }),
+    );
+    if (antes === undefined) delete process.env.OPENROUTER_API_KEY;
+    else process.env.OPENROUTER_API_KEY = antes;
+    assert.equal(r.ok, false);
+    assert.match(r.texto, /fim: length, modelo: x\/y:free/);
+});
