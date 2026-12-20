@@ -15,3 +15,5 @@ Lista curta para não voltar a discutir. Acrescentar uma linha por decisão nova
 - 2026-12-20: Lacunas conhecidas, a tratar na fase 1 do roadmap: a fadiga não recupera nem afeta
   o ritmo; experiência e especialidade são decorativas; o stock da farmácia nunca é consumido;
   `labFast` e `rxDigital` não têm uso; a liga é estática.
+- 2026-12-20: Publicado no GitHub Pages a partir de `main` (raiz). `index.html` só redireciona para
+  `sns-manager.html`; `.nojekyll` evita o processamento Jekyll.
