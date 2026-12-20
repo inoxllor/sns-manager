@@ -61,7 +61,10 @@ function switchTab(tabId) {
 
     if (tabId === 'alocacao') renderizarFormularioAlocacao();
     if (tabId === 'mercado') renderizarMercado();
-    if (tabId === 'ranking') renderizarRanking();
+    if (tabId === 'ranking') {
+        renderizarRanking();
+        renderizarIndicadores();
+    }
     if (tabId === 'gabinete') renderizarGabinete();
     if (tabId === 'lideranca') {
         atualizarSelectsLideranca();
@@ -115,8 +118,12 @@ function atualizarUI() {
     if (progresso) progresso.style.width = `${Math.min(100, (state.shiftMinutes / state.shiftDuration) * 100)}%`;
     setTxt('kpi-altas', state.turno.altas);
     // Posição na liga no cabeçalho (antes só mudava ao abrir o separador Liga)
-    const posLiga = [...state.league].sort((a, b) => b.pts - a.pts).findIndex((h) => h.isPlayer);
-    if (posLiga >= 0) setTxt('ranking-pos-val', `${posLiga + 1}º`);
+    setTxt('ranking-pos-val', `${posicaoJogador()}º`);
+    atualizarPrevisao();
+    if (document.getElementById('tab-ranking')?.classList.contains('active')) {
+        renderizarRanking();
+        renderizarIndicadores();
+    }
 
     // Relógio + progresso do turno no separador Fluxo Tático
     const emProrrogacao = state.shiftRunning && state.shiftMinutes >= state.shiftDuration;
@@ -298,20 +305,27 @@ function atualizarStatusCockpit() {
     );
 }
 
-// --- RANKING DA LIGA SNS ---
+// --- LIGA SNS (tabela do mês, regra do prémio e meses anteriores) ---
+let chaveRanking = '';
 function renderizarRanking() {
+    const tabela = classificacaoLiga();
+    const chave = `${state.liga.mes}:${state.liga.turnoNoMes}:${tabela.map((h) => h.pts).join(',')}`;
+    if (chave === chaveRanking) return;
+    chaveRanking = chave;
+
+    setTxt('liga-mes', `mês ${state.liga.mes} · turno ${state.liga.turnoNoMes} de ${LIGA.turnosPorMes}`);
+    const pct = (f) => `${Math.round(Math.abs(f - 1) * 100)}%`;
+    setTxt(
+        'liga-regra',
+        `No fim do mês: ${LIGA.premio.lugares} primeiros +${pct(LIGA.premio.receita)} de financiamento no mês seguinte, ${LIGA.castigo.lugares} últimos −${pct(LIGA.castigo.receita)}`,
+    );
+
     const tbody = document.getElementById('ranking-table-body');
     tbody.innerHTML = '';
-
-    // Ordena por pontos
-    const listaOrdenada = [...state.league].sort((a, b) => b.pts - a.pts);
-
-    listaOrdenada.forEach((h, index) => {
+    tabela.forEach((h, index) => {
         const tr = document.createElement('tr');
-        if (h.isPlayer) {
-            tr.className = 'highlight-player';
-            document.getElementById('ranking-pos-val').innerText = `${index + 1}º`;
-        }
+        const zona = index < LIGA.premio.lugares ? 'liga-premio' : index >= tabela.length - LIGA.castigo.lugares ? 'liga-castigo' : '';
+        tr.className = [h.isPlayer ? 'highlight-player' : '', zona].filter(Boolean).join(' ');
         tr.innerHTML = `
             <td>#${index + 1}</td>
             <td>${h.name}</td>
@@ -323,4 +337,35 @@ function renderizarRanking() {
         `;
         tbody.appendChild(tr);
     });
+
+    const res = document.getElementById('liga-resultados');
+    res.innerHTML = state.liga.resultados.length
+        ? [...state.liga.resultados]
+              .reverse()
+              .map((r) => {
+                  const efeito =
+                      r.receita > 1
+                          ? ` · +${pct(r.receita)} de financiamento`
+                          : r.receita < 1
+                            ? ` · −${pct(r.receita)} de financiamento`
+                            : '';
+                  return `<li>Mês ${r.mes}: ${r.posicao}º de ${r.total}${efeito} · venceu ${r.vencedor}</li>`;
+              })
+              .join('')
+        : '';
+}
+
+// Previsão de doentes para o próximo turno (ou chegadas até agora, durante o turno)
+function atualizarPrevisao() {
+    let texto;
+    if (state.shiftRunning) {
+        texto = `Chegaram ${state.turno.chegadas || 0} doentes neste turno.`;
+    } else {
+        const p = preverAfluencia();
+        const fatores = [`reputação ×${p.fatorReputacao.toLocaleString('pt-PT')}`];
+        if (p.fatorModificadores !== 1) fatores.push(`gabinete ×${p.fatorModificadores.toLocaleString('pt-PT')}`);
+        texto = `Previsão do próximo turno (${p.turnoDeDia ? 'dia' : 'noite'}): ${p.min}–${p.max} doentes, ~${p.esperado} esperados (${fatores.join(', ')}).`;
+    }
+    setTxt('previsao-turno', texto);
+    setTxt('previsao-escala', texto);
 }

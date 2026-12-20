@@ -149,7 +149,7 @@
                 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16v12H4zM9 7V4h6v3"/></svg>Alocação e equipamentos
             </button>
             <button class="tab-btn" onclick="switchTab('ranking')">
-                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0z"/></svg>Liga SNS
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0z"/></svg>Liga e indicadores
             </button>
             <button class="tab-btn" onclick="switchTab('testes')">
                 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3h6M10 3v6l-5 10h14l-5-10V3"/></svg>Testes
@@ -268,6 +268,7 @@
             <aside class="ops-side">
                 <section class="card turno-card">
                     <button id="btn-start" onclick="iniciarTurno()">▶ Iniciar turno de 12 horas</button>
+                    <p id="previsao-turno" class="previsao-turno"></p>
                     <label class="check-label">
                         <input type="checkbox" id="chk-auto-fluxo" onchange="setAutoFluxo(this.checked)">
                         Abrir o mapa tático ao iniciar o turno
@@ -402,8 +403,8 @@ var(--border-highlight); border-radius:10px; padding:15px; display:flex; flex-di
     <div id="tab-ranking" class="tab-content">
         <div class="card">
             <div class="card-header">
-                <span>🏆 Tabela da Liga Nacional de Urgências do SNS</span>
-                <span style="font-size:0.75rem; color:var(--text-muted);">Classificação atualizada por turno com base na reputação e resolução clínica</span>
+                <span>🏆 Liga SNS · <span id="liga-mes">mês 1</span></span>
+                <span id="liga-regra" class="liga-regra"></span>
             </div>
             <div style="overflow-x:auto;">
                 <table class="ranking-table">
@@ -412,15 +413,25 @@ var(--border-highlight); border-radius:10px; padding:15px; display:flex; flex-di
                             <th>Posição</th>
                             <th>Unidade Hospitalar / ULS</th>
                             <th>Diretor Clínico</th>
-                            <th>J (Turnos)</th>
-                            <th>V (Eficazes)</th>
-                            <th>Reputação Média</th>
-                            <th>Pontos (PD)</th>
+                            <th>Turnos</th>
+                            <th>Eficazes</th>
+                            <th>Reputação</th>
+                            <th>Pontos</th>
                         </tr>
                     </thead>
                     <tbody id="ranking-table-body"></tbody>
                 </table>
             </div>
+            <p class="liga-nota">Pontos por turno: reputação ÷ 10, +3 se o turno for eficaz (reputação ≥ 80, nenhum crítico perdido e Laranja dentro da meta), −2 por cada crítico perdido. Os rivais pontuam com a mesma fórmula.</p>
+            <ul id="liga-resultados" class="liga-resultados"></ul>
+        </div>
+        <div class="card">
+            <div class="card-header">
+                <span>📊 Indicadores</span>
+                <span id="indicadores-sub" class="liga-regra"></span>
+            </div>
+            <div id="indicadores-resumo" class="indicadores-resumo"></div>
+            <div id="indicadores-graficos" class="indicadores-graficos"></div>
         </div>
     </div>
 
@@ -488,6 +499,7 @@ var(--border-highlight); border-radius:10px; padding:15px; display:flex; flex-di
                 Só quem está de serviço pode ser alocado e é pago. Mais de 9 turnos de serviço em 14 pagam-se como horas extra (150%).
                 Quem acaba o turno com fadiga acima de 75% pode entrar de baixa. A escala só muda entre turnos.
             </p>
+            <p id="previsao-escala" class="previsao-turno"></p>
             <label style="display:flex; gap:8px; align-items:center; font-size:0.8rem; margin-bottom:10px;">
                 <input type="checkbox" id="escala-auto" onchange="alternarEscalaAuto(this.checked)">
                 Escala automática: folga a quem chega cansado, sem deixar sectores vazios
@@ -583,9 +595,12 @@ var(--border-highlight); border-radius:10px; padding:15px; display:flex; flex-di
 <script src="js/regras.js"></script>
 <script src="js/gabinete.js"></script>
 <script src="js/escalas.js"></script>
+<script src="js/liga.js"></script>
+<script src="js/indicadores.js"></script>
 <script src="js/simulacao.js"></script>
 <script src="js/persistencia.js"></script>
 <script src="js/ui.js"></script>
+<script src="js/graficos.js"></script>
 <script src="js/gestao.js"></script>
 <script src="js/turno.js"></script>
 <script src="js/mapa.js"></script>

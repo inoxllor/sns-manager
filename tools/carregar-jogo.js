@@ -20,6 +20,8 @@ const FICHEIROS_MOTOR = [
     'js/regras.js',
     'js/gabinete.js',
     'js/escalas.js',
+    'js/liga.js',
+    'js/indicadores.js',
     'js/simulacao.js',
     'js/persistencia.js',
 ];

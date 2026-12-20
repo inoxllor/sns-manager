@@ -36,7 +36,7 @@ const ECONOMIA = {
     bonusReputacao: 60, // € por ponto de reputação acima de 70
     penalizacaoReputacao: 90, // € por ponto abaixo de 70
     multaCriticoPerdido: 800, // penalização por doente crítico sem vaga
-    custoEstrutura: 15500, // custos fixos de funcionamento por turno (energia, limpeza, segurança, manutenção)
+    custoEstrutura: 16700, // custos fixos de funcionamento por turno (energia, limpeza, segurança, manutenção)
     custoPorDoente: 60, // consumíveis e MCDT por doente atendido (alta ou internamento)
 };
 
@@ -71,9 +71,25 @@ const ERROS = {
 // --- AFLUÊNCIA POR HORA DO DIA ---
 const AFLUENCIA = {
     mediaPorPasso: 4, // doentes por 15 min com multiplicador 1.0
+    // A reputação atrai ou afasta doentes: fator = 1 + (reputação - centro) × porPonto, limitado a [min, max]
+    reputacao: { centro: 90, porPonto: 0.006, min: 0.8, max: 1.1 },
     inicioTurnoDia: 8, // turnos pares começam às 08:00, ímpares às 20:00
     // Multiplicador por hora (0h a 23h): picos de manhã e ao fim do dia, noite calma
     porHora: [0.5, 0.4, 0.35, 0.3, 0.3, 0.35, 0.5, 0.8, 1.2, 1.45, 1.5, 1.4, 1.2, 1.1, 1.1, 1.2, 1.3, 1.4, 1.4, 1.3, 1.1, 0.9, 0.75, 0.6],
+};
+
+// --- LIGA SNS E INDICADORES (js/liga.js, js/indicadores.js) ---
+const LIGA = {
+    turnosPorMes: 14, // a tabela fecha e recomeça a cada 14 turnos (7 dias)
+    pontosEficaz: 3, // bónus por turno eficaz (reputação ≥ repEficaz, sem críticos perdidos, Laranja dentro da meta)
+    repEficaz: 80,
+    penalCritico: 2, // pontos perdidos por cada doente crítico sem vaga
+    // Fecho do mês: os primeiros ganham financiamento extra no mês seguinte, os últimos perdem
+    premio: { lugares: 2, receita: 1.05 },
+    castigo: { lugares: 2, receita: 0.95 },
+};
+const INDICADORES = {
+    maxHistorico: 60, // turnos guardados em state.historico (30 dias)
 };
 
 // --- FARMÁCIA ---

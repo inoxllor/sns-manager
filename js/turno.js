@@ -66,6 +66,27 @@ function concluirTurno() {
         `   🗓️ Escala: ${r.deServico} de serviço${r.horasExtra ? ` · horas extra €${r.horasExtra.toLocaleString()}` : ''}${r.custoTarefeiros ? ` · tarefeiros €${r.custoTarefeiros.toLocaleString()}` : ''} · funcionamento €${r.custoFuncionamento.toLocaleString()}${r.baixasNovas ? ` · ${r.baixasNovas} baixa(s) nova(s)` : ''}`,
         r.baixasNovas ? 'warn' : '',
     );
+    if (r.liga) {
+        logConsole(
+            `   🏆 Liga SNS: ${r.liga.pontos >= 0 ? '+' : ''}${r.liga.pontos} pts${r.liga.eficaz ? ' (turno eficaz)' : ''} · ${r.liga.posicao}º lugar`,
+            '',
+        );
+        const m = r.liga.fimDeMes;
+        if (m) {
+            const pct = Math.round(Math.abs(m.receita - 1) * 100);
+            const efeito =
+                m.receita > 1
+                    ? `financiamento +${pct}% no próximo mês`
+                    : m.receita < 1
+                      ? `financiamento −${pct}% no próximo mês`
+                      : 'sem prémio nem corte';
+            logConsole(
+                `   🏁 Fim do mês ${m.mes} na Liga: ${m.posicao}º de ${m.total} · ${efeito}. A tabela recomeça.`,
+                m.receita < 1 ? 'alert' : 'success',
+            );
+            mostrarToast(`🏆 Liga SNS: terminaste o mês em ${m.posicao}º`);
+        }
+    }
     if (r.assuntosExpirados) logConsole(`   ⌛ ${r.assuntosExpirados} assunto(s) do gabinete passaram o prazo.`, 'warn');
     if (r.assuntosNovos) logConsole(`   📨 ${r.assuntosNovos} assunto(s) novo(s) no Gabinete.`, 'warn');
     if (salvarJogo(true)) logConsole('   💾 Jogo gravado automaticamente.', '');

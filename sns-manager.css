@@ -645,3 +645,26 @@ button.ed-room{color:inherit;font:inherit;padding:0;cursor:pointer;text-align:le
 .ed-room .ed-room-info{position:absolute;bottom:4px;left:6px;right:6px;font-size:.6rem;color:var(--text-muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .ed-room.ed-aviso{border-color:var(--heat-mid)}.ed-room.ed-selecionada{border-color:var(--accent-cyan);border-width:2px}
 .ed-staff{pointer-events:auto;cursor:grab}.ed-staff.ed-cansado{box-shadow:0 0 0 2px var(--heat-mid)}.ed-staff.ed-exausto{box-shadow:0 0 0 3px var(--accent-rose)}.ed-staff.ed-tarefeiro{border:2px dashed #fff}
+
+/* --- Liga dinâmica, indicadores e previsão (fase 4) --- */
+.liga-regra { font-size: 0.75rem; color: var(--text-muted); }
+.liga-nota { font-size: 0.75rem; color: var(--text-muted); margin: 12px 0 0; }
+.ranking-table tr.liga-premio td:first-child { box-shadow: inset 3px 0 0 var(--accent-emerald); }
+.ranking-table tr.liga-castigo td:first-child { box-shadow: inset 3px 0 0 var(--accent-rose); }
+.liga-resultados { list-style: none; padding: 0; margin: 10px 0 0; font-size: 0.8rem; color: var(--text-muted); display: grid; gap: 4px; }
+.previsao-turno { font-size: 0.8rem; color: var(--text-muted); margin: 10px 0 0; }
+.indicadores-resumo { display: flex; flex-wrap: wrap; gap: 12px 28px; margin-bottom: 16px; }
+.indicadores-graficos { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 16px; }
+.graf-cartao { margin: 0; background: var(--panel-bg); border: 1px solid var(--border-color); border-radius: 10px; padding: 10px 12px; }
+.graf-cartao figcaption { font-size: 0.8rem; font-weight: 600; color: var(--text-main); margin-bottom: 4px; }
+.graf-legenda { display: flex; gap: 12px; font-size: 0.7rem; color: var(--text-muted); }
+.graf-legenda i { display: inline-block; width: 10px; height: 3px; border-radius: 2px; margin-right: 4px; vertical-align: middle; }
+.grafico { width: 100%; height: auto; display: block; }
+.graf-grelha { stroke: var(--border-color); stroke-width: 1; }
+.graf-meta { stroke: var(--text-muted); stroke-width: 1; stroke-dasharray: 3 3; opacity: 0.7; }
+.graf-eixo { font-size: 9px; fill: var(--text-muted); font-family: var(--font-mono); }
+.graf-valor { font-size: 10px; fill: var(--text-main); font-family: var(--font-mono); }
+.graf-alvo { fill: transparent; }
+.graf-alvo:hover { fill: var(--text-muted); fill-opacity: 0.25; }
+.graf-pos { fill: var(--accent-emerald); }
+.graf-neg { fill: var(--accent-rose); }

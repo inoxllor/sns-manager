@@ -18,7 +18,7 @@ function turnoVazio() {
     ['triagem', ...SALAS].forEach((k) => {
         espera[k] = { minutos: 0, saidas: 0 };
     });
-    return { altas: 0, internados: 0, criticosPerdidos: 0, eventosAdversos: 0, receita: 0, custos: 0, espera };
+    return { altas: 0, internados: 0, criticosPerdidos: 0, eventosAdversos: 0, receita: 0, custos: 0, chegadas: 0, espera };
 }
 
 // Tempo médio (minutos) desde a entrada na fila até sair, neste turno: lei de Little
@@ -78,9 +78,11 @@ function criticosPorEstabilizar() {
 
 function processarEntradaDoentes() {
     // Afluência conforme a hora do dia: média × multiplicador, com variação de ±50%
-    const media = AFLUENCIA.mediaPorPasso * AFLUENCIA.porHora[horaDoDia()] * modificador('afluencia');
+    // fatorReputacaoAfluencia(): a reputação atrai ou afasta doentes (js/liga.js)
+    const media = AFLUENCIA.mediaPorPasso * AFLUENCIA.porHora[horaDoDia()] * modificador('afluencia') * fatorReputacaoAfluencia();
     const novos = Math.round(media * (0.5 + aleatorio()));
     state.flow.admissao += novos;
+    state.turno.chegadas = (state.turno.chegadas || 0) + novos;
 
     // Triagem: capacidade depende do rendimento dos enfermeiros de triagem (+ chefe de enfermagem)
     const triados = Math.min(state.flow.admissao, capacidadeTriagem());
@@ -285,6 +287,7 @@ function eventosAleatorios() {
 
 // Fecho do turno: contas do SNS e Liga. Devolve o relatório (a interface trata das mensagens).
 function fecharTurno() {
+    const horaInicio = horaInicioTurno();
     state.shiftRunning = false;
     state.shiftMinutes = 0;
     state.turnCount++;
@@ -315,14 +318,7 @@ function fecharTurno() {
     state.turno.receita = receitaTotal;
     state.turno.custos = custosTotal;
 
-    // --- LIGA SNS ---
-    const playerRank = state.league.find((l) => l.isPlayer);
-    if (playerRank) {
-        playerRank.turns++;
-        playerRank.rep = Math.round(rep);
-        playerRank.pts += Math.round(rep / 10);
-        if (rep >= 80 && state.turno.criticosPerdidos === 0) playerRank.v++; // turno eficaz
-    }
+    const tempos = temposMedios();
 
     // --- ENTRE TURNOS: descanso da equipa e mercado novo ---
     const fadigaFimTurno = state.staff.length ? Math.round(state.staff.reduce((t, p) => t + p.fatigue, 0) / state.staff.length) : 0;
@@ -331,10 +327,16 @@ function fecharTurno() {
     if (novosCandidatos > 0) logConsole(`📋 Mercado: ${novosCandidatos} candidato(s) novo(s) disponível(is).`, 'success');
 
     // --- GABINETE: efeitos temporários avançam, prazos esgotam e chegam assuntos novos ---
-    const gabinete = processarGabinete({ fadigaMedia: fadigaFimTurno, tempos: temposMedios() });
+    const gabinete = processarGabinete({ fadigaMedia: fadigaFimTurno, tempos });
 
-    return {
-        tempos: temposMedios(),
+    // --- LIGA SNS (js/liga.js): pontos do turno, rivais e fecho do mês ---
+    // Depois do gabinete, para o prémio/castigo do mês durar os turnos todos do mês seguinte
+    const liga = processarLiga({ rep, criticosPerdidos: state.turno.criticosPerdidos, tempoLaranja: tempos.laranja });
+
+    const relatorio = {
+        horaInicio,
+        tempos,
+        liga,
         fadigaFimTurno,
         eventosAdversos: state.turno.eventosAdversos,
         custoEventos,
@@ -357,4 +359,6 @@ function fecharTurno() {
         custosTotal,
         saldoTurno,
     };
+    relatorio.indicadores = registarIndicadores(relatorio, liga);
+    return relatorio;
 }
