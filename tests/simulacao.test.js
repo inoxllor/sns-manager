@@ -29,7 +29,10 @@ test('as contas do turno batem certo com a tesouraria', () => {
     const r = j.simularTurnoCompleto();
     assert.equal(r.saldoTurno, r.receitaTotal - r.custosTotal);
     assert.equal(j.state.budget, antes + r.saldoTurno);
-    assert.equal(r.totalSalarios, j.state.staff.reduce((a, s) => a + s.salary, 0));
+    assert.equal(
+        r.totalSalarios,
+        j.state.staff.reduce((a, s) => a + s.salary, 0),
+    );
 });
 
 test('reanimação sem médico acaba por perder doentes críticos', () => {
@@ -55,7 +58,9 @@ test('fadiga base sobe 2 por passo e 1 para médicos em rotação', () => {
 
 test('perks de fadiga reduzem o aumento sem o tornar negativo', () => {
     const j = carregarJogo();
-    j.correr("state.staff.forEach((s) => { s.perks = []; }); state.staff.find((s) => s.role === 'medico').perks = ['resiliencia']; processarFadiga()");
+    j.correr(
+        "state.staff.forEach((s) => { s.perks = []; }); state.staff.find((s) => s.role === 'medico').perks = ['resiliencia']; processarFadiga()",
+    );
     const medico = j.state.staff.find((s) => s.role === 'medico');
     const aux = j.state.staff.find((s) => s.role === 'auxiliar');
     assert.equal(medico.fatigue, 1);
