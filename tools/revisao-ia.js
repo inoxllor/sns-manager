@@ -96,6 +96,8 @@ function instrucoes(convencoes, curto, cortado = false) {
         '',
         'Procura, por esta ordem: (1) erros que partem o jogo ou os testes; (2) violações das regras do projeto abaixo;',
         '(3) problemas de segurança; (4) funcionalidade nova no motor sem teste. Ignora gostos de estilo, que o Biome já trata.',
+        'O diff mostra só excertos dos ficheiros: não acuses falta de código (try/catch, exports, testes) que pode estar fora do excerto.',
+        'Só assinala o que consegues provar com as linhas que vês; na dúvida, não assinales.',
         'Para cada problema indica o ficheiro e a linha, a gravidade (Alta, Média ou Baixa) e a correção mínima.',
         'Se não houver problemas relevantes, responde só "Sem problemas relevantes." e uma frase sobre o que o PR faz.',
         ...(cortado
