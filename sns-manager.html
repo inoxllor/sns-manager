@@ -1,0 +1,448 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SNS Manager - Centro Tático de Urgências Hospitalares</title>
+    <link rel="stylesheet" href="sns-manager.css">
+</head>
+<body class="theme-cyberpunk">
+
+<div id="toast-container"></div>
+
+<!-- MENU INICIAL OVERLAY -->
+<div id="main-menu-overlay">
+    <div class="menu-card">
+        <h1>🏥 SNS Manager</h1>
+        <p>Centro Tático de Gestão de Urgências Hospitalares</p>
+
+        <div style="display:flex; flex-direction:column; gap:12px;">
+            <label style="font-size:0.8rem; font-weight:700; color:var(--text-muted);">NOME DO DIRECTOR HOSPITALAR:</label>
+            <input type="text" id="input-director-name" placeholder="Ex: Dr. Fernando Araújo" value="Dr. Henrique Vasconcelos">
+
+            <label style="font-size:0.8rem; font-weight:700; color:var(--text-muted);">ESCOLHA O SEU AVATAR EM PIXELART (33 OPÇÕES):</label>
+            <div class="avatar-grid" id="avatar-picker"></div>
+
+            <label style="font-size:0.8rem; font-weight:700; color:var(--text-muted);">SELECIONAR UNIDADE HOSPITALAR:</label>
+            <select id="select-hospital">
+                <option value="Hospital Distrital de Santarém">Hospital Distrital de Santarém (ULS Lezíria)</option>
+                <option value="Hospital de Santa Maria (Lisboa)">Hospital de Santa Maria (ULSE Lisboa Norte)</option>
+                <option value="Hospital de São João (Porto)">Hospital de São João (ULSE São João)</option>
+                <option value="Hospital Garcia de Orta (Almada)">Hospital Garcia de Orta (ULS Almada Seixal)</option>
+                <option value="Hospital de Faro">Hospital de Faro (ULS Algarve)</option>
+                <option value="Hospital de Braga">Hospital de Braga (ULS Braga)</option>
+            </select>
+
+            <label style="font-size:0.8rem; font-weight:700; color:var(--text-muted);">TEMA VISUAL INICIAL:</label>
+            <select id="select-theme" onchange="mudarTema(this.value)">
+                <option value="theme-cyberpunk">Cyberpunk / Dark Mode Moderno</option>
+                <option value="theme-hospital">Clássico Hospitalar (Clean Light)</option>
+                <option value="theme-retro">Retro Arcade 8-Bit</option>
+                <option value="theme-emerald">Esmeralda Clínico (Soberano)</option>
+            </select>
+
+            <button class="btn-success" onclick="iniciarNovoJogo()">▶️ Iniciar Novo Jogo</button>
+            <button class="btn-secondary" id="btn-load-game" onclick="carregarJogoSalvo()">📂 Carregar Jogo Salvo</button>
+        </div>
+    </div>
+</div>
+
+<!-- MODAL DE AJUDA / REGRAS -->
+<div id="help-overlay" style="display:none; position:fixed; inset:0; z-index:9998; background:rgba(3,7,18,0.80); backdrop-filter:blur(8px); justify-content:center; align-items:center; padding:20px;">
+    <div class="menu-card" style="max-width:780px;">
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:10px;">
+            <h1 style="margin:0; text-align:left;">❓ Como Jogar — Regras</h1>
+            <button class="btn-secondary" style="padding:6px 12px;" onclick="fecharAjuda()">✕ Fechar</button>
+        </div>
+        <p style="text-align:left; color:var(--accent-emerald); font-weight:700; margin-top:-6px;">⏸️ O jogo está em pausa enquanto esta janela estiver aberta.</p>
+
+        <div style="text-align:left; font-size:0.85rem; color:var(--text-main); display:flex; flex-direction:column; gap:16px; line-height:1.5;">
+
+            <div>
+                <div style="font-weight:800; color:var(--accent-cyan);">🎯 Objetivo</div>
+                És o Diretor Clínico de um serviço de urgência. Gere o pessoal, o equipamento e as finanças para tratar o máximo de doentes, manter a <strong>reputação</strong> alta e subir na <strong>Liga Nacional do SNS</strong>.
+            </div>
+
+            <div>
+                <div style="font-weight:800; color:var(--accent-cyan);">🚨 Triagem de Manchester (prioridades)</div>
+                Cada doente é classificado por gravidade: <span style="color:#ef4444; font-weight:700;">🔴 Reanimação</span> (emergente/crítico), <span style="color:#f97316; font-weight:700;">🟠 Laranja</span> (muito urgente), <span style="color:#eab308; font-weight:700;">🟡 Amarelo</span> (urgente) e <span style="color:#22c55e; font-weight:700;">🟢 Verde</span> (pouco/não urgente). Cada sala tem uma lotação máxima.
+            </div>
+
+            <div>
+                <div style="font-weight:800; color:var(--accent-cyan);">🔄 Fluxo do doente</div>
+                <strong>Entrada → Triagem → Sala de tratamento → Alta</strong> (ou Internamento nos casos complexos). No mapa do <em>Fluxo Tático</em>, um doente só transita depois de um profissional lhe <strong>tocar</strong> (tratar). A velocidade é maior em Reanimação/Laranja (urgência).
+            </div>
+
+            <div>
+                <div style="font-weight:800; color:var(--accent-cyan);">⏱️ Turno de 12 horas</div>
+                Cada turno dura 12 horas simuladas. Avança 15 min por tique (ajusta a velocidade 1x/2x/4x no topo). <strong>O turno não fecha enquanto houver doentes em Reanimação ou Laranja</strong> — entra em <em>prorrogação</em> até estabilizá-los, sem admitir novos doentes.
+            </div>
+
+            <div>
+                <div style="font-weight:800; color:var(--accent-cyan);">👥 Pessoal e Alocação</div>
+                Quatro papéis: <strong>médicos</strong> (salas de tratamento), <strong>enfermeiros</strong> (triagem), <strong>técnicos</strong> (MCDT) e <strong>auxiliares</strong> (verde). No separador <em>Alocação &amp; Equipamentos</em> podes colocar vários profissionais por sector (respeitando o papel e a lotação). Mais pessoal = mais ritmo de atendimento. Contratar tem custo de recrutamento; cada profissional paga salário por turno e acumula <strong>fadiga</strong>.
+            </div>
+
+            <div>
+                <div style="font-weight:800; color:var(--accent-cyan);">👑 Liderança &amp; Escalas</div>
+                Nomeia <strong>chefes de equipa</strong> (bónus de eficácia/triagem) e define a <strong>estratégia de escala</strong> (rotativa reduz fadiga; intensiva aumenta-a). A fadiga elevada prejudica o desempenho.
+            </div>
+
+            <div>
+                <div style="font-weight:800; color:var(--accent-cyan);">🛠️ Equipamentos</div>
+                Compra equipamento e <strong>aloca-o a sectores</strong>: monitores/ECG/ventilador aumentam o ritmo de atendimento; a <strong>cama de observação</strong> dá +2 lugares na sala; RX/TC e automação laboratorial (MCDT) aceleram o diagnóstico global. Reabastece também a farmácia.
+            </div>
+
+            <div>
+                <div style="font-weight:800; color:var(--accent-cyan);">💶 Economia (financiamento SNS)</div>
+                No fim de cada turno recebes: <strong>financiamento base</strong> + valor <strong>por alta</strong> + valor <strong>por internamento</strong> + bónus se a reputação for &gt; 70. Pagas <strong>salários</strong> e sofres penalizações se a reputação for baixa ou multas por doentes críticos perdidos. Gere a tesouraria para não ficares sem fundos.
+            </div>
+
+            <div>
+                <div style="font-weight:800; color:var(--accent-cyan);">⭐ Reputação &amp; 🏆 Liga SNS</div>
+                A reputação sobe ao tratar doentes e desce com sobrelotação ou críticos sem médico. Determina o financiamento e a tua posição na <strong>Liga SNS</strong>, onde ganhas pontos por reputação e turnos eficazes.
+            </div>
+
+            <div>
+                <div style="font-weight:800; color:var(--accent-cyan);">💡 Dicas</div>
+                Garante sempre um médico em Reanimação; equilibra enfermeiros na triagem para não acumular fila; investe em equipamento nas salas mais pressionadas; e vigia a fadiga e a tesouraria.
+            </div>
+        </div>
+
+        <button class="btn-success" onclick="fecharAjuda()">✔️ Entendido — retomar jogo</button>
+    </div>
+</div>
+
+<div class="container">
+    <header>
+        <div class="title-area">
+            <div id="director-avatar-display" class="pixel-avatar" style="width:48px; height:48px;"></div>
+            <div>
+                <h1 id="hospital-name-display">🏥 SNS Manager</h1>
+                <p><span id="director-name-display" style="color:var(--accent-emerald); font-weight:700;">Diretor</span> • Serviço de Urgência Geral</p>
+            </div>
+        </div>
+        <div class="badge-group">
+            <div class="badge">💰 Saldo: <span id="b-val" style="color:var(--accent-emerald);">€500.000</span></div>
+            <div class="badge">⭐ Reputação: <span id="rep-val" style="color:var(--accent-cyan);">100%</span></div>
+            <div class="badge">🏆 Pos. Liga: <span id="ranking-pos-val" style="color:var(--accent-indigo);">1º</span></div>
+            <div class="badge">⏱️ Turno: <span id="t-val" style="color:var(--accent-indigo);">00:00 / 12:00</span> (<span id="turno-tipo" style="color:var(--accent-emerald);">Dia</span>)</div>
+
+            <div class="badge" style="gap:4px;">
+                ⚡ Vel:
+                <select id="sim-speed" onchange="alterarVelocidade(this.value)" style="width: auto; padding: 2px 6px; font-size: 0.75rem;">
+                    <option value="1000">1x</option>
+                    <option value="500">2x</option>
+                    <option value="250">4x</option>
+                </select>
+            </div>
+
+            <select id="theme-selector-ingame" onchange="mudarTema(this.value)" style="width: auto; padding: 6px 10px; font-size: 0.75rem;">
+                <option value="theme-cyberpunk">Cyberpunk</option>
+                <option value="theme-hospital">Clean Light</option>
+                <option value="theme-retro">Retro 8-Bit</option>
+                <option value="theme-emerald">Esmeralda</option>
+            </select>
+            <button class="btn-secondary" style="padding:6px 12px; font-size:0.75rem;" onclick="salvarJogo()">💾 Guardar</button>
+            <button class="btn-secondary" style="padding:6px 12px; font-size:0.9rem; font-weight:800;" onclick="abrirAjuda()" title="Ajuda / Regras do jogo">❓</button>
+            <button class="btn-secondary" style="padding:6px 12px; font-size:0.75rem;" onclick="abrirMenuInicial()">⚙️ Menu</button>
+        </div>
+    </header>
+
+    <div class="tabs">
+        <button class="tab-btn active" onclick="switchTab('simulacao')">🔥 Heatmap & Operações</button>
+        <button class="tab-btn" onclick="switchTab('tactical')">⚽ Fluxo Tático Avançado</button>
+        <button class="tab-btn" onclick="switchTab('lideranca')">👑 Liderança & Escalas</button>
+        <button class="tab-btn" onclick="switchTab('mercado')">💼 Recursos Humanos</button>
+        <button class="tab-btn" onclick="switchTab('alocacao')">📌 Alocação & Equipamentos</button>
+        <button class="tab-btn" onclick="switchTab('testes')">🧪 Suíte de Testes</button>
+        <button class="tab-btn" onclick="switchTab('ranking')">🏆 Liga SNS & Ranking</button>
+    </div>
+
+    <!-- TAB 1: HEATMAP & OPERAÇÕES -->
+    <div id="tab-simulacao" class="tab-content active">
+        <div class="grid-2">
+            <div class="card">
+                <div class="card-header"><span>🔥 Heatmap de Ocupação das Salas</span></div>
+                <div class="heatmap-grid">
+                    <div class="room-card" id="room-reanima">
+                        <div class="room-title"><span>🚨 Reanimação</span><span id="cap-reanima">0/2</span></div>
+                        <div class="room-stats"><span>Críticos</span><span id="pct-reanima">0%</span></div>
+                        <div class="heat-indicator"><div class="heat-fill" id="heat-reanima"></div></div>
+                    </div>
+                    <div class="room-card" id="room-laranja">
+                        <div class="room-title"><span>🟧 Laranjas</span><span id="cap-laranja">0/6</span></div>
+                        <div class="room-stats"><span>Muito Urgente</span><span id="pct-laranja">0%</span></div>
+                        <div class="heat-indicator"><div class="heat-fill" id="heat-laranja"></div></div>
+                    </div>
+                    <div class="room-card" id="room-amarelo">
+                        <div class="room-title"><span>🟨 Amarelos</span><span id="cap-amarelo">0/12</span></div>
+                        <div class="room-stats"><span>Urgente</span><span id="pct-amarelo">0%</span></div>
+                        <div class="heat-indicator"><div class="heat-fill" id="heat-amarelo"></div></div>
+                    </div>
+                    <div class="room-card" id="room-verde">
+                        <div class="room-title"><span>🟩 Verdes</span><span id="cap-verde">0/20</span></div>
+                        <div class="room-stats"><span>Pouco Urgente</span><span id="pct-verde">0%</span></div>
+                        <div class="heat-indicator"><div class="heat-fill" id="heat-verde"></div></div>
+                    </div>
+                </div>
+
+                <div style="margin-top: 10px;">
+                    <button id="btn-start" style="width:100%;" onclick="iniciarTurno()">▶️ Iniciar Turno de 12 Horas</button>
+                    <label style="display:flex; align-items:center; gap:8px; margin-top:8px; font-size:0.78rem; color:var(--text-muted); cursor:pointer;">
+                        <input type="checkbox" id="chk-auto-fluxo" style="width:auto; cursor:pointer;" onchange="setAutoFluxo(this.checked)">
+                        Abrir automaticamente o separador Fluxo Tático ao iniciar o turno
+                    </label>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-header"><span>🩺 Equipa Escalada & Cansaço</span></div>
+                <div id="active-staff" style="display:flex; flex-direction:column; gap:10px; max-height:280px; overflow-y:auto;"></div>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-header"><span>📜 Consola de Ocorrências, Catástrofes & Inspeções IGAS</span></div>
+            <div class="console-box" id="console-log"></div>
+        </div>
+    </div>
+
+    <!-- TAB 2: FLUXO TÁTICO -->
+    <div id="tab-tactical" class="tab-content">
+        <div class="card">
+            <div class="card-header">
+                <span>🗺️ Mapa do Serviço de Urgência — Fluxo em Tempo Real</span>
+                <span id="ed-clock" class="ed-clock">⏱️ 00:00 / 12:00</span>
+            </div>
+            <div class="ed-progress"><div id="ed-progress-fill" class="ed-progress-fill"></div></div>
+            <div id="ed-map" class="ed-map"></div>
+            <div id="ed-legend" class="ed-legend"></div>
+        </div>
+
+        <div class="card">
+            <div class="card-header"><span>⚽ Cockpit de Análise de Fluxo Tático & Gargalos Operacionais</span></div>
+            <div class="pitch-container">
+                <div class="grid-3">
+                    <div class="pitch-sector">
+                        <div class="pitch-title"><span>1. Entrada & Admissão</span><span id="status-sec-1" style="color:var(--accent-emerald);">● Ótimo</span></div>
+                        <div class="tactical-metric-grid">
+                            <div class="tactical-box">
+                                <span class="tactical-label">Em Espera</span>
+                                <span class="tactical-value" id="flow-admissao">0</span>
+                                <span class="tactical-subtext">Fila de Admissão</span>
+                            </div>
+                            <div class="tactical-box">
+                                <span class="tactical-label">Em Triagem</span>
+                                <span class="tactical-value" id="flow-triagem">0</span>
+                                <span class="tactical-subtext" id="sub-triagem">Enfermeiros Ativos</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="pitch-sector">
+                        <div class="pitch-title"><span>2. Diagnóstico & MCDT</span><span id="status-sec-2" style="color:var(--accent-emerald);">● Ótimo</span></div>
+                        <div class="tactical-metric-grid">
+                            <div class="tactical-box">
+                                <span class="tactical-label">ECG / Monitorização</span>
+                                <span class="tactical-value" id="flow-ecg">0</span>
+                                <span class="tactical-subtext">Setor Cardíaco</span>
+                            </div>
+                            <div class="tactical-box">
+                                <span class="tactical-label">Imagiologia (RX/TC)</span>
+                                <span class="tactical-value" id="flow-img">0</span>
+                                <span class="tactical-subtext">Raio-X & Tomografia</span>
+                            </div>
+                            <div class="tactical-box" style="grid-column: span 2;">
+                                <span class="tactical-label">Laboratório de Análises</span>
+                                <span class="tactical-value" id="flow-lab">0</span>
+                                <span class="tactical-subtext" id="sub-lab">Equipamento: Padrão</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="pitch-sector">
+                        <div class="pitch-title"><span>3. Tratamento & Desfecho</span><span id="status-sec-3" style="color:var(--accent-emerald);">● Ótimo</span></div>
+                        <div class="tactical-metric-grid">
+                            <div class="tactical-box">
+                                <span class="tactical-label">Atendimento Médico</span>
+                                <span class="tactical-value" id="flow-urgencia">0</span>
+                                <span class="tactical-subtext">Salas de Observação</span>
+                            </div>
+                            <div class="tactical-box">
+                                <span class="tactical-label">Altas Hospitalares</span>
+                                <span class="tactical-value" id="flow-altas">0</span>
+                                <span class="tactical-subtext">Saídas com sucesso</span>
+                            </div>
+                            <div class="tactical-box" style="grid-column: span 2;">
+                                <span class="tactical-label">Encaminhados p/ Internamento</span>
+                                <span class="tactical-value" id="flow-internados">0</span>
+                                <span class="tactical-subtext">Doentes de Alta Complexidade</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div style="background:var(--panel-bg); border:1px solid
+var(--border-highlight); border-radius:10px; padding:15px; display:flex; flex-direction:column; gap:8px;">
+                    <div style="font-size:0.8rem; font-weight:800; color:var(--accent-cyan); text-transform:uppercase;">💡 Recomendações da Direção Clínica baseada em Dados:</div>
+                    <div id="tactical-advice-box" style="font-size:0.82rem; color:var(--text-main); font-family:monospace;">
+                        A analisar fluxos e rácios de pessoal... Nenhum gargalo crítico detetado.
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- TAB 3: RANKING SNS -->
+    <div id="tab-ranking" class="tab-content">
+        <div class="card">
+            <div class="card-header">
+                <span>🏆 Tabela da Liga Nacional de Urgências do SNS</span>
+                <span style="font-size:0.75rem; color:var(--text-muted);">Classificação atualizada por turno com base na reputação e resolução clínica</span>
+            </div>
+            <div style="overflow-x:auto;">
+                <table class="ranking-table">
+                    <thead>
+                        <tr>
+                            <th>Posição</th>
+                            <th>Unidade Hospitalar / ULS</th>
+                            <th>Diretor Clínico</th>
+                            <th>J (Turnos)</th>
+                            <th>V (Eficazes)</th>
+                            <th>Reputação Média</th>
+                            <th>Pontos (PD)</th>
+                        </tr>
+                    </thead>
+                    <tbody id="ranking-table-body"></tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- TAB 4: LIDERANÇA -->
+    <div id="tab-lideranca" class="tab-content">
+        <div class="grid-2">
+            <div class="card">
+                <div class="card-header"><span>👑 Nomeação de Chefes de Equipa</span></div>
+                <div style="display:flex; flex-direction:column; gap:14px;">
+                    <div style="font-size:0.8rem; color:var(--text-muted);">
+                        Escolha os líderes de equipa para potenciar o desempenho geral.
+                    </div>
+
+                    <div class="staff-card" style="flex-direction:column; align-items:flex-start;">
+                        <strong style="font-size:0.85rem; color:var(--accent-cyan);">🩺 Chefe de Equipa Médica:</strong>
+                        <select id="select-chefe-medico" onchange="atribuirChefe('medico', this.value)">
+                            <option value="">-- Nenhum Chefe Ativo --</option>
+                        </select>
+                        <div id="desc-chefe-medico" style="font-size:0.75rem; color:var(--text-muted); font-style:italic;">Bónus atual: Nenhum</div>
+                    </div>
+
+                    <div class="staff-card" style="flex-direction:column; align-items:flex-start;">
+                        <strong style="font-size:0.85rem; color:var(--accent-cyan);">💉 Chefe de Equipa de Enfermagem:</strong>
+                        <select id="select-chefe-enfermeiro" onchange="atribuirChefe('enfermeiro', this.value)">
+                            <option value="">-- Nenhum Chefe Ativo --</option>
+                        </select>
+                        <div id="desc-chefe-enfermeiro" style="font-size:0.75rem; color:var(--text-muted); font-style:italic;">Bónus atual: Nenhum</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-header"><span>🕒 Estratégias de Escala & Descanso</span></div>
+                <div style="display:flex; flex-direction:column; gap:14px;">
+                    <div style="font-size:0.8rem; color:var(--text-muted);">
+                        Defina a política rotativa de descanso para mitigar o esgotamento (burnout).
+                    </div>
+
+                    <div style="display:flex; flex-direction:column; gap:8px;">
+                        <label style="font-size:0.8rem; font-weight:700; color:var(--text-main);">Estratégia para Médicos:</label>
+                        <select id="escala-medicos" onchange="mudarEstrategiaEscala('medicos', this.value)">
+                            <option value="padrao">Padrão Contínuo (Esforço Máximo)</option>
+                            <option value="rotativo">Turnos Rotativos de Descanso (Fadiga -30%)</option>
+                            <option value="intensivo">Sprint Intensivo de Alta Eficácia (Fadiga +20%)</option>
+                        </select>
+                    </div>
+
+                    <div style="display:flex; flex-direction:column; gap:8px;">
+                        <label style="font-size:0.8rem; font-weight:700; color:var(--text-main);">Estratégia para Enfermeiros:</label>
+                        <select id="escala-enfermeiros" onchange="mudarEstrategiaEscala('enfermeiros', this.value)">
+                            <option value="padrao">Padrão Contínuo (Esforço Máximo)</option>
+                            <option value="rotativo">Turnos Rotativos de Descanso (Fadiga -30%)</option>
+                            <option value="intensivo">Sprint Intensivo de Alta Eficácia (Fadiga +20%)</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- TAB 5: MERCADO DE TRABALHO -->
+    <div id="tab-mercado" class="tab-content">
+        <div class="card">
+            <div class="card-header">
+                <span>💼 Mercado de Contratação de Profissionais de Saúde</span>
+                <span style="font-size:0.75rem; color:var(--text-muted);">Contrate reforços para equilibrar as escalas hospitalares</span>
+            </div>
+            <div id="market-list" class="grid-2"></div>
+        </div>
+    </div>
+
+    <!-- TAB 6: ALOCAÇÃO & EQUIPAMENTOS -->
+    <div id="tab-alocacao" class="tab-content">
+        <div class="grid-2">
+            <div class="card">
+                <div class="card-header">
+                    <span>👥 Alocação de Pessoal por Sector</span>
+                    <span style="font-size:0.7rem; color:var(--accent-emerald);">Vários profissionais por sector · rácio e capacidade</span>
+                </div>
+                <div style="display:flex; flex-direction:column; gap:12px;" id="allocation-form">
+                    <!-- Gerado dinamicamente via JS -->
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-header">
+                    <span>🛠️ Equipamentos & Farmácia</span>
+                    <span style="font-size:0.7rem; color:var(--text-muted);">Comprar → alocar a sectores</span>
+                </div>
+
+                <div style="background:var(--bg-color); padding:12px; border-radius:8px; border:1px solid var(--border-color); display:flex; justify-content:space-between; align-items:center;">
+                    <div>
+                        <strong>💊 Stock Farmacêutico Global:</strong>
+                        <div style="font-size:0.75rem; color:var(--text-muted);">Reabastecer garante medicamentos críticos</div>
+                    </div>
+                    <button class="btn-success" onclick="reabastecerFarmacia()">Reabastecer (€15.000)</button>
+                </div>
+
+                <div style="font-size:0.8rem; font-weight:800; color:var(--accent-cyan); text-transform:uppercase; margin-top:6px;">🏬 Loja de Equipamentos</div>
+                <div style="display:flex; flex-direction:column; gap:8px;" id="equip-shop"></div>
+
+                <div style="font-size:0.8rem; font-weight:800; color:var(--accent-cyan); text-transform:uppercase; margin-top:6px;">📦 Inventário & Alocação</div>
+                <div style="display:flex; flex-direction:column; gap:8px;" id="equip-inventory"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- TAB 7: SUÍTE DE TESTES -->
+    <div id="tab-testes" class="tab-content">
+        <div class="card">
+            <div class="card-header"><span>🧪 Suíte Integrada de Diagnóstico & Testes do Sistema</span></div>
+            <div style="display:flex; flex-direction:column; gap:12px;">
+                <p style="font-size:0.82rem; color:var(--text-muted);">Execute testes diretos para verificar a integridade da simulação, estado financeiro, taxas de triagem e cálculo de fadiga.</p>
+                <div style="display:flex; gap:10px; flex-wrap:wrap;">
+                    <button class="btn-secondary" onclick="executarDiagnosticoGeral()">🔍 Executar Teste Global</button>
+                    <button class="btn-warning" onclick="simularVagaDoentes()">🌊 Simular Afluência Maciça (+30 Doentes)</button>
+                    <button class="btn-danger" onclick="resetarDados()">⚠️ Reiniciar Todos os Dados</button>
+                </div>
+                <div style="margin-top:10px;">
+                    <strong>Resultados dos Testes:</strong>
+                    <div class="console-box" id="test-output-log" style="height:160px; margin-top:6px;">--- Suíte pronta para diagnóstico ---</div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="sns-manager.js"></script>
+</body>
+</html>
+
