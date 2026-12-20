@@ -109,11 +109,14 @@ function atualizarUI() {
         .padStart(2, '0');
     const mins = (state.shiftMinutes % 60).toString().padStart(2, '0');
     const relogio = horaRelogio();
-    document.getElementById('t-val').innerText =
-        `${relogio} · turno de ${horaInicioTurno() === AFLUENCIA.inicioTurnoDia ? 'dia' : 'noite'}`;
+    document.getElementById('t-val').innerText = relogio;
+    setTxt('turno-tipo', horaInicioTurno() === AFLUENCIA.inicioTurnoDia ? 'dia' : 'noite');
     const progresso = document.getElementById('shift-progress-fill');
     if (progresso) progresso.style.width = `${Math.min(100, (state.shiftMinutes / state.shiftDuration) * 100)}%`;
     setTxt('kpi-altas', state.turno.altas);
+    // Posição na liga no cabeçalho (antes só mudava ao abrir o separador Liga)
+    const posLiga = [...state.league].sort((a, b) => b.pts - a.pts).findIndex((h) => h.isPlayer);
+    if (posLiga >= 0) setTxt('ranking-pos-val', `${posLiga + 1}º`);
 
     // Relógio + progresso do turno no separador Fluxo Tático
     const emProrrogacao = state.shiftRunning && state.shiftMinutes >= state.shiftDuration;
