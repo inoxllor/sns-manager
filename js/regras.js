@@ -2,8 +2,18 @@
 function pessoalDoSector(sectorId) {
     return state.staff.filter((s) => s.assignedSector === sectorId);
 }
-function bonusPerk(papel, efeito) {
- return state.staff.filter(s=>s.role===papel).reduce((t,s)=>t+(s.perks||[]).reduce((v,id)=>{const p=PERKS[id];return v+(p&&p.efeito===efeito?p.valor:0);},0),0);
+function bonusPerk(papel, efeito, sectorId) {
+    return state.staff
+        .filter((s) => s.role === papel && s.assignedSector === sectorId)
+        .reduce(
+            (total, s) =>
+                total +
+                (s.perks || []).reduce((subtotal, id) => {
+                    const perk = PERKS[id];
+                    return subtotal + (perk && perk.efeito === efeito ? perk.valor : 0);
+                }, 0),
+            0,
+        );
 }
 function equipDoSector(sectorId) {
     return state.equipment.filter((e) => e.sector === sectorId);
@@ -17,8 +27,13 @@ function ritmoAtendimento(sectorId) {
     if (nStaff === 0) return 0;
     let ritmo = 0.5 + nStaff; // base por profissional presente
     const equipa = pessoalDoSector(sectorId);
-    equipa.forEach(s => { ritmo += (s.perks||[]).reduce((v,id)=>{const p=PERKS[id];return v+(p&&p.efeito==='ritmo'?p.valor:0);},0); });
-    const penalizacao = equipa.reduce((v,s)=>v+Math.max(0,s.fatigue-40)*0.002,0);
+    equipa.forEach((s) => {
+        ritmo += (s.perks || []).reduce((total, id) => {
+            const perk = PERKS[id];
+            return total + (perk && perk.efeito === 'ritmo' ? perk.valor : 0);
+        }, 0);
+    });
+    const penalizacao = equipa.reduce((total, s) => total + Math.max(0, s.fatigue - 40) * 0.002, 0);
     ritmo *= Math.max(0.55,1-penalizacao);
     equipDoSector(sectorId).forEach((e) => {
         ritmo += EQUIP_CATALOG[e.tipo].throughput || 0;
@@ -30,7 +45,7 @@ function ritmoAtendimento(sectorId) {
 function fatorMCDT() {
     let f = 1.0;
     const tecnicos = pessoalDoSector('mcdt').length;
-    f += tecnicos * 0.1 + bonusPerk('tecnico','mcdt');
+    f += tecnicos * 0.1 + bonusPerk('tecnico', 'mcdt', 'mcdt');
     equipDoSector('mcdt').forEach((e) => {
         f += EQUIP_CATALOG[e.tipo].mcdt || 0;
     });
