@@ -49,6 +49,8 @@ jobs:
             local endpoint="$2"
             local model="$3"
             local key_name="$4"
+            # Groq grátis: 8000 tokens/minuto por pedido, por isso recebe menos log (só o fim).
+            local max_chars="${5:-24000}"
             local api_key="${!key_name}"
             local response="/tmp/${provider}.json"
             local body
@@ -61,7 +63,7 @@ jobs:
               return 0
             fi
 
-            body="$(jq -n --arg model "$model" --arg prompt "$PROMPT" --arg logs "$LOGS" '{model:$model,messages:[{role:"system",content:$prompt},{role:"user",content:$logs}],temperature:0.2,max_tokens:1800}')"
+            body="$(jq -n --arg model "$model" --arg prompt "$PROMPT" --arg logs "$(printf '%s' "$LOGS" | tail -c "$max_chars")" '{model:$model,messages:[{role:"system",content:$prompt},{role:"user",content:$logs}],temperature:0.2,max_tokens:1800}')"
             http_code="$(curl --silent --show-error --max-time 90 -o "$response" -w '%{http_code}' -H "Authorization: Bearer $api_key" -H 'Content-Type: application/json' -X POST "$endpoint" -d "$body" || true)"
 
             if [ "$http_code" -lt 200 ] 2>/dev/null || [ "$http_code" -ge 300 ] 2>/dev/null; then
@@ -91,7 +93,13 @@ jobs:
             fi
 
             body="$(jq -n --arg prompt "$PROMPT" --arg logs "$LOGS" '{contents:[{role:"user",parts:[{text:($prompt + "\n\n" + $logs)}]}],generationConfig:{temperature:0.2,maxOutputTokens:1800}}')"
-            http_code="$(curl --silent --show-error --max-time 90 -o "$response" -w '%{http_code}' -H "x-goog-api-key: $GEMINI_API_KEY" -H 'Content-Type: application/json' -X POST 'https://generativelanguage.googleapis.com/v1beta/models/gemini-3.8-flash:generateContent' -d "$body" || true)"
+            # Repete quando o modelo está sobrecarregado (429/5xx) e acaba no modelo Lite, mais disponível.
+            local model
+            for model in gemini-3.8-flash gemini-3.8-flash gemini-flash-lite-latest; do
+              http_code="$(curl --silent --show-error --max-time 90 -o "$response" -w '%{http_code}' -H "x-goog-api-key: $GEMINI_API_KEY" -H 'Content-Type: application/json' -X POST "https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent" -d "$body" || true)"
+              case "$http_code" in 429|500|502|503|504|000) sleep 10 ;; *) break ;; esac
+            done
+            echo "Modelo: ${model}" >> "$GITHUB_STEP_SUMMARY"
 
             if [ "$http_code" -lt 200 ] 2>/dev/null || [ "$http_code" -ge 300 ] 2>/dev/null; then
               echo "Pedido falhou (HTTP ${http_code:-sem resposta})." >> "$GITHUB_STEP_SUMMARY"
@@ -112,7 +120,7 @@ jobs:
 
           call_gemini
           call_openai_compatible "Mistral" "https://api.mistral.ai/v1/chat/completions" "mistral-small-latest" "MISTRAL_API_KEY"
-          call_openai_compatible "Groq" "https://api.groq.com/openai/v1/chat/completions" "openai/gpt-oss-120b" "GROQ_API_KEY"
+          call_openai_compatible "Groq" "https://api.groq.com/openai/v1/chat/completions" "openai/gpt-oss-120b" "GROQ_API_KEY" 12000
 
           # Copia o relatório para o log, para se ler também pela API (o resumo só aparece na página).
           cat "$GITHUB_STEP_SUMMARY"
