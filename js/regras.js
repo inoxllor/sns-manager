@@ -5,6 +5,7 @@ function pessoalDoSector(sectorId) {
 function perkAplicavel(perk, papel, sectorId) {
     return (
         perk &&
+        Array.isArray(perk.papeis) &&
         perk.papeis.includes(papel) &&
         (!perk.sectores || perk.sectores.includes(sectorId))
     );
