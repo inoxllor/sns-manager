@@ -65,7 +65,7 @@ function ritmoAtendimento(sectorId) {
         ritmo += EQUIP_CATALOG[e.tipo].throughput || 0;
     });
     if (state.chiefDoctorId && SECTORS[sectorId] && SECTORS[sectorId].papelReq === 'medico') ritmo *= 1.15;
-    return ritmo;
+    return ritmo * modificador('ritmo', sectorId); // decisões do gabinete (contingência, greve, avarias)
 }
 // Doentes que a triagem classifica por passo (4 por enfermeiro com rendimento 1.0, mais perks de triagem)
 function capacidadeTriagem() {
@@ -73,6 +73,7 @@ function capacidadeTriagem() {
     if (!equipa.length) return 1;
     let cap = equipa.reduce((t, p) => t + (4 + bonusPerkDe(p, 'triagem', 'triagem')) * rendimentoProfissional(p, 'triagem'), 0);
     if (state.chiefNurseId) cap *= 1.2;
+    cap *= modificador('ritmo', 'triagem');
     return Math.max(1, Math.round(cap));
 }
 // Fator de velocidade de diagnóstico global (MCDT): 1.0 = normal, >1 mais rápido

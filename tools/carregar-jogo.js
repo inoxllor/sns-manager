@@ -13,10 +13,12 @@ const FICHEIROS_MOTOR = [
     'data/liga.js',
     'data/equipamentos.js',
     'data/eventos.js',
+    'data/assuntos.js',
     'js/config.js',
     'js/estado.js',
     'js/rng.js',
     'js/regras.js',
+    'js/gabinete.js',
     'js/simulacao.js',
     'js/persistencia.js',
 ];

@@ -55,4 +55,8 @@ const state = {
     upgrades: { labFast: false, rxDigital: false, pharmaStock: 100 },
 
     league: copiar(LIGA_INICIAL),
+
+    // Gabinete do diretor: assuntos por decidir, decisões tomadas e efeitos temporários (js/gabinete.js)
+    gabinete: { caixa: [], historico: [], seq: 1 },
+    modificadores: [],
 };

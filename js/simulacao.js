@@ -77,7 +77,7 @@ function criticosPorEstabilizar() {
 
 function processarEntradaDoentes() {
     // Afluência conforme a hora do dia: média × multiplicador, com variação de ±50%
-    const media = AFLUENCIA.mediaPorPasso * AFLUENCIA.porHora[horaDoDia()];
+    const media = AFLUENCIA.mediaPorPasso * AFLUENCIA.porHora[horaDoDia()] * modificador('afluencia');
     const novos = Math.round(media * (0.5 + aleatorio()));
     state.flow.admissao += novos;
 
@@ -201,7 +201,7 @@ function processarFadiga() {
         if (s.assignedSector) {
             // Perks de fadiga reduzem em percentagem a fadiga ganha em serviço (nunca abaixo de 0)
             const reducao = Math.min(1, bonusPerkDe(s, 'fadiga', s.assignedSector));
-            delta = (FADIGA.porPasso[estrategiaDe(s)] || FADIGA.porPasso.padrao) * (1 - reducao);
+            delta = (FADIGA.porPasso[estrategiaDe(s)] || FADIGA.porPasso.padrao) * (1 - reducao) * modificador('fadiga');
         }
         s.fatigue = Math.round(Math.min(100, Math.max(0, s.fatigue + delta)) * 10) / 10;
     });
@@ -288,14 +288,16 @@ function fecharTurno() {
     const rep = state.reputation;
 
     // --- RECEITA (financiamento do SNS) ---
-    const receitaBase = ECONOMIA.financiamentoBase;
-    const receitaAltas = state.turno.altas * ECONOMIA.receitaPorAlta;
-    const receitaInt = state.turno.internados * ECONOMIA.receitaPorInternamento;
+    // modificador('receita'): programas e cortes decididos no gabinete
+    const fReceita = modificador('receita');
+    const receitaBase = Math.round(ECONOMIA.financiamentoBase * fReceita);
+    const receitaAltas = Math.round(state.turno.altas * ECONOMIA.receitaPorAlta * fReceita);
+    const receitaInt = Math.round(state.turno.internados * ECONOMIA.receitaPorInternamento * fReceita);
     const bonusRep = rep >= 70 ? Math.round((rep - 70) * ECONOMIA.bonusReputacao) : 0;
     const receitaTotal = receitaBase + receitaAltas + receitaInt + bonusRep;
 
     // --- CUSTOS ---
-    const totalSalarios = state.staff.reduce((acc, s) => acc + s.salary, 0);
+    const totalSalarios = Math.round(state.staff.reduce((acc, s) => acc + s.salary, 0) * modificador('salarios'));
     const penalRep = rep < 70 ? Math.round((70 - rep) * ECONOMIA.penalizacaoReputacao) : 0;
     const multas = state.turno.criticosPerdidos * ECONOMIA.multaCriticoPerdido;
     const custoEventos = state.turno.eventosAdversos * ERROS.custo;
@@ -321,12 +323,17 @@ function fecharTurno() {
     const novosCandidatos = renovarMercado();
     if (novosCandidatos > 0) logConsole(`📋 Mercado: ${novosCandidatos} candidato(s) novo(s) disponível(is).`, 'success');
 
+    // --- GABINETE: efeitos temporários avançam, prazos esgotam e chegam assuntos novos ---
+    const gabinete = processarGabinete({ fadigaMedia: fadigaFimTurno, tempos: temposMedios() });
+
     return {
         tempos: temposMedios(),
         fadigaFimTurno,
         eventosAdversos: state.turno.eventosAdversos,
         custoEventos,
         novosCandidatos,
+        assuntosNovos: gabinete.novos,
+        assuntosExpirados: gabinete.expirados,
         receitaBase,
         receitaAltas,
         receitaInt,
