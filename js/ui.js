@@ -88,7 +88,7 @@ function logConsole(msg, tipo = '') {
 // --- ATUALIZAÇÃO DA INTERFACE (UI) ---
 function atualizarUI() {
     document.getElementById('director-name-display').innerText = state.directorName;
-    document.getElementById('hospital-name-display').innerText = `🏥 ${state.hospitalName}`;
+    document.getElementById('hospital-name-display').innerText = state.hospitalName;
     document.getElementById('director-avatar-display').innerHTML = gerarPixelAvatarSVG(state.selectedAvatar);
 
     document.getElementById('b-val').innerText = `€${state.budget.toLocaleString()}`;
@@ -99,6 +99,9 @@ function atualizarUI() {
         .padStart(2, '0');
     const mins = (state.shiftMinutes % 60).toString().padStart(2, '0');
     document.getElementById('t-val').innerText = `${horas}:${mins} / 12:00`;
+    const progresso = document.getElementById('shift-progress-fill');
+    if (progresso) progresso.style.width = `${Math.min(100, (state.shiftMinutes / state.shiftDuration) * 100)}%`;
+    setTxt('kpi-altas', state.turno.altas);
 
     // Relógio + progresso do turno no separador Fluxo Tático
     const emProrrogacao = state.shiftRunning && state.shiftMinutes >= state.shiftDuration;
@@ -119,40 +122,45 @@ function atualizarUI() {
         document.getElementById(`cap-${r}`).innerText = `${cur}/${max}`;
         document.getElementById(`pct-${r}`).innerText = `${pct}%`;
 
-        const heatFill = document.getElementById(`heat-${r}`);
-        heatFill.style.width = `${pct}%`;
-
-        if (pct > 85) heatFill.style.backgroundColor = 'var(--heat-critical)';
-        else if (pct > 50) heatFill.style.backgroundColor = 'var(--heat-mid)';
-        else heatFill.style.backgroundColor = 'var(--heat-low)';
+        document.getElementById(`heat-${r}`).style.width = `${pct}%`;
+        // A barra tem a cor da prioridade; a percentagem muda de cor com a carga
+        const pctEl = document.getElementById(`pct-${r}`);
+        pctEl.style.color = pct > 85 ? 'var(--heat-critical)' : pct > 50 ? 'var(--heat-mid)' : '';
+        setTxt(`equipa-${r}`, `${pessoalDoSector(r).length} / ${SECTORS[r].slots}`);
 
         const card = document.getElementById(`room-${r}`);
         if (pct >= 100) card.classList.add('overload');
         else card.classList.remove('overload');
     });
 
-    // Atualizar Lista de Pessoal no Turno
+    // Equipa de serviço (cartões compactos)
     const activeStaffDiv = document.getElementById('active-staff');
     activeStaffDiv.innerHTML = '';
     state.staff.forEach((s) => {
+        const corFadiga = s.fatigue > 70 ? 'var(--heat-critical)' : s.fatigue > 40 ? 'var(--heat-mid)' : 'var(--heat-low)';
         const div = document.createElement('div');
-        div.className = 'staff-card';
+        div.className = 'staff-mini';
         div.innerHTML = `
             <div class="pixel-avatar">${gerarPixelAvatarSVG(s.avatarIdx)}</div>
-            <div class="staff-info">
-                <div class="staff-header">
-                    <span>${s.name} (${s.role.toUpperCase()})</span>
-                    <span style="color:var(--accent-cyan);">${s.assignedSector ? s.assignedSector.toUpperCase() : 'Não Alocado'}</span>
-                </div>
-                <div class="staff-stats">
-                    <span>Esp: ${s.spec}</span>
-                    <span>Fadiga: ${s.fatigue}%</span>
-                </div>
-                <div class="fatigue-bar"><div class="fatigue-fill" style="width:${s.fatigue}%;"></div></div>
+            <div class="staff-mini-info">
+                <div class="staff-mini-name" title="${s.name} · ${s.spec}">${s.name}</div>
+                <div class="staff-mini-sub">${NOME_SECTOR_CURTO[s.assignedSector] || 'Sem sector'} · fadiga ${s.fatigue}%</div>
+                <div class="fatigue-bar"><div class="fatigue-fill" style="width:${s.fatigue}%; background:${corFadiga};"></div></div>
             </div>
         `;
         activeStaffDiv.appendChild(div);
     });
+
+    // Fluxo do doente (separador Urgência ao vivo)
+    setTxt('ops-admissao', state.flow.admissao);
+    setTxt('ops-triagem', state.flow.triagem);
+    setTxt(
+        'ops-urgencia',
+        SALAS.reduce((t, r) => t + state.rooms[r].current, 0),
+    );
+    setTxt('ops-altas', state.turno.altas);
+    setTxt('ops-internados', state.turno.internados);
+    setTxt('ops-perdidos', state.turno.criticosPerdidos);
 
     // Métricas Táticas (separador Fluxo Tático)
     setTxt('flow-admissao', state.flow.admissao);
@@ -184,6 +192,7 @@ function atualizarUI() {
         if (state.rooms[sala].max > 0 && state.rooms[sala].current >= state.rooms[sala].max)
             avisos.push(`${sala.toUpperCase()} em sobrelotação`);
     });
+    renderizarAlertas(avisos);
     if (!avisos.length) {
         adviceBox.innerHTML = `✅ Operações estáveis. Rácios clínicos dentro dos parâmetros normativos do SNS.`;
     } else {
@@ -193,6 +202,38 @@ function atualizarUI() {
 
     // Mapa tático animado (se o separador já foi aberto)
     if (typeof sincronizarMapa === 'function') sincronizarMapa();
+}
+
+// Nomes curtos dos sectores para os cartões da equipa
+const NOME_SECTOR_CURTO = {
+    triagem: 'Triagem',
+    reanima: 'Reanimação',
+    laranja: 'Laranjas',
+    amarelo: 'Amarelos',
+    verde: 'Verdes',
+    mcdt: 'MCDT',
+};
+
+// Coluna de alertas do separador Urgência ao vivo
+function renderizarAlertas(avisos) {
+    const lista = document.getElementById('ops-alertas');
+    if (!lista) return;
+    const itens = avisos.map((txt) => ({ txt, classe: 'alert-grave' }));
+    state.staff
+        .filter((p) => p.fatigue > 70)
+        .forEach((p) => {
+            itens.push({ txt: `${p.name} com fadiga a ${p.fatigue}%`, classe: 'alert-grave' });
+        });
+    if (state.upgrades.pharmaStock < 40) itens.push({ txt: `Farmácia: stock a ${state.upgrades.pharmaStock}%`, classe: '' });
+    if (state.flow.admissao + state.flow.triagem > 15)
+        itens.push({ txt: `${state.flow.admissao + state.flow.triagem} doentes à espera na entrada`, classe: '' });
+
+    const n = document.getElementById('ops-alertas-n');
+    n.textContent = itens.length;
+    n.classList.toggle('has-alerts', itens.length > 0);
+    lista.innerHTML = itens.length
+        ? itens.map((i) => `<li class="${i.classe}">${i.txt}</li>`).join('')
+        : '<li class="alert-ok">Operações estáveis</li>';
 }
 
 function setTxt(id, v) {

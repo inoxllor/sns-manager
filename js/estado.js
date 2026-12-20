@@ -8,7 +8,7 @@ const state = {
     directorName: 'Dr. Henrique Vasconcelos',
     selectedAvatar: 0,
     hospitalName: 'Hospital Distrital de Santarém',
-    theme: 'theme-cyberpunk',
+    theme: 'theme-comando',
     autoAbrirFluxo: false,
     budget: 500000,
     reputation: 100,

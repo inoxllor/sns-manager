@@ -16,29 +16,12 @@ function abrirMenuInicial() {
 // --- AJUDA / REGRAS (pausa o jogo enquanto aberta) ---
 function abrirAjuda() {
     document.getElementById('help-overlay').style.display = 'flex';
-    state.pausado = true;
-    state.pausaInicio = performance.now();
-    if (state.shiftRunning && state.timerId) {
-        clearInterval(state.timerId);
-        state.timerId = null;
-    }
+    pausarSimulacao();
 }
 
 function fecharAjuda() {
     document.getElementById('help-overlay').style.display = 'none';
-    if (state.pausado) {
-        // Compensa o tempo em pausa para os atores não "saltarem" ao retomar
-        const delta = performance.now() - (state.pausaInicio || performance.now());
-        mapPatients.forEach((a) => {
-            a.t0 += delta;
-            if (a.pendenteDesde) a.pendenteDesde += delta;
-        });
-        mapStaff.forEach((a) => {
-            a.t0 += delta;
-        });
-        state.pausado = false;
-        if (state.shiftRunning) state.timerId = setInterval(tickSimulacao, state.speed);
-    }
+    if (!pausaManual) retomarSimulacao(); // se o jogador pôs em pausa, continua em pausa
 }
 
 // --- SUÍTE DE TESTES ---

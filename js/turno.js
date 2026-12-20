@@ -5,7 +5,7 @@ function iniciarTurno() {
     prepararTurno();
     document.getElementById('btn-start').disabled = true;
     logConsole('▶️ Turno de 12 horas iniciado. Entrada de urgências ativa.', 'success');
-    state.timerId = setInterval(tickSimulacao, state.speed);
+    if (!state.pausado) state.timerId = setInterval(tickSimulacao, state.speed);
     if (state.autoAbrirFluxo) switchTab('tactical');
 }
 
@@ -26,6 +26,10 @@ function tickSimulacao() {
 
 function alterarVelocidade(val) {
     state.speed = parseInt(val);
+    document.querySelectorAll('.speed-btn[data-speed]').forEach((b) => {
+        b.classList.toggle('active', b.dataset.speed === String(state.speed));
+    });
+    if (state.pausado) return; // a velocidade nova aplica-se ao retomar
     if (state.shiftRunning) {
         clearInterval(state.timerId);
         state.timerId = setInterval(tickSimulacao, state.speed);
@@ -54,4 +58,41 @@ function concluirTurno() {
     mostrarToast(`🏁 Turno finalizado · Saldo ${r.saldoTurno >= 0 ? '+' : ''}€${r.saldoTurno.toLocaleString()}`);
     document.getElementById('btn-start').disabled = false;
     atualizarUI();
+}
+
+// --- PAUSA (botão do cabeçalho e janela de ajuda) ---
+let pausaManual = false;
+
+function pausarSimulacao() {
+    if (state.pausado) return;
+    state.pausado = true;
+    state.pausaInicio = performance.now();
+    if (state.shiftRunning && state.timerId) {
+        clearInterval(state.timerId);
+        state.timerId = null;
+    }
+}
+
+function retomarSimulacao() {
+    if (!state.pausado) return;
+    // Compensa o tempo em pausa para os atores do mapa não "saltarem" ao retomar
+    const delta = performance.now() - (state.pausaInicio || performance.now());
+    mapPatients.forEach((a) => {
+        a.t0 += delta;
+        if (a.pendenteDesde) a.pendenteDesde += delta;
+    });
+    mapStaff.forEach((a) => {
+        a.t0 += delta;
+    });
+    state.pausado = false;
+    if (state.shiftRunning) state.timerId = setInterval(tickSimulacao, state.speed);
+}
+
+function alternarPausa() {
+    pausaManual = !state.pausado;
+    if (pausaManual) pausarSimulacao();
+    else retomarSimulacao();
+    const btn = document.getElementById('btn-pausa');
+    btn.classList.toggle('active', pausaManual);
+    btn.setAttribute('aria-pressed', String(pausaManual));
 }
