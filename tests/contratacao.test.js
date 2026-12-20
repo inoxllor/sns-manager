@@ -28,8 +28,7 @@ test('perks de triagem, MCDT e resiliência afectam o motor', () => {
 
 test('compatibilidade adiciona perks vazios a jogos antigos', () => {
     const jogo = carregarJogo();
-    const antigo = { staff: [{id:1,role:'medico'}], market: [{id:2,role:'tecnico'}] };
-    jogo.correr('aplicarCompatibilidade(' + JSON.stringify(antigo) + ')');
-    assert.deepEqual(Array.from(antigo.staff[0].perks), []);
-    assert.deepEqual(Array.from(antigo.market[0].perks), []);
+    const migrado = JSON.parse(jogo.correr('(() => { const s = { staff: [{id:1,role:"medico"}], market: [{id:2,role:"tecnico"}] }; aplicarCompatibilidade(s); return JSON.stringify(s); })()'));
+    assert.deepEqual(migrado.staff[0].perks, []);
+    assert.deepEqual(migrado.market[0].perks, []);
 });
