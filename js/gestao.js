@@ -64,7 +64,7 @@ function renderizarFormularioAlocacao() {
 
 function adicionarAlocacao(sectorId, staffId) {
     if (!staffId) return;
-    const st = state.staff.find((s) => s.id === parseInt(staffId));
+    const st = state.staff.find((s) => s.id === parseInt(staffId, 10));
     const sec = SECTORS[sectorId];
     if (!st || !sec) return;
     if (st.role !== sec.papelReq) {
@@ -192,7 +192,7 @@ function atualizarSelectsLideranca() {
 }
 
 function atribuirChefe(tipo, id) {
-    const val = id ? parseInt(id) : null;
+    const val = id ? parseInt(id, 10) : null;
     if (tipo === 'medico') {
         state.chiefDoctorId = val;
         document.getElementById('desc-chefe-medico').innerText = val ? 'Bónus: +15% Eficácia nas salas críticas' : 'Bónus atual: Nenhum';
@@ -212,32 +212,57 @@ function mudarEstrategiaEscala(grupo, valor) {
 }
 
 // --- MERCADO & RECURSOS HUMANOS ---
-function calcularCustoRecrutamento(p) { return p.salary * 3 + Math.round(p.exp * 10); }
-function filtrarMercado() {
- const papel = document.getElementById('market-role-filter')?.value || 'todos';
- const ordem = document.getElementById('market-sort')?.value || 'equilibrado';
- const list = document.getElementById('market-list'); list.innerHTML = '';
- const candidatos = state.market.filter(c => papel === 'todos' || c.role === papel);
- candidatos.sort((x,y) => ordem === 'experiencia' ? y.exp-x.exp : ordem === 'salario' ? x.salary-y.salary : (y.exp-y.salary/10)-(x.exp-x.salary/10));
- candidatos.forEach(c => {
-  const perks = (c.perks||[]).map(id => { const p=PERKS[id]; return p ? '<span class="perk-chip" title="'+p.desc+'">'+p.emoji+' '+p.nome+'</span>' : ''; }).join('');
-  const custo = calcularCustoRecrutamento(c);
-  const item=document.createElement('div'); item.className='staff-card market-candidate';
-  item.innerHTML='<div class="pixel-avatar">'+gerarPixelAvatarSVG(c.avatarIdx)+'</div><div class="staff-info"><div class="staff-header"><span>'+c.name+'</span><span>€'+c.salary+'/turno</span></div><div class="staff-stats"><span>'+c.role.toUpperCase()+' · '+c.spec+'</span><span>Experiência: '+c.exp+'%</span></div><div class="market-perks"><strong>Perks:</strong> '+(perks||'Sem vantagens')+'</div><div class="market-contract">Recrutamento: <strong>€'+custo.toLocaleString('pt-PT')+'</strong> · Salário/turno: €'+c.salary+'</div><button class="btn-success" onclick="contratarProfissional('+c.id+')" '+(state.budget<custo?'disabled':'')+'>🤝 Contratar</button></div>';
-  list.appendChild(item);
- });
- const resumo=document.getElementById('market-summary'); if(resumo) resumo.textContent=candidatos.length+' candidato(s) · orçamento: €'+state.budget.toLocaleString('pt-PT');
+function calcularCustoRecrutamento(p) {
+    return p.salary * 3 + Math.round(p.exp * 10);
 }
-function renderizarMercado() { filtrarMercado(); }
+function filtrarMercado() {
+    const papel = document.getElementById('market-role-filter')?.value || 'todos';
+    const ordem = document.getElementById('market-sort')?.value || 'equilibrado';
+    const list = document.getElementById('market-list');
+    list.innerHTML = '';
+    const candidatos = state.market.filter((c) => papel === 'todos' || c.role === papel);
+    candidatos.sort((x, y) =>
+        ordem === 'experiencia'
+            ? y.exp - x.exp
+            : ordem === 'salario'
+              ? x.salary - y.salary
+              : y.exp - y.salary / 10 - (x.exp - x.salary / 10),
+    );
+    candidatos.forEach((c) => {
+        const perks = (c.perks || [])
+            .map((id) => {
+                const p = PERKS[id];
+                return p ? `<span class="perk-chip" title="${p.desc}">${p.emoji} ${p.nome}</span>` : '';
+            })
+            .join('');
+        const custo = calcularCustoRecrutamento(c);
+        const item = document.createElement('div');
+        item.className = 'staff-card market-candidate';
+        item.innerHTML = `<div class="pixel-avatar">${gerarPixelAvatarSVG(c.avatarIdx)}</div><div class="staff-info"><div class="staff-header"><span>${c.name}</span><span>€${c.salary}/turno</span></div><div class="staff-stats"><span>${c.role.toUpperCase()} · ${c.spec}</span><span>Experiência: ${c.exp}%</span></div><div class="market-perks"><strong>Perks:</strong> ${perks || 'Sem vantagens'}</div><div class="market-contract">Recrutamento: <strong>€${custo.toLocaleString('pt-PT')}</strong> · Salário/turno: €${c.salary}</div><button class="btn-success" onclick="contratarProfissional(${c.id})" ${state.budget < custo ? 'disabled' : ''}>🤝 Contratar</button></div>`;
+        list.appendChild(item);
+    });
+    const resumo = document.getElementById('market-summary');
+    if (resumo) resumo.textContent = `${candidatos.length} candidato(s) · orçamento: €${state.budget.toLocaleString('pt-PT')}`;
+}
+function renderizarMercado() {
+    filtrarMercado();
+}
 function contratarProfissional(id) {
- const idx=state.market.findIndex(m=>m.id===id); if(idx===-1)return;
- const p=state.market[idx], custo=calcularCustoRecrutamento(p);
- if(state.budget<custo){mostrarToast('⚠️ Saldo insuficiente para recrutamento e integração!');return;}
- state.budget-=custo; state.market.splice(idx,1);
- state.staff.push({...p,perks:[...(p.perks||[])],fatigue:0,assignedSector:null});
- mostrarToast('🤝 '+p.name+' contratado(a). Integração: €'+custo.toLocaleString('pt-PT'));
- logConsole('🤝 Novo profissional: '+p.name+' ('+p.role+'), '+(p.perks||[]).length+' perk(s).','success');
- renderizarMercado(); atualizarUI();
+    const idx = state.market.findIndex((m) => m.id === id);
+    if (idx === -1) return;
+    const p = state.market[idx];
+    const custo = calcularCustoRecrutamento(p);
+    if (state.budget < custo) {
+        mostrarToast('⚠️ Saldo insuficiente para recrutamento e integração!');
+        return;
+    }
+    state.budget -= custo;
+    state.market.splice(idx, 1);
+    state.staff.push({ ...p, perks: [...(p.perks || [])], fatigue: 0, assignedSector: null });
+    mostrarToast(`🤝 ${p.name} contratado(a). Integração: €${custo.toLocaleString('pt-PT')}`);
+    logConsole(`🤝 Novo profissional: ${p.name} (${p.role}), ${(p.perks || []).length} perk(s).`, 'success');
+    renderizarMercado();
+    atualizarUI();
 }
 // --- FARMÁCIA ---
 function reabastecerFarmacia() {
