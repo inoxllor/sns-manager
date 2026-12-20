@@ -278,3 +278,70 @@ function reabastecerFarmacia() {
         mostrarToast('⚠️ Saldo insuficiente!');
     }
 }
+
+// --- GABINETE DO DIRETOR (ecrã; a lógica está em js/gabinete.js) ---
+const NOME_CATEGORIA = {
+    crise: 'Crise',
+    reclamacao: 'Reclamação',
+    orientacao: 'Orientação institucional',
+    investimento: 'Investimento',
+    equipa: 'Equipa',
+};
+
+// Só redesenha quando algo mudou, para não apagar um botão a meio de um clique durante o turno
+let chaveGabinete = '';
+function renderizarGabinete() {
+    const caixa = document.getElementById('gabinete-caixa');
+    if (!caixa) return;
+    const chave = JSON.stringify([state.turnCount, state.gabinete.caixa, state.modificadores, state.gabinete.historico.length]);
+    if (chave === chaveGabinete) return;
+    chaveGabinete = chave;
+    caixa.innerHTML = '';
+    if (!state.gabinete.caixa.length)
+        caixa.innerHTML = '<p class="gabinete-vazio">Sem assuntos pendentes. Chegam novos no fim de cada turno.</p>';
+    state.gabinete.caixa.forEach((a) => {
+        const def = definicaoAssunto(a.id);
+        if (!def) return;
+        const restam = a.prazo - state.turnCount;
+        const prazo = restam <= 1 ? 'decide até ao fim do próximo turno' : `decide nos próximos ${restam} turnos`;
+        const item = document.createElement('div');
+        item.className = `gabinete-assunto ${def.categoria}`;
+        const opcoes = def.opcoes
+            .map(
+                (o, i) =>
+                    `<button class="${o.omissao ? 'btn-secondary' : 'btn-success'}" onclick="decidirNoGabinete(${a.uid}, ${i})">${o.rotulo}${o.omissao ? ' (por omissão)' : ''}<small>${descreverEfeitos(o.efeitos)}</small></button>`,
+            )
+            .join('');
+        item.innerHTML = `<h4>${def.titulo}</h4><div class="gabinete-meta">${NOME_CATEGORIA[def.categoria] || def.categoria} · chegou no turno ${a.chegada} · ${prazo}</div><p>${def.texto}</p><div class="gabinete-opcoes">${opcoes}</div>`;
+        caixa.appendChild(item);
+    });
+
+    const efeitos = document.getElementById('gabinete-efeitos');
+    efeitos.innerHTML = state.modificadores.length
+        ? state.modificadores
+              .map((m) => {
+                  const def = definicaoAssunto(m.origem);
+                  return `<li>${descreverEfeitos({ modificadores: [m] })}${def ? ` · ${def.titulo}` : ''}</li>`;
+              })
+              .join('')
+        : '<li class="gabinete-vazio">Nenhum efeito temporário ativo.</li>';
+
+    const hist = document.getElementById('gabinete-historico');
+    hist.innerHTML = state.gabinete.historico.length
+        ? state.gabinete.historico
+              .slice(0, 10)
+              .map(
+                  (h) =>
+                      `<li>T${h.turno} · <strong>${h.titulo}</strong>: ${h.opcao}${h.automatico ? ' (prazo esgotado)' : ''}<br><small>${h.efeitos}</small></li>`,
+              )
+              .join('')
+        : '<li class="gabinete-vazio">Ainda não tomaste decisões.</li>';
+}
+
+function decidirNoGabinete(uid, indice) {
+    if (decidirAssunto(uid, indice)) {
+        mostrarToast('🏛️ Decisão registada');
+        recalcularCapacidades();
+        atualizarUI();
+    }
+}

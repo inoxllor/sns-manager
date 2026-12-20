@@ -62,6 +62,7 @@ function switchTab(tabId) {
     if (tabId === 'alocacao') renderizarFormularioAlocacao();
     if (tabId === 'mercado') renderizarMercado();
     if (tabId === 'ranking') renderizarRanking();
+    if (tabId === 'gabinete') renderizarGabinete();
     if (tabId === 'lideranca') atualizarSelectsLideranca();
     if (tabId === 'tactical') inicializarMapa();
 }
@@ -93,6 +94,11 @@ function atualizarUI() {
 
     document.getElementById('b-val').innerText = `€${state.budget.toLocaleString()}`;
     document.getElementById('rep-val').innerText = `${Math.round(state.reputation)}%`;
+    const nAssuntos = state.gabinete.caixa.length;
+    const badge = document.getElementById('gabinete-n');
+    badge.innerText = nAssuntos;
+    badge.classList.toggle('has-alerts', nAssuntos > 0);
+    if (document.getElementById('tab-gabinete').classList.contains('active')) renderizarGabinete();
 
     const horas = Math.floor(state.shiftMinutes / 60)
         .toString()
@@ -209,16 +215,6 @@ function atualizarUI() {
     // Mapa tático animado (se o separador já foi aberto)
     if (typeof sincronizarMapa === 'function') sincronizarMapa();
 }
-
-// Nomes curtos dos sectores para os cartões da equipa
-const NOME_SECTOR_CURTO = {
-    triagem: 'Triagem',
-    reanima: 'Reanimação',
-    laranja: 'Laranjas',
-    amarelo: 'Amarelos',
-    verde: 'Verdes',
-    mcdt: 'MCDT',
-};
 
 // Coluna de alertas do separador Urgência ao vivo
 function renderizarAlertas(avisos) {

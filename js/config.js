@@ -1,3 +1,13 @@
+// Nomes curtos dos sectores (cartões da equipa, gabinete)
+const NOME_SECTOR_CURTO = {
+    triagem: 'Triagem',
+    reanima: 'Reanimação',
+    laranja: 'Laranjas',
+    amarelo: 'Amarelos',
+    verde: 'Verdes',
+    mcdt: 'MCDT',
+};
+
 // --- CONFIGURAÇÃO DE SECTORES (papel exigido, lotação de pessoal, sala associada) ---
 const SECTORS = {
     triagem: {
@@ -83,4 +93,12 @@ const MERCADO = {
     novosPorTurno: 2, // entram até 2 candidatos novos no fim de cada turno
     probSaida: 0.25, // cada candidato não contratado sai do mercado com esta probabilidade
     maxPerks: 2, // candidatos gerados trazem 0 a 2 perks (ver PERKS em data/pessoal.js)
+};
+
+// --- GABINETE DO DIRETOR (js/gabinete.js, assuntos em data/assuntos.js) ---
+const GABINETE = {
+    maxNovosPorTurno: 2, // no máximo 2 assuntos novos em cada fecho de turno
+    maxCaixa: 6, // caixa de entrada cheia: não chegam mais assuntos
+    maxHistorico: 30, // decisões guardadas no histórico (as mais recentes)
+    intervaloRepeticao: 4, // o mesmo assunto só volta 4 turnos depois de decidido
 };

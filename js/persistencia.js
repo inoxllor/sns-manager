@@ -19,6 +19,8 @@ function aplicarCompatibilidade(s) {
     if (!s.turno.espera) s.turno.espera = turnoVazio().espera;
     if (typeof s.turno.eventosAdversos !== 'number') s.turno.eventosAdversos = 0;
     if (typeof s.autoAbrirFluxo !== 'boolean') s.autoAbrirFluxo = false;
+    if (!s.gabinete) s.gabinete = { caixa: [], historico: [], seq: 1 };
+    if (!Array.isArray(s.modificadores)) s.modificadores = [];
     if (typeof s.pessoaSeq !== 'number') {
         const ids = [...(s.staff || []), ...(s.market || [])].map((p) => p.id);
         s.pessoaSeq = Math.max(200, ...ids.map((id) => id + 1));

@@ -62,6 +62,8 @@ function concluirTurno() {
     );
     if (r.eventosAdversos) logConsole(`   ⚠️ ${r.eventosAdversos} evento(s) adverso(s) · custo €${r.custoEventos.toLocaleString()}`, 'warn');
     logConsole('   😴 A equipa descansou entre turnos.', 'success');
+    if (r.assuntosExpirados) logConsole(`   ⌛ ${r.assuntosExpirados} assunto(s) do gabinete passaram o prazo.`, 'warn');
+    if (r.assuntosNovos) logConsole(`   📨 ${r.assuntosNovos} assunto(s) novo(s) no Gabinete.`, 'warn');
     if (salvarJogo(true)) logConsole('   💾 Jogo gravado automaticamente.', '');
 
     mostrarToast(`🏁 Turno finalizado · Saldo ${r.saldoTurno >= 0 ? '+' : ''}€${r.saldoTurno.toLocaleString()}`);
