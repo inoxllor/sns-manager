@@ -138,7 +138,7 @@ function processarFadiga() {
             const perk = PERKS[id];
             return total + (perk && perk.efeito === 'fadiga' ? perk.valor : 0);
         }, 0);
-        s.fatigue = Math.min(100, s.fatigue + Math.max(0,inc-reducao));
+        s.fatigue = Math.min(100, s.fatigue + Math.max(0, inc - reducao));
     });
 }
 
