@@ -47,13 +47,22 @@ function concluirTurno() {
         'success',
     );
     logConsole(
-        `   💸 Custos: €${r.custosTotal.toLocaleString()} (salários €${r.totalSalarios.toLocaleString()}${r.penalRep ? ' + penal. reputação €' + r.penalRep.toLocaleString() : ''}${r.multas ? ' + multas €' + r.multas.toLocaleString() : ''})`,
+        `   💸 Custos: €${r.custosTotal.toLocaleString()} (salários €${r.totalSalarios.toLocaleString()}${r.penalRep ? ' + penal. reputação €' + r.penalRep.toLocaleString() : ''}${r.multas ? ' + multas €' + r.multas.toLocaleString() : ''}${r.custoEventos ? ` + eventos adversos €${r.custoEventos.toLocaleString()}` : ''})`,
         'alert',
     );
     logConsole(
         `   ${r.saldoTurno >= 0 ? '📈' : '📉'} Saldo do turno: €${r.saldoTurno.toLocaleString()} · Tesouraria: €${state.budget.toLocaleString()}`,
         r.saldoTurno >= 0 ? 'success' : 'alert',
     );
+
+    const fmt = (t) => (t === null ? '—' : `${t} min`);
+    logConsole(
+        `   ⏱️ Tempos médios: entrada ${fmt(r.tempos.triagem)} · 🔴 ${fmt(r.tempos.reanima)} · 🟠 ${fmt(r.tempos.laranja)} · 🟡 ${fmt(r.tempos.amarelo)} · 🟢 ${fmt(r.tempos.verde)}`,
+        '',
+    );
+    if (r.eventosAdversos) logConsole(`   ⚠️ ${r.eventosAdversos} evento(s) adverso(s) · custo €${r.custoEventos.toLocaleString()}`, 'warn');
+    logConsole('   😴 A equipa descansou entre turnos.', 'success');
+    if (salvarJogo(true)) logConsole('   💾 Jogo gravado automaticamente.', '');
 
     mostrarToast(`🏁 Turno finalizado · Saldo ${r.saldoTurno >= 0 ? '+' : ''}€${r.saldoTurno.toLocaleString()}`);
     document.getElementById('btn-start').disabled = false;

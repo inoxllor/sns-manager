@@ -63,17 +63,17 @@ const PERKS = {
     controlo_infeccao: {
         nome: 'Controlo de infecção',
         emoji: '🧼',
-        desc: '-1 fadiga por passo',
+        desc: '-20% fadiga em serviço',
         efeito: 'fadiga',
-        valor: 1,
+        valor: 0.2,
         papeis: ['auxiliar'],
     },
     resiliencia: {
         nome: 'Resiliência',
         emoji: '🌿',
-        desc: '-1 fadiga por passo',
+        desc: '-20% fadiga em serviço',
         efeito: 'fadiga',
-        valor: 1,
+        valor: 0.2,
         papeis: ['medico', 'enfermeiro', 'auxiliar', 'tecnico'],
     },
     versatilidade: {
@@ -247,3 +247,55 @@ const MERCADO_INICIAL = [
         avatarIdx: 25,
     },
 ];
+
+// Especialidades e os sectores onde rendem mais (bónus EXPERIENCIA.bonusEspecialidade em js/config.js).
+const AFINIDADE_ESPECIALIDADE = {
+    'Cuidados Intensivos': ['reanima'],
+    Reanimação: ['reanima'],
+    Cardiologia: ['reanima', 'laranja'],
+    Urgências: ['reanima', 'laranja', 'triagem'],
+    'Cirurgia Geral': ['laranja'],
+    'Medicina Interna': ['laranja', 'amarelo'],
+    'Clínica Geral': ['amarelo', 'verde'],
+    Pediatria: ['amarelo', 'verde'],
+    Ortopedia: ['amarelo'],
+    'Triagem Manchester': ['triagem'],
+    Imagiologia: ['mcdt'],
+    'Análises Clínicas': ['mcdt'],
+    Cardiopneumologia: ['mcdt'],
+    'Apoio Geral': ['verde'],
+    'Logística Hospitalar': ['verde'],
+};
+
+// Gerador de candidatos novos para o mercado (renovado no fim de cada turno).
+// exp: intervalo de experiência; salario: intervalo por turno (mais experiência = mais caro).
+const GERADOR_CANDIDATOS = {
+    nomesF: ['Ana', 'Beatriz', 'Carolina', 'Catarina', 'Daniela', 'Filipa', 'Helena', 'Joana', 'Leonor', 'Mariana', 'Marta', 'Rita'],
+    nomesM: ['André', 'Bruno', 'Diogo', 'Duarte', 'Francisco', 'Hugo', 'João', 'Luís', 'Nuno', 'Ricardo', 'Tomás', 'Vasco'],
+    apelidos: ['Almeida', 'Barbosa', 'Cardoso', 'Correia', 'Faria', 'Gomes', 'Lopes', 'Marques', 'Moreira', 'Pinto', 'Sousa', 'Teixeira'],
+    pesoPapel: { medico: 4, enfermeiro: 3, tecnico: 1.5, auxiliar: 1.5 },
+    papeis: {
+        medico: {
+            prefixoF: 'Dra.',
+            prefixoM: 'Dr.',
+            specs: ['Urgências', 'Medicina Interna', 'Clínica Geral', 'Cirurgia Geral', 'Cuidados Intensivos', 'Cardiologia', 'Ortopedia'],
+            exp: [55, 96],
+            salario: [280, 440],
+        },
+        enfermeiro: {
+            prefixoF: 'Enf.',
+            prefixoM: 'Enf.',
+            specs: ['Triagem Manchester', 'Urgências', 'Reanimação', 'Geral'],
+            exp: [55, 95],
+            salario: [140, 200],
+        },
+        tecnico: {
+            prefixoF: 'Tec.',
+            prefixoM: 'Tec.',
+            specs: ['Imagiologia', 'Análises Clínicas', 'Cardiopneumologia'],
+            exp: [55, 92],
+            salario: [120, 165],
+        },
+        auxiliar: { prefixoF: 'Aux.', prefixoM: 'Aux.', specs: ['Apoio Geral', 'Logística Hospitalar'], exp: [50, 85], salario: [80, 110] },
+    },
+};

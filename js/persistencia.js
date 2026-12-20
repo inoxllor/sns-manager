@@ -15,8 +15,14 @@ function aplicarCompatibilidade(s) {
         });
     }
     if (typeof s.equipSeq !== 'number') s.equipSeq = 1000;
-    if (!s.turno) s.turno = { altas: 0, internados: 0, criticosPerdidos: 0, receita: 0, custos: 0 };
+    if (!s.turno) s.turno = turnoVazio();
+    if (!s.turno.espera) s.turno.espera = turnoVazio().espera;
+    if (typeof s.turno.eventosAdversos !== 'number') s.turno.eventosAdversos = 0;
     if (typeof s.autoAbrirFluxo !== 'boolean') s.autoAbrirFluxo = false;
+    if (typeof s.pessoaSeq !== 'number') {
+        const ids = [...(s.staff || []), ...(s.market || [])].map((p) => p.id);
+        s.pessoaSeq = Math.max(200, ...ids.map((id) => id + 1));
+    }
     return s;
 }
 
@@ -29,9 +35,16 @@ function prepararRetomaTurno(s) {
     return retomar;
 }
 
-function salvarJogo() {
-    localStorage.setItem('sns_manager_save', JSON.stringify(state));
-    mostrarToast('💾 Jogo Guardado com Sucesso!');
+// automatico = true: gravação no fim de cada turno, sem toast (o relatório do turno já tem um)
+function salvarJogo(automatico = false) {
+    try {
+        localStorage.setItem('sns_manager_save', JSON.stringify({ ...state, timerId: null }));
+    } catch (e) {
+        mostrarToast('⚠️ Não foi possível gravar o jogo neste browser.');
+        return false;
+    }
+    if (!automatico) mostrarToast('💾 Jogo Guardado com Sucesso!');
+    return true;
 }
 
 function carregarJogoSalvo() {

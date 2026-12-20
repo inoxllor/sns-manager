@@ -7,8 +7,7 @@ on:
   workflow_dispatch:
 
 jobs:
-  qualidade_codigo:
-    name: Qualidade do código
+  testes:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
@@ -19,26 +18,15 @@ jobs:
       - run: npm ci
       - name: Biome (formato e lint)
         run: npx biome ci .
-
-  testes_funcionais:
-    name: Testes funcionais e simulação
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v5
-      - uses: actions/setup-node@v5
-        with:
-          node-version: 22
-          cache: npm
-      - run: npm ci
       - name: Testes
         run: npm test
       - name: Simulação de 20 turnos
         run: npm run simular
 
-  # Publica o jogo no GitHub Pages, só em main e só depois de todas as validações passarem.
+  # Publica o jogo no GitHub Pages, só em main e só depois de os testes passarem.
   # Em Settings → Pages, a Source tem de ser "GitHub Actions".
   publicar:
-    needs: [qualidade_codigo, testes_funcionais]
+    needs: testes
     if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
     runs-on: ubuntu-latest
     permissions:

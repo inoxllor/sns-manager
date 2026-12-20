@@ -6,9 +6,33 @@
 // Reinicia os contadores no início de um turno (usado pelo browser e pelos testes)
 function prepararTurno() {
     state.shiftRunning = true;
-    state.turno = { altas: 0, internados: 0, criticosPerdidos: 0, receita: 0, custos: 0 };
+    state.turno = turnoVazio();
     state.avisouProrrogacao = false;
     recalcularCapacidades();
+}
+
+// Contadores de um turno novo. espera: minutos acumulados e saídas por fila (tempos médios por cor).
+function turnoVazio() {
+    const espera = {};
+    ['triagem', ...SALAS].forEach((k) => {
+        espera[k] = { minutos: 0, saidas: 0 };
+    });
+    return { altas: 0, internados: 0, criticosPerdidos: 0, eventosAdversos: 0, receita: 0, custos: 0, espera };
+}
+
+// Tempo médio (minutos) desde a entrada na fila até sair, neste turno: lei de Little
+// (doentes × minutos acumulados ÷ saídas). null enquanto ninguém saiu.
+function tempoMedio(fila) {
+    const e = state.turno.espera?.[fila];
+    if (!e || e.saidas === 0) return null;
+    return Math.round(e.minutos / e.saidas);
+}
+function temposMedios() {
+    const t = {};
+    ['triagem', ...SALAS].forEach((k) => {
+        t[k] = tempoMedio(k);
+    });
+    return t;
 }
 
 // Joga um turno inteiro sem temporizador nem interface (testes e tools/simular.js).
@@ -33,7 +57,17 @@ function passoSimulacao() {
         eventosAleatorios();
     }
     processarAtendimento();
+    acumularEspera();
     processarFadiga();
+}
+
+// Cada doente que está numa fila soma 15 minutos de espera nesse passo
+function acumularEspera() {
+    const e = state.turno.espera;
+    e.triagem.minutos += (state.flow.admissao + state.flow.triagem) * 15;
+    SALAS.forEach((sala) => {
+        e[sala].minutos += state.rooms[sala].current * 15;
+    });
 }
 
 // O turno só fecha quando o tempo acabou e Reanimação e Laranja estão livres
@@ -42,16 +76,13 @@ function criticosPorEstabilizar() {
 }
 
 function processarEntradaDoentes() {
-    const novos = Math.floor(aleatorio() * 5) + 2;
+    // Afluência conforme a hora do dia: média × multiplicador, com variação de ±50%
+    const media = AFLUENCIA.mediaPorPasso * AFLUENCIA.porHora[horaDoDia()];
+    const novos = Math.round(media * (0.5 + aleatorio()));
     state.flow.admissao += novos;
 
-    // Triagem: capacidade depende dos enfermeiros de triagem (+ chefe de enfermagem)
-    const triadores = pessoalDoSector('triagem').length;
-    let capacidadeTriagem = triadores > 0 ? triadores * 4 : 1;
-    capacidadeTriagem += bonusPerk('enfermeiro', 'triagem', 'triagem');
-    if (state.chiefNurseId) capacidadeTriagem = Math.round(capacidadeTriagem * 1.2);
-
-    const triados = Math.min(state.flow.admissao, capacidadeTriagem);
+    // Triagem: capacidade depende do rendimento dos enfermeiros de triagem (+ chefe de enfermagem)
+    const triados = Math.min(state.flow.admissao, capacidadeTriagem());
     state.flow.admissao -= triados;
     state.flow.triagem += triados;
 
@@ -71,19 +102,24 @@ function processarEntradaDoentes() {
                 break;
             }
         }
-        if (colocado) state.flow.triagem--;
+        if (colocado) {
+            state.flow.triagem--;
+            state.turno.espera.triagem.saidas++;
+        }
     }
 }
 
 function processarAtendimento() {
     const mcdt = fatorMCDT();
     const overtime = state.shiftMinutes >= state.shiftDuration;
+    const semStock = state.upgrades.pharmaStock <= 0;
     SALAS.forEach((sala) => {
         const room = state.rooms[sala];
         if (room.current <= 0) return;
 
         let ritmo = ritmoAtendimento(sala);
         ritmo *= 0.7 + 0.3 * mcdt; // MCDT acelera o desfecho clínico
+        if (semStock) ritmo *= FARMACIA.ritmoSemStock; // sem medicamentos tudo demora mais
 
         // Em prorrogação, garantir escoamento dos críticos/muito urgentes (reforços/transferências)
         if (overtime && (sala === 'reanima' || sala === 'laranja')) ritmo = Math.max(ritmo, 0.7);
@@ -92,6 +128,7 @@ function processarAtendimento() {
             // Sem profissionais: apenas casos verdes se auto-resolvem lentamente
             if (sala === 'verde' && aleatorio() < 0.35) {
                 room.current--;
+                state.turno.espera.verde.saidas++;
                 registarAlta('verde');
             }
             return;
@@ -100,9 +137,13 @@ function processarAtendimento() {
         let n = Math.floor(ritmo);
         if (aleatorio() < ritmo - n) n++;
         n = Math.min(n, room.current);
+        const pErro = probabilidadeErro(sala);
 
         for (let i = 0; i < n; i++) {
             room.current--;
+            state.turno.espera[sala].saidas++;
+            consumirFarmacia(sala);
+            if (aleatorio() < pErro) registarEventoAdverso(sala);
             const pInt = sala === 'reanima' ? 0.45 : sala === 'laranja' ? 0.22 : sala === 'amarelo' ? 0.08 : 0.01;
             if (aleatorio() < pInt) {
                 state.flow.internados++;
@@ -117,6 +158,7 @@ function processarAtendimento() {
         state.turno.criticosPerdidos++;
         state.reputation = Math.max(0, state.reputation - 1.5);
         state.rooms.reanima.current--;
+        state.turno.espera.reanima.saidas++;
         logConsole('❌ Doente crítico sem médico na Reanimação — desfecho fatal.', 'alert');
     }
 }
@@ -127,19 +169,103 @@ function registarAlta(sala) {
     state.reputation = Math.min(100, state.reputation + 0.04);
 }
 
+const NOME_SALA = { reanima: 'Reanimação', laranja: 'Laranjas', amarelo: 'Amarelos', verde: 'Verdes' };
+
+// Erro clínico: custa reputação e dinheiro no fecho do turno
+function registarEventoAdverso(sala) {
+    state.turno.eventosAdversos++;
+    state.reputation = Math.max(0, state.reputation - ERROS.reputacao);
+    logConsole(`⚠️ Evento adverso em ${NOME_SALA[sala]}: erro clínico (equipa cansada ou inexperiente erra mais).`, 'warn');
+}
+
+// Cada doente tratado gasta medicamentos; avisa quando o stock fica baixo e quando esgota
+function consumirFarmacia(sala) {
+    const antes = state.upgrades.pharmaStock;
+    if (antes <= 0) return;
+    const depois = Math.max(0, antes - FARMACIA.consumoPorDoente[sala]);
+    state.upgrades.pharmaStock = Math.round(depois * 100) / 100;
+    if (antes >= FARMACIA.avisoStock && depois < FARMACIA.avisoStock) {
+        logConsole(`💊 Farmácia com stock abaixo de ${FARMACIA.avisoStock}%. Reabastece antes que esgote.`, 'warn');
+        mostrarToast('💊 Stock da farmácia baixo!');
+    }
+    if (depois <= 0) {
+        logConsole('❌ Farmácia esgotada! As salas tratam mais devagar e com mais erros.', 'alert');
+        mostrarToast('❌ Farmácia esgotada!');
+    }
+}
+
+// Quem está alocado cansa-se conforme a escala; quem não está alocado descansa
 function processarFadiga() {
     state.staff.forEach((s) => {
-        let inc = 2;
-        if (s.role === 'medico' && state.strategyDoctors === 'rotativo') inc = 1;
-        if (s.role === 'enfermeiro' && state.strategyNurses === 'rotativo') inc = 1;
-        if (s.role === 'medico' && state.strategyDoctors === 'intensivo') inc = 4;
-
-        const reducao = (s.perks || []).reduce((total, id) => {
-            const perk = PERKS[id];
-            return total + (perk && perk.efeito === 'fadiga' ? perk.valor : 0);
-        }, 0);
-        s.fatigue = Math.min(100, s.fatigue + Math.max(0, inc - reducao));
+        let delta = -FADIGA.recuperacaoSemSector;
+        if (s.assignedSector) {
+            // Perks de fadiga reduzem em percentagem a fadiga ganha em serviço (nunca abaixo de 0)
+            const reducao = Math.min(1, bonusPerkDe(s, 'fadiga', s.assignedSector));
+            delta = (FADIGA.porPasso[estrategiaDe(s)] || FADIGA.porPasso.padrao) * (1 - reducao);
+        }
+        s.fatigue = Math.round(Math.min(100, Math.max(0, s.fatigue + delta)) * 10) / 10;
     });
+}
+
+// Intervalo entre turnos: toda a equipa recupera
+function descansoEntreTurnos() {
+    state.staff.forEach((s) => {
+        s.fatigue = Math.max(0, Math.round((s.fatigue - FADIGA.descansoEntreTurnos) * 10) / 10);
+    });
+}
+
+// --- MERCADO DE CONTRATAÇÃO RENOVÁVEL ---
+function escolher(lista) {
+    return lista[Math.floor(aleatorio() * lista.length)];
+}
+function escolherPonderado(pesos) {
+    const total = Object.values(pesos).reduce((a, b) => a + b, 0);
+    let r = aleatorio() * total;
+    for (const [k, w] of Object.entries(pesos)) {
+        r -= w;
+        if (r < 0) return k;
+    }
+    return Object.keys(pesos)[0];
+}
+function gerarCandidato() {
+    const g = GERADOR_CANDIDATOS;
+    const role = escolherPonderado(g.pesoPapel);
+    const papel = g.papeis[role];
+    const feminino = aleatorio() < 0.5;
+    const nome = `${escolher(feminino ? g.nomesF : g.nomesM)} ${escolher(g.apelidos)}`;
+    const exp = Math.round(papel.exp[0] + aleatorio() * (papel.exp[1] - papel.exp[0]));
+    const t = (exp - papel.exp[0]) / (papel.exp[1] - papel.exp[0]);
+    const salary = Math.round((papel.salario[0] + t * (papel.salario[1] - papel.salario[0])) / 5) * 5;
+    return {
+        id: state.pessoaSeq++,
+        name: `${feminino ? papel.prefixoF : papel.prefixoM} ${nome}`,
+        role,
+        spec: escolher(papel.specs),
+        exp,
+        salary,
+        avatarIdx: Math.floor(aleatorio() * 33),
+        perks: sortearPerks(role),
+    };
+}
+// Até MERCADO.maxPerks perks diferentes, só dos que servem a este papel
+function sortearPerks(role) {
+    const possiveis = Object.keys(PERKS).filter((id) => PERKS[id].papeis.includes(role));
+    const n = Math.floor(aleatorio() * (MERCADO.maxPerks + 1));
+    const escolhidos = [];
+    while (escolhidos.length < n && possiveis.length) {
+        escolhidos.push(possiveis.splice(Math.floor(aleatorio() * possiveis.length), 1)[0]);
+    }
+    return escolhidos;
+}
+// No fim de cada turno: alguns candidatos desistem e chegam novos. Devolve quantos entraram.
+function renovarMercado() {
+    state.market = state.market.filter(() => aleatorio() >= MERCADO.probSaida);
+    let novos = 0;
+    while (novos < MERCADO.novosPorTurno && state.market.length < MERCADO.tamanhoMaximo) {
+        state.market.push(gerarCandidato());
+        novos++;
+    }
+    return novos;
 }
 
 // Eventos definidos em data/eventos.js; no máximo um por passo
@@ -172,7 +298,8 @@ function fecharTurno() {
     const totalSalarios = state.staff.reduce((acc, s) => acc + s.salary, 0);
     const penalRep = rep < 70 ? Math.round((70 - rep) * ECONOMIA.penalizacaoReputacao) : 0;
     const multas = state.turno.criticosPerdidos * ECONOMIA.multaCriticoPerdido;
-    const custosTotal = totalSalarios + penalRep + multas;
+    const custoEventos = state.turno.eventosAdversos * ERROS.custo;
+    const custosTotal = totalSalarios + penalRep + multas + custoEventos;
 
     const saldoTurno = receitaTotal - custosTotal;
     state.budget += saldoTurno;
@@ -188,5 +315,27 @@ function fecharTurno() {
         if (rep >= 80 && state.turno.criticosPerdidos === 0) playerRank.v++; // turno eficaz
     }
 
-    return { receitaBase, receitaAltas, receitaInt, bonusRep, receitaTotal, totalSalarios, penalRep, multas, custosTotal, saldoTurno };
+    // --- ENTRE TURNOS: descanso da equipa e mercado novo ---
+    const fadigaFimTurno = state.staff.length ? Math.round(state.staff.reduce((t, p) => t + p.fatigue, 0) / state.staff.length) : 0;
+    descansoEntreTurnos();
+    const novosCandidatos = renovarMercado();
+    if (novosCandidatos > 0) logConsole(`📋 Mercado: ${novosCandidatos} candidato(s) novo(s) disponível(is).`, 'success');
+
+    return {
+        tempos: temposMedios(),
+        fadigaFimTurno,
+        eventosAdversos: state.turno.eventosAdversos,
+        custoEventos,
+        novosCandidatos,
+        receitaBase,
+        receitaAltas,
+        receitaInt,
+        bonusRep,
+        receitaTotal,
+        totalSalarios,
+        penalRep,
+        multas,
+        custosTotal,
+        saldoTurno,
+    };
 }

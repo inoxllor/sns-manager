@@ -26,6 +26,7 @@ const state = {
 
     staff: copiar(STAFF_INICIAL),
     market: copiar(MERCADO_INICIAL),
+    pessoaSeq: 200, // próximo id para candidatos gerados no mercado
 
     rooms: {
         reanima: { max: 2, current: 0 },
@@ -40,7 +41,16 @@ const state = {
     equipment: [],
     equipSeq: 1000,
     // Contadores por turno (reiniciados no início de cada turno)
-    turno: { altas: 0, internados: 0, criticosPerdidos: 0, receita: 0, custos: 0 },
+    // (espera: minutos acumulados e saídas por fila, para os tempos médios por cor)
+    turno: {
+        altas: 0,
+        internados: 0,
+        criticosPerdidos: 0,
+        eventosAdversos: 0,
+        receita: 0,
+        custos: 0,
+        espera: Object.fromEntries(['triagem', ...SALAS].map((k) => [k, { minutos: 0, saidas: 0 }])),
+    },
 
     upgrades: { labFast: false, rxDigital: false, pharmaStock: 100 },
 

@@ -17,15 +17,28 @@ test('todos os profissionais têm perks compatíveis com o seu papel', () => {
 test('perks de triagem, MCDT e resiliência afectam o motor', () => {
     const jogo = carregarJogo();
     const s = jogo.state;
-    s.staff = [{ id: 1, role: 'enfermeiro', assignedSector: 'triagem', fatigue: 0, perks: ['triagem_manchester'] }];
-    assert.equal(jogo.correr('bonusPerk("enfermeiro", "triagem", "triagem")'), 2);
-    s.staff.push({ id: 2, role: 'enfermeiro', assignedSector: null, fatigue: 0, perks: ['triagem_manchester'] });
-    assert.equal(jogo.correr('bonusPerk("enfermeiro", "triagem", "triagem")'), 2);
-    s.staff = [{ id: 2, role: 'tecnico', assignedSector: 'mcdt', fatigue: 0, perks: ['diagnostico_preciso'] }];
-    assert.equal(jogo.correr('fatorMCDT()'), 1.3);
-    s.staff = [{ id: 3, role: 'auxiliar', assignedSector: 'verde', fatigue: 0, perks: ['resiliencia'] }];
+    // Profissionais de referência (exp 80, sem afinidade, descansados) rendem 1.0
+    const ref = { exp: 80, spec: 'Sem especialidade', fatigue: 0 };
+    s.chiefNurseId = null;
+    s.staff = [{ ...ref, id: 1, role: 'enfermeiro', assignedSector: 'triagem', perks: ['triagem_manchester'] }];
+    assert.equal(jogo.correr('capacidadeTriagem()'), 6);
+    s.staff.push({ ...ref, id: 2, role: 'enfermeiro', assignedSector: null, perks: ['triagem_manchester'] });
+    assert.equal(jogo.correr('capacidadeTriagem()'), 6); // quem não está na triagem não conta
+    s.staff = [{ ...ref, id: 3, role: 'tecnico', assignedSector: 'mcdt', perks: ['diagnostico_preciso'] }];
+    assert.ok(Math.abs(jogo.correr('fatorMCDT()') - 1.3) < 1e-9);
+    s.staff = [{ ...ref, id: 4, role: 'auxiliar', assignedSector: 'verde', perks: ['resiliencia'] }];
     jogo.correr('processarFadiga()');
-    assert.equal(s.staff[0].fatigue, 1);
+    assert.equal(s.staff[0].fatigue, 0.8);
+});
+
+test('candidatos gerados no mercado trazem até 2 perks do seu papel', () => {
+    const jogo = carregarJogo();
+    for (let i = 0; i < 50; i++) {
+        const c = jogo.correr('gerarCandidato()');
+        assert.ok(c.perks.length <= 2);
+        assert.equal(new Set(c.perks).size, c.perks.length);
+        for (const id of c.perks) assert.ok(jogo.correr(`PERKS[${JSON.stringify(id)}]`).papeis.includes(c.role));
+    }
 });
 
 test('compatibilidade adiciona perks vazios a jogos antigos', () => {

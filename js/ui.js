@@ -98,7 +98,9 @@ function atualizarUI() {
         .toString()
         .padStart(2, '0');
     const mins = (state.shiftMinutes % 60).toString().padStart(2, '0');
-    document.getElementById('t-val').innerText = `${horas}:${mins} / 12:00`;
+    const relogio = horaRelogio();
+    document.getElementById('t-val').innerText =
+        `${relogio} · turno de ${horaInicioTurno() === AFLUENCIA.inicioTurnoDia ? 'dia' : 'noite'}`;
     const progresso = document.getElementById('shift-progress-fill');
     if (progresso) progresso.style.width = `${Math.min(100, (state.shiftMinutes / state.shiftDuration) * 100)}%`;
     setTxt('kpi-altas', state.turno.altas);
@@ -127,6 +129,7 @@ function atualizarUI() {
         const pctEl = document.getElementById(`pct-${r}`);
         pctEl.style.color = pct > 85 ? 'var(--heat-critical)' : pct > 50 ? 'var(--heat-mid)' : '';
         setTxt(`equipa-${r}`, `${pessoalDoSector(r).length} / ${SECTORS[r].slots}`);
+        pintarTempo(`tempo-${r}`, r);
 
         const card = document.getElementById(`room-${r}`);
         if (pct >= 100) card.classList.add('overload');
@@ -137,15 +140,16 @@ function atualizarUI() {
     const activeStaffDiv = document.getElementById('active-staff');
     activeStaffDiv.innerHTML = '';
     state.staff.forEach((s) => {
+        const fadiga = Math.round(s.fatigue);
         const corFadiga = s.fatigue > 70 ? 'var(--heat-critical)' : s.fatigue > 40 ? 'var(--heat-mid)' : 'var(--heat-low)';
         const div = document.createElement('div');
         div.className = 'staff-mini';
         div.innerHTML = `
             <div class="pixel-avatar">${gerarPixelAvatarSVG(s.avatarIdx)}</div>
             <div class="staff-mini-info">
-                <div class="staff-mini-name" title="${s.name} · ${s.spec}">${s.name}</div>
-                <div class="staff-mini-sub">${NOME_SECTOR_CURTO[s.assignedSector] || 'Sem sector'} · fadiga ${s.fatigue}%</div>
-                <div class="fatigue-bar"><div class="fatigue-fill" style="width:${s.fatigue}%; background:${corFadiga};"></div></div>
+                <div class="staff-mini-name" title="${s.name} · ${s.spec} · exp ${s.exp}%${temAfinidade(s, s.assignedSector) ? ' · especialidade certa para o sector' : ''}${(s.perks || []).map((id) => (PERKS[id] ? ` · ${PERKS[id].emoji} ${PERKS[id].nome}` : '')).join('')}">${s.name}</div>
+                <div class="staff-mini-sub">${NOME_SECTOR_CURTO[s.assignedSector] || 'Sem sector'} · fadiga ${fadiga}%${temAfinidade(s, s.assignedSector) ? ' · ★' : ''}</div>
+                <div class="fatigue-bar"><div class="fatigue-fill" style="width:${fadiga}%; background:${corFadiga};"></div></div>
             </div>
         `;
         activeStaffDiv.appendChild(div);
@@ -154,6 +158,8 @@ function atualizarUI() {
     // Fluxo do doente (separador Urgência ao vivo)
     setTxt('ops-admissao', state.flow.admissao);
     setTxt('ops-triagem', state.flow.triagem);
+    pintarTempo('ops-espera-triagem', 'triagem');
+    setTxt('farmacia-stock', `${Math.round(state.upgrades.pharmaStock)}%`);
     setTxt(
         'ops-urgencia',
         SALAS.reduce((t, r) => t + state.rooms[r].current, 0),
@@ -222,9 +228,13 @@ function renderizarAlertas(avisos) {
     state.staff
         .filter((p) => p.fatigue > 70)
         .forEach((p) => {
-            itens.push({ txt: `${p.name} com fadiga a ${p.fatigue}%`, classe: 'alert-grave' });
+            itens.push({ txt: `${p.name} com fadiga a ${Math.round(p.fatigue)}%`, classe: 'alert-grave' });
         });
-    if (state.upgrades.pharmaStock < 40) itens.push({ txt: `Farmácia: stock a ${state.upgrades.pharmaStock}%`, classe: '' });
+    if (state.upgrades.pharmaStock < 40)
+        itens.push({
+            txt: `Farmácia: stock a ${Math.round(state.upgrades.pharmaStock)}%`,
+            classe: state.upgrades.pharmaStock <= 0 ? 'alert-grave' : '',
+        });
     if (state.flow.admissao + state.flow.triagem > 15)
         itens.push({ txt: `${state.flow.admissao + state.flow.triagem} doentes à espera na entrada`, classe: '' });
 
@@ -234,6 +244,24 @@ function renderizarAlertas(avisos) {
     lista.innerHTML = itens.length
         ? itens.map((i) => `<li class="${i.classe}">${i.txt}</li>`).join('')
         : '<li class="alert-ok">Operações estáveis</li>';
+}
+
+// Hora do relógio (HH:MM) no momento atual do turno
+function horaRelogio() {
+    const total = horaInicioTurno() * 60 + state.shiftMinutes;
+    const h = Math.floor(total / 60) % 24;
+    return `${String(h).padStart(2, '0')}:${String(total % 60).padStart(2, '0')}`;
+}
+
+// Tempo médio de uma fila com a cor da meta (TEMPO_META): dentro, até ao dobro, acima
+function pintarTempo(id, fila) {
+    const el = document.getElementById(id);
+    if (!el) return;
+    const t = tempoMedio(fila);
+    el.textContent = t === null ? '—' : t >= 60 ? `${Math.floor(t / 60)}h${String(t % 60).padStart(2, '0')}` : `${t} min`;
+    const meta = TEMPO_META[fila];
+    el.style.color = t === null ? '' : t <= meta ? 'var(--accent-emerald)' : t <= meta * 2 ? 'var(--heat-mid)' : 'var(--accent-rose)';
+    el.title = `Meta: ${meta} min`;
 }
 
 function setTxt(id, v) {

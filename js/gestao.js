@@ -37,7 +37,7 @@ function renderizarFormularioAlocacao() {
         } else if (elegiveis.length) {
             addBox = `<select onchange="adicionarAlocacao('${secId}', this.value)">
                 <option value="">➕ Adicionar ${sec.papelReq}...</option>
-                ${elegiveis.map((st) => `<option value="${st.id}">${st.name} (${st.spec} · ${st.exp}%)</option>`).join('')}
+                ${elegiveis.map((st) => `<option value="${st.id}">${st.name} (${st.spec} · ${st.exp}%${(st.perks || []).map((id) => (PERKS[id] ? ` ${PERKS[id].emoji}` : '')).join('')})</option>`).join('')}
             </select>`;
         } else {
             addBox = `<div style="font-size:0.7rem; color:var(--text-muted);">Sem ${sec.papelReq}s disponíveis — contrate em Recursos Humanos</div>`;
@@ -238,7 +238,10 @@ function filtrarMercado() {
         const custo = calcularCustoRecrutamento(c);
         const item = document.createElement('div');
         item.className = 'staff-card market-candidate';
-        item.innerHTML = `<div class="pixel-avatar">${gerarPixelAvatarSVG(c.avatarIdx)}</div><div class="staff-info"><div class="staff-header"><span>${c.name}</span><span>€${c.salary}/turno</span></div><div class="staff-stats"><span>${c.role.toUpperCase()} · ${c.spec}</span><span>Experiência: ${c.exp}%</span></div><div class="market-perks"><strong>Perks:</strong> ${perks || 'Sem vantagens'}</div><div class="market-contract">Recrutamento: <strong>€${custo.toLocaleString('pt-PT')}</strong> · Salário/turno: €${c.salary}</div><button class="btn-success" onclick="contratarProfissional(${c.id})" ${state.budget < custo ? 'disabled' : ''}>🤝 Contratar</button></div>`;
+        const afinidade = AFINIDADE_ESPECIALIDADE[c.spec]
+            ? ` · rende mais em ${AFINIDADE_ESPECIALIDADE[c.spec].map((id) => NOME_SECTOR_CURTO[id]).join(', ')}`
+            : '';
+        item.innerHTML = `<div class="pixel-avatar">${gerarPixelAvatarSVG(c.avatarIdx)}</div><div class="staff-info"><div class="staff-header"><span>${c.name}</span><span>€${c.salary}/turno</span></div><div class="staff-stats"><span>${c.role.toUpperCase()} · ${c.spec}</span><span>Experiência: ${c.exp}%${afinidade}</span></div><div class="market-perks"><strong>Perks:</strong> ${perks || 'Sem vantagens'}</div><div class="market-contract">Recrutamento: <strong>€${custo.toLocaleString('pt-PT')}</strong> · Salário/turno: €${c.salary}</div><button class="btn-success" onclick="contratarProfissional(${c.id})" ${state.budget < custo ? 'disabled' : ''}>🤝 Contratar</button></div>`;
         list.appendChild(item);
     });
     const resumo = document.getElementById('market-summary');
@@ -266,8 +269,8 @@ function contratarProfissional(id) {
 }
 // --- FARMÁCIA ---
 function reabastecerFarmacia() {
-    if (state.budget >= 15000) {
-        state.budget -= 15000;
+    if (state.budget >= FARMACIA.custoReabastecer) {
+        state.budget -= FARMACIA.custoReabastecer;
         state.upgrades.pharmaStock = 100;
         mostrarToast('💊 Stock da Farmácia 100% Reabastecido!');
         atualizarUI();
