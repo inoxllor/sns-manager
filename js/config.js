@@ -27,3 +27,59 @@ const ECONOMIA = {
     penalizacaoReputacao: 90, // € por ponto abaixo de 70
     multaCriticoPerdido: 800, // penalização por doente crítico sem vaga
 };
+
+// --- FADIGA E ESCALAS ---
+const FADIGA = {
+    // Fadiga ganha por cada 15 min de serviço, conforme a estratégia de escala (48 passos por turno)
+    porPasso: { padrao: 1, rotativo: 0.6, intensivo: 1.6 },
+    // Rendimento de cada profissional conforme a estratégia (rotativo descansa durante o turno)
+    ritmoEstrategia: { padrao: 1, rotativo: 0.9, intensivo: 1.15 },
+    recuperacaoSemSector: 1.5, // por passo, quem não está alocado descansa
+    descansoEntreTurnos: 50, // recuperação no intervalo entre dois turnos
+    limiarDesempenho: 50, // acima desta fadiga o desempenho começa a cair
+    perdaMaxima: 0.5, // com 100% de fadiga o profissional rende metade
+};
+
+// --- EXPERIÊNCIA E ESPECIALIDADE ---
+const EXPERIENCIA = {
+    referencia: 80, // experiência que rende 1.0
+    peso: 1 / 160, // cada ponto acima/abaixo de 80 vale ±0,6% (exp 96 → 1.10; exp 64 → 0.90)
+    bonusEspecialidade: 1.15, // especialidade com afinidade ao sector (data/pessoal.js)
+};
+
+// --- ERROS CLÍNICOS (eventos adversos) ---
+const ERROS = {
+    // Probabilidade base por doente tratado com uma equipa de qualidade 1.0.
+    // Divide-se pelo quadrado da qualidade da equipa (cansada ou inexperiente erra mais).
+    base: { reanima: 0.04, laranja: 0.025, amarelo: 0.01, verde: 0.003 },
+    reputacao: 1.5, // pontos de reputação perdidos por evento adverso
+    custo: 250, // € por evento adverso (reclamações, repetição de exames)
+};
+
+// --- AFLUÊNCIA POR HORA DO DIA ---
+const AFLUENCIA = {
+    mediaPorPasso: 4, // doentes por 15 min com multiplicador 1.0
+    inicioTurnoDia: 8, // turnos pares começam às 08:00, ímpares às 20:00
+    // Multiplicador por hora (0h a 23h): picos de manhã e ao fim do dia, noite calma
+    porHora: [0.5, 0.4, 0.35, 0.3, 0.3, 0.35, 0.5, 0.8, 1.2, 1.45, 1.5, 1.4, 1.2, 1.1, 1.1, 1.2, 1.3, 1.4, 1.4, 1.3, 1.1, 0.9, 0.75, 0.6],
+};
+
+// --- FARMÁCIA ---
+const FARMACIA = {
+    consumoPorDoente: { reanima: 0.4, laranja: 0.2, amarelo: 0.1, verde: 0.04 }, // % do stock por doente tratado
+    avisoStock: 20, // aviso na consola abaixo desta percentagem
+    ritmoSemStock: 0.6, // sem medicamentos, as salas tratam a 60%
+    erroSemStock: 1.5, // e erram 50% mais
+    custoReabastecer: 15000,
+};
+
+// --- TEMPOS MÉDIOS POR COR (minutos desde a triagem até sair da sala) ---
+// Metas do jogo para pintar o painel: verde se dentro, laranja até ao dobro, vermelho acima.
+const TEMPO_META = { triagem: 15, reanima: 45, laranja: 60, amarelo: 120, verde: 180 };
+
+// --- MERCADO DE CONTRATAÇÃO ---
+const MERCADO = {
+    tamanhoMaximo: 8, // candidatos visíveis ao mesmo tempo
+    novosPorTurno: 2, // entram até 2 candidatos novos no fim de cada turno
+    probSaida: 0.25, // cada candidato não contratado sai do mercado com esta probabilidade
+};
