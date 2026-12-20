@@ -162,3 +162,25 @@ test('com o diff cortado, a IA é avisada para não acusar o que não vê', () =
     assert.match(ia.instrucoes('', true, true), /diff foi cortado/);
     assert.doesNotMatch(ia.instrucoes('', true, false), /diff foi cortado/);
 });
+
+test('se o Gemini esgotar o tempo, tenta o modelo alternativo sem repetir o mesmo', async () => {
+    const antes = process.env.GEMINI_API_KEY;
+    process.env.GEMINI_API_KEY = 'teste';
+    const urls = [];
+    const r = await ia.consultar(
+        gemini,
+        's',
+        'c',
+        async (url) => {
+            urls.push(url);
+            if (url.includes(`/${gemini.modelo}:`)) throw new Error('The operation was aborted due to timeout');
+            return respostaHttp(200, { candidates: [{ content: { parts: [{ text: 'ok' }] } }] });
+        },
+        async () => {},
+    );
+    if (antes === undefined) delete process.env.GEMINI_API_KEY;
+    else process.env.GEMINI_API_KEY = antes;
+    assert.equal(r.ok, true);
+    assert.equal(r.modelo, gemini.alternativo);
+    assert.equal(urls.length, 2);
+});

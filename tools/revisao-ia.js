@@ -29,6 +29,9 @@ const IGNORAR = [/^package-lock\.json$/, /^node_modules\//, /\.min\.(js|css)$/];
 // Erros temporários (quota por minuto, sobrecarga): repete o pedido depois destas esperas (ms).
 const ESPERAS_REPETICAO = [5000, 20000];
 const HTTP_TEMPORARIO = [429, 500, 502, 503, 504];
+// Tempo máximo de cada pedido (ms). Um pedido que esgota o tempo (status 0) não se repete,
+// mas no Gemini passa ao modelo alternativo, que é mais rápido.
+const TEMPO_MAXIMO_PEDIDO = 150000;
 
 const FORNECEDORES = [
     {
@@ -169,7 +172,7 @@ async function consultar(fornecedor, sistema, conteudo, fetchFn = fetch, esperar
             if (r.ok || !HTTP_TEMPORARIO.includes(r.status) || tentativa >= ESPERAS_REPETICAO.length) break;
             await esperar(ESPERAS_REPETICAO[tentativa]);
         }
-        if (r.ok || ![404, ...HTTP_TEMPORARIO].includes(r.status)) break;
+        if (r.ok || ![0, 404, ...HTTP_TEMPORARIO].includes(r.status)) break;
     }
     delete r.status;
     return r;
@@ -187,7 +190,7 @@ async function pedirUmaVez(fornecedor, chave, sistema, conteudo, fetchFn) {
             method: 'POST',
             headers: pedido.headers,
             body: JSON.stringify(pedido.body),
-            signal: AbortSignal.timeout(120000),
+            signal: AbortSignal.timeout(TEMPO_MAXIMO_PEDIDO),
         });
         const json = await resp.json().catch(() => ({}));
         if (!resp.ok) {
