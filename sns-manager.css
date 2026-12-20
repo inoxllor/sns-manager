@@ -408,3 +408,222 @@ var(--border-color); border-radius: 10px;
         @media (prefers-reduced-motion: reduce) {
             .room-card.overload { animation: none; }
         }
+
+/* --- REFINO RESPONSIVO E ACESSIBILIDADE --- */
+:where(button, a, input, select, [tabindex]):focus-visible {
+    outline: 3px solid var(--accent-cyan);
+    outline-offset: 3px;
+}
+
+button, a, input, select {
+    min-height: 40px;
+}
+
+button:disabled:hover {
+    opacity: 1;
+}
+
+@media (max-width: 820px) {
+    .sidebar {
+        gap: 12px;
+        padding: 14px;
+    }
+
+    .nav-list {
+        flex-wrap: nowrap;
+        overflow-x: auto;
+        padding: 2px 2px 8px;
+        scrollbar-width: thin;
+    }
+
+    .tab-btn {
+        flex: 0 0 auto;
+        white-space: nowrap;
+    }
+
+    .sidebar-footer {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) auto;
+        align-items: center;
+        gap: 8px;
+    }
+
+    .sidebar-label {
+        grid-column: 1;
+    }
+
+    #theme-selector-ingame {
+        grid-column: 1;
+    }
+
+    .sidebar-actions,
+    .sidebar-footer > .btn-cafe {
+        grid-column: 2;
+    }
+
+    .sidebar-actions {
+        grid-row: 1 / span 2;
+        min-width: 130px;
+    }
+
+    .sidebar-footer > .btn-cafe {
+        grid-row: 3;
+    }
+
+    .topbar {
+        gap: 14px;
+        padding: 14px 18px;
+    }
+
+    .clock-block {
+        width: min(260px, 100%);
+    }
+
+    .kpis {
+        gap: 16px 24px;
+    }
+
+    .app-content {
+        padding: 16px 18px;
+    }
+}
+
+@media (max-width: 560px) {
+    #toast-container {
+        top: 10px;
+        right: 10px;
+        left: 10px;
+    }
+
+    .toast {
+        width: 100%;
+    }
+
+    .menu-card {
+        padding: 20px 16px;
+        max-height: 94vh;
+    }
+
+    .menu-card h1 {
+        font-size: 1.5rem;
+    }
+
+    .avatar-grid {
+        grid-template-columns: repeat(auto-fit, minmax(30px, 1fr));
+        gap: 5px;
+    }
+
+    .avatar-option {
+        width: 100%;
+        max-width: 38px;
+        height: auto;
+        aspect-ratio: 1;
+    }
+
+    .sidebar-footer {
+        grid-template-columns: 1fr;
+    }
+
+    .sidebar-label,
+    #theme-selector-ingame,
+    .sidebar-actions,
+    .sidebar-footer > .btn-cafe {
+        grid-column: 1;
+        grid-row: auto;
+    }
+
+    .sidebar-actions {
+        min-width: 0;
+    }
+
+    .topbar {
+        padding: 12px;
+        gap: 12px;
+    }
+
+    .clock-block {
+        width: 100%;
+    }
+
+    .clock-time {
+        font-size: 1.2rem;
+    }
+
+    .speed-group {
+        flex: 0 0 auto;
+    }
+
+    .kpis {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        width: 100%;
+        gap: 12px;
+    }
+
+    .kpi-value {
+        font-size: 1.05rem;
+    }
+
+    .app-content {
+        padding: 12px;
+        gap: 14px;
+    }
+
+    .card,
+    .room-card,
+    .pitch-container {
+        padding: 14px;
+    }
+
+    .flow-strip {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 8px;
+    }
+
+    .flow-step {
+        padding: 9px;
+    }
+
+    .flow-step b {
+        font-size: 1.1rem;
+    }
+
+    .room-stats {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 5px;
+        font-size: 0.72rem;
+    }
+
+    .room-stats b {
+        font-size: 0.85rem;
+    }
+
+    .staff-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .section-head h2 {
+        font-size: 1.12rem;
+    }
+
+    .ed-map {
+        height: 360px;
+    }
+
+    .ranking-table {
+        display: block;
+        overflow-x: auto;
+        white-space: nowrap;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        scroll-behavior: auto !important;
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+    }
+}
