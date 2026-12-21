@@ -129,7 +129,10 @@ function processarInternamento() {
         }
     }
     if (saidos > 0) {
-        avisarDesfechoTurno('cama-transferida', `🛏️ Vaga de internamento libertada: ${saidos} doente(s) transferido(s), maca(s) libertada(s).`);
+        avisarDesfechoTurno(
+            'cama-transferida',
+            `🛏️ Vaga de internamento libertada: ${saidos} doente(s) transferido(s), maca(s) libertada(s).`,
+        );
     }
     return saidos;
 }
@@ -212,7 +215,11 @@ function processarAtendimento() {
                 if (sala === 'reanima') {
                     avisarDesfechoTurno('internamento-reanima', '🏥 Reanimação: decisão de internamento, transferência para a UCI.');
                 } else if (INTERNAMENTO.salas.includes(sala)) {
-                    avisarDesfechoTurno(`internamento-${sala}`, `🛏️ ${NOME_SALA[sala]}: decisão de internamento; aguarda vaga e ocupa uma maca até à transferência.`, 'warn');
+                    avisarDesfechoTurno(
+                        `internamento-${sala}`,
+                        `🛏️ ${NOME_SALA[sala]}: decisão de internamento; aguarda vaga e ocupa uma maca até à transferência.`,
+                        'warn',
+                    );
                 }
                 state.flow.internados++;
                 state.turno.internados++;
