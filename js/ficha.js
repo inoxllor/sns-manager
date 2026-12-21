@@ -253,7 +253,10 @@ function renderizarInternato() {
     const t = state.internato;
     const falta = Math.max(0, t.proximoConcurso - state.turnCount);
     if (!sistemaDesbloqueado('internato')) {
-        setTxt('internato-resumo', `Desbloqueia após ${PROGRESSAO.desbloqueios.internato} turnos seguros (${state.progressao.turnosSeguros}/${PROGRESSAO.desbloqueios.internato})`);
+        setTxt(
+            'internato-resumo',
+            `Desbloqueia após ${PROGRESSAO.desbloqueios.internato} turnos seguros (${state.progressao.turnosSeguros}/${PROGRESSAO.desbloqueios.internato})`,
+        );
         lista.innerHTML = '<p class="gabinete-vazio">🔒 Mantém a Reanimação sem mortes para abrir o internato médico.</p>';
         return;
     }
