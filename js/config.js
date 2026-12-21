@@ -196,6 +196,20 @@ const TUTELA = {
     // −3 min nos Laranjas e meio lugar acima na Liga
     exigencia: { max: 3, saldo: 15000, mortes: 0.85, laranja: 3, liga: 0.5 },
 };
+// --- IMPRENSA E REPUTAÇÃO PÚBLICA (js/imprensa.js; textos em data/imprensa.js) ---
+// No máximo uma notícia por turno, a mais importante. Notícias más tiram reputação e afastam os doentes menos graves
+// (afluência); as boas trazem reputação e mais procura. Uma notícia má abre uma conferência de imprensa.
+const IMPRENSA = {
+    mortesNoticia: 3, // mortes num turno que fazem notícia
+    caosFator: 1.5, // tempo médio dos Laranjas acima de 1,5 × a meta
+    intervaloTipo: 6, // turnos até a mesma notícia poder repetir-se
+    efeitos: {
+        ma: { reputacao: -1, afluencia: 0.97, turnos: 2 },
+        boa: { reputacao: 1, afluencia: 1.03, turnos: 2 },
+    },
+    prazoConferencia: 2, // turnos para responder à imprensa
+    maxNoticias: 20, // notícias guardadas
+};
 const INDICADORES = {
     maxHistorico: 60, // turnos guardados em state.historico (30 dias)
 };

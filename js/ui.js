@@ -61,7 +61,7 @@ function atualizarUI() {
 
     document.getElementById('b-val').innerText = `€${state.budget.toLocaleString()}`;
     document.getElementById('rep-val').innerText = `${Math.round(state.reputation)}%`;
-    const nAssuntos = state.gabinete.caixa.length + pedidosPendentes().length;
+    const nAssuntos = state.gabinete.caixa.length + pedidosPendentes().length + (state.imprensa.conferencia ? 1 : 0);
     const badge = document.getElementById('gabinete-n');
     badge.innerText = nAssuntos;
     badge.classList.toggle('has-alerts', nAssuntos > 0);

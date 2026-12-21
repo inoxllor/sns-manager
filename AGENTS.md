@@ -12,6 +12,7 @@ Este ficheiro é a regra comum para Claude, Copilot, OpenCode, Codex, Jules e An
 | `data/equipamentos.js` | `EQUIP_CATALOG` (preço, sectores, efeitos) |
 | `data/eventos.js` | `EVENTOS` aleatórios (probabilidade, texto, `aplicar(state)`) |
 | `data/cenarios.js` | `CENARIOS` oficiais (turnos, semente, modificadores, surtos) |
+| `data/imprensa.js` | `NOTICIAS` (títulos, perguntas e respostas da conferência de imprensa) |
 | `data/hospitais.js` | `HOSPITAIS_SNS` (39 ULS + hospitais em PPP: menu e Liga SNS), diretores rivais |
 | `js/config.js` | `SECTORS`, `SALAS`, `ROOM_BASE`, `ECONOMIA` (números de equilíbrio) |
 | `js/estado.js` | objeto `state` (todo o estado do jogo, é o que se grava) |
@@ -21,6 +22,7 @@ Este ficheiro é a regra comum para Claude, Copilot, OpenCode, Codex, Jules e An
 | `js/moral.js` | moral dos profissionais (`MORAL` em config), pedidos ao diretor, conversas e demissões |
 | `js/mercado.js` | olheiros (`OLHEIROS`), negociação de salário e contrato (`NEGOCIACAO`), ULS rivais, contratos a termo |
 | `js/internos.js` | internato médico (`INTERNATO` em config): concursos semanais, tutoria, fim do internato |
+| `js/imprensa.js` | imprensa (`IMPRENSA` em config, textos em `data/imprensa.js`): notícia do turno, conferências; ecrã em `js/tutela-ui.js` |
 | `js/gabinete.js` | gabinete do diretor: `gerarAssuntos`, `decidirAssunto`, `modificador` (assuntos em `data/assuntos.js`) |
 | `js/cenarios.js` | cenários: `iniciarCenario`, `processarCenario`, `avancarCenario`, `pontuacaoCenario` |
 | `js/escalas.js` | escalas semanais (`p.semana`, `HORARIO` em config): presença por hora, `gerarEscala`, `encaixarNaEscala`, `alocarNoSector`, salário à hora, horas extra, tarefeiros (automáticos) e baixas |

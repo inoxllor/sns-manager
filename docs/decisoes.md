@@ -122,3 +122,10 @@ Lista curta para não voltar a discutir. Acrescentar uma linha por decisão nova
   +3 de experiência por ponto), formação a metade do preço; sem um especialista no mesmo sector nessa hora rendem 70%.
   Ao fim de 8 semanas passam a especialistas ao valor de mercado (moral ≥ 50) ou vão para outro hospital. Os internos têm
   ids próprios (a partir de 100 000), por isso sem gestão e a contratar a simulação fica igual.
+- 2026-12-21: Imprensa e reputação pública (ideia 6). No fecho de cada turno sai no máximo uma notícia, a mais
+  importante por regras fixas (sem `aleatorio()`): 3+ mortes, Laranjas acima de 1,5 × a meta, saídas de profissionais,
+  1.º lugar no mês, ou turno eficaz com todos os tempos na meta; a mesma não se repete antes de 6 turnos (`IMPRENSA`,
+  textos em `data/imprensa.js`, motor `js/imprensa.js`). Má: reputação −1 e afluência −3% por 2 turnos; boa: +1 e +3%.
+  Uma notícia má abre uma conferência de imprensa (2 turnos): 3 respostas com efeitos na reputação, na confiança da
+  tutela e na moral da equipa; sem resposta, "recusou comentar" (reputação −2, tutela −1). Equilíbrio (20 sementes ×
+  42 turnos): sem gestão −€1 596 → −€1 362; a contratar até 28 +€1 387 → +€1 312.

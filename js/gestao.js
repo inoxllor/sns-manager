@@ -288,10 +288,13 @@ function renderizarGabinete() {
         state.modificadores,
         state.gabinete.historico.length,
         pedidos.map((p) => p.id),
+        state.imprensa.noticias.length,
+        state.imprensa.conferencia,
     ]);
     if (chave === chaveGabinete) return;
     chaveGabinete = chave;
     renderizarTutela(); // objetivos da época (js/tutela-ui.js)
+    renderizarImprensa();
     // Pedidos da equipa (moral, js/moral.js): resposta direta ao profissional
     document.getElementById('gabinete-pedidos').innerHTML = pedidos.map((p) => htmlPedido(p, true)).join('');
     caixa.innerHTML = '';
@@ -322,9 +325,11 @@ function renderizarGabinete() {
                   const titulo =
                       m.origem === 'liga'
                           ? 'Resultado do mês na Liga SNS'
-                          : m.origem === 'cenario'
-                            ? `Cenário: ${CENARIOS[state.cenario?.id]?.nome || ''}`
-                            : def?.titulo;
+                          : m.origem === 'imprensa'
+                            ? 'Notícia na imprensa'
+                            : m.origem === 'cenario'
+                              ? `Cenário: ${CENARIOS[state.cenario?.id]?.nome || ''}`
+                              : def?.titulo;
                   return `<li>${descreverEfeitos({ modificadores: [m] })}${titulo ? ` · ${titulo}` : ''}</li>`;
               })
               .join('')
