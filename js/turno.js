@@ -47,7 +47,7 @@ function concluirTurno() {
         'success',
     );
     logConsole(
-        `   💸 Custos: €${r.custosTotal.toLocaleString()} (salários €${r.totalSalarios.toLocaleString()} + funcionamento €${r.custoFuncionamento.toLocaleString()}${r.penalRep ? ' + penal. reputação €' + r.penalRep.toLocaleString() : ''}${r.multas ? ' + multas €' + r.multas.toLocaleString() : ''}${r.custoEventos ? ` + eventos adversos €${r.custoEventos.toLocaleString()}` : ''})`,
+        `   💸 Custos: €${r.custosTotal.toLocaleString()} (salários €${r.totalSalarios.toLocaleString()} + funcionamento €${r.custoFuncionamento.toLocaleString()}${r.penalRep ? ' + penal. reputação €' + r.penalRep.toLocaleString() : ''}${r.multas ? ' + multas €' + r.multas.toLocaleString() : ''}${r.custoEventos ? ` + eventos adversos €${r.custoEventos.toLocaleString()}` : ''}${r.custoEsperaCama ? ` + espera por cama €${r.custoEsperaCama.toLocaleString()}` : ''})`,
         'alert',
     );
     logConsole(

@@ -97,6 +97,11 @@
             </div>
 
             <div>
+                <div style="font-weight:800; color:var(--accent-cyan);">🛏️ Internamento</div>
+                Quem fica internado a partir dos Laranjas, Amarelos ou Verdes <strong>espera por cama na própria sala</strong>, a ocupar uma maca. As enfermarias libertam camas sobretudo de dia (11h–19h), por isso à noite as macas enchem. Um diagnóstico mais rápido (MCDT) decide mais depressa; a obra <strong>UICD</strong> (no painel das salas, no mapa tático) dá mais camas; camas de observação dão mais macas.
+            </div>
+
+            <div>
                 <div style="font-weight:800; color:var(--accent-cyan);">⭐ Reputação &amp; 🏆 Liga SNS</div>
                 A reputação sobe ao tratar doentes e desce com sobrelotação ou críticos sem médico. Determina o financiamento e a tua posição na <strong>Liga SNS</strong>, onde ganhas pontos por reputação e turnos eficazes.
             </div>
@@ -240,6 +245,7 @@
                             <div title="Muito urgente: tempo médio desde a triagem até sair da sala, neste turno">Tempo médio<b id="tempo-laranja">—</b></div>
                             <div>Equipa<b id="equipa-laranja">0</b></div>
                         </div>
+                        <div id="cama-laranja" class="room-cama" title="Doentes com decisão de internamento à espera de cama: ocupam macas desta sala" hidden></div>
                     </div>
                     <div class="room-card" id="room-amarelo">
                         <div class="room-title"><span><i class="tri-dot tri-amarelo"></i>Amarelos</span><span id="cap-amarelo" class="room-cap">0/12</span></div>
@@ -249,6 +255,7 @@
                             <div title="Urgente: tempo médio desde a triagem até sair da sala, neste turno">Tempo médio<b id="tempo-amarelo">—</b></div>
                             <div>Equipa<b id="equipa-amarelo">0</b></div>
                         </div>
+                        <div id="cama-amarelo" class="room-cama" title="Doentes com decisão de internamento à espera de cama: ocupam macas desta sala" hidden></div>
                     </div>
                     <div class="room-card" id="room-verde">
                         <div class="room-title"><span><i class="tri-dot tri-verde"></i>Verdes</span><span id="cap-verde" class="room-cap">0/20</span></div>
@@ -258,6 +265,7 @@
                             <div title="Pouco urgente: tempo médio desde a triagem até sair da sala, neste turno">Tempo médio<b id="tempo-verde">—</b></div>
                             <div>Equipa<b id="equipa-verde">0</b></div>
                         </div>
+                        <div id="cama-verde" class="room-cama" title="Doentes com decisão de internamento à espera de cama: ocupam macas desta sala" hidden></div>
                     </div>
                 </div>
 
@@ -270,6 +278,7 @@
                         <div class="flow-step"><span>Em tratamento</span><b id="ops-urgencia">0</b></div>
                         <div class="flow-step"><span>Altas no turno</span><b id="ops-altas" class="kpi-good">0</b></div>
                         <div class="flow-step"><span>Internados</span><b id="ops-internados">0</b></div>
+                        <div class="flow-step" title="Doentes à espera de cama de internamento (ocupam macas)"><span>À espera de cama</span><b id="ops-cama">0</b></div>
                         <div class="flow-step"><span>Críticos perdidos</span><b id="ops-perdidos">0</b></div>
                     </div>
                 </div>

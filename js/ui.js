@@ -112,6 +112,13 @@ function atualizarUI() {
         setTxt(`equipa-${r}`, `${pessoalDoSector(r).length} / ${SECTORS[r].slots}`);
         pintarTempo(`tempo-${r}`, r);
 
+        const espera = state.internamento.aguardam[r] || 0;
+        const linhaCama = document.getElementById(`cama-${r}`);
+        if (linhaCama) {
+            linhaCama.hidden = espera === 0;
+            linhaCama.textContent = `🛏️ ${espera} à espera de cama`;
+        }
+
         const card = document.getElementById(`room-${r}`);
         if (pct >= 100) card.classList.add('overload');
         else card.classList.remove('overload');
@@ -147,6 +154,13 @@ function atualizarUI() {
     );
     setTxt('ops-altas', state.turno.altas);
     setTxt('ops-internados', state.turno.internados);
+    const tCama = tempoMedio('cama');
+    setTxt('ops-cama', totalAguardamCama());
+    const passoCama = document.getElementById('ops-cama')?.parentElement;
+    if (passoCama) {
+        const espera = tCama === null ? '—' : `${Math.floor(tCama / 60)}h${String(tCama % 60).padStart(2, '0')}`;
+        passoCama.title = `Doentes à espera de cama de internamento (ocupam macas). Espera média neste turno: ${espera}`;
+    }
     setTxt('ops-perdidos', state.turno.criticosPerdidos);
 
     // Métricas Táticas (separador Fluxo Tático)
@@ -456,6 +470,7 @@ function htmlRelatorio(r, cmp) {
         linhaPL('Penalização de reputação', r.penalRep),
         linhaPL(`Multas: críticos perdidos (${ind.criticosPerdidos})`, r.multas),
         linhaPL(`Eventos adversos (${r.eventosAdversos})`, r.custoEventos),
+        linhaPL('Doentes à espera de cama', r.custoEsperaCama, 'cuidados na urgência por hora de espera'),
     ].join('');
 
     const valor = (v, fmt = (x) => x.toLocaleString('pt-PT')) => (v === null || v === undefined ? '—' : fmt(v));
@@ -477,6 +492,7 @@ function htmlRelatorio(r, cmp) {
         linhaCmp('Eventos adversos', ind.erros, ant?.erros, d.erros, 'menos'),
         linhaCmp('Críticos perdidos', ind.criticosPerdidos, ant?.criticosPerdidos, d.criticosPerdidos, 'menos'),
         linhaCmp('Posição na Liga', ind.posicao, ant?.posicao, d.posicao, 'menos', (x) => `${x}º`),
+        linhaCmp('🛏️ Espera por cama (média)', ind.tempos?.cama, ant?.tempos?.cama, d.tempos?.cama, 'menos', (x) => `${x} min`),
         tempoCor('triagem', 'Espera à entrada'),
         tempoCor('reanima', '🔴 Reanimação'),
         tempoCor('laranja', '🟠 Laranjas'),
@@ -494,6 +510,7 @@ function htmlRelatorio(r, cmp) {
         );
         if (r.liga.fimDeMes) avisos.push(`🏁 Fim do mês ${r.liga.fimDeMes.mes}: ${r.liga.fimDeMes.posicao}º de ${r.liga.fimDeMes.total}.`);
     }
+    if (r.aguardamCama) avisos.push(`🛏️ ${r.aguardamCama} doente(s) à espera de cama no fim do turno, a ocupar macas.`);
     if (r.assuntosNovos) avisos.push(`📨 ${r.assuntosNovos} assunto(s) novo(s) no Gabinete.`);
 
     const turnoTipo = r.horaInicio === AFLUENCIA.inicioTurnoDia ? 'dia' : 'noite';

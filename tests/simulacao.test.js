@@ -20,7 +20,8 @@ test('um turno completo dura pelo menos 48 passos e fecha o turno', () => {
     assert.equal(j.state.shiftRunning, false);
     assert.equal(j.state.shiftMinutes, 0);
     assert.equal(j.state.rooms.reanima.current, 0);
-    assert.equal(j.state.rooms.laranja.current, 0);
+    // Laranjas já estabilizados à espera de cama não seguram o turno
+    assert.equal(j.state.rooms.laranja.current, j.state.internamento.aguardam.laranja);
 });
 
 test('as contas do turno batem certo com a tesouraria', () => {

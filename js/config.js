@@ -41,6 +41,9 @@ const ECONOMIA = {
     multaCriticoPerdido: 800, // penalização por doente crítico sem vaga
     custoEstrutura: 16700, // custos fixos de funcionamento por turno (energia, limpeza, segurança, manutenção)
     custoPorDoente: 60, // consumíveis e MCDT por doente atendido (alta ou internamento)
+    // cuidados, refeições e vigilância de quem espera cama na urgência (~43 h por turno sem gestão ≈ €350;
+    // compensa o ganho de ritmo das salas e mantém o saldo sem gestão igual ao de antes do internamento)
+    custoHoraCama: 8,
 };
 
 // --- FADIGA E ESCALAS ---
@@ -160,6 +163,22 @@ const TAREFEIRO = {
 const OPERACAO = {
     ocupacaoAviso: 0.9, // sala acima de 90% da lotação: aviso; cheia: alerta grave
     fadigaAviso: 70, // fadiga média da equipa do sector acima de 70%: aviso
+    camaAviso: 0.25, // um quarto ou mais das macas da sala com doentes à espera de cama: aviso
+};
+
+// --- INTERNAMENTO E BOARDING (processarInternamento em js/simulacao.js) ---
+// Quem fica internado a partir de Laranjas, Amarelos ou Verdes espera por cama na própria sala,
+// a ocupar uma maca, até o internamento libertar uma vaga (a Reanimação segue para a UCI, que tem
+// camas próprias). As vagas libertam-se sobretudo de dia, com as altas das enfermarias; vaga não
+// usada num passo perde-se. Oferta de 24 h ≈ 1,5 × a procura média (~27 camas/dia com a equipa
+// inicial): à noite acumulam-se doentes à espera, de dia escoam. Sem gestão: ~4 à espera no fim do
+// turno e ~5 h de espera média por cama (5 sementes × 42 turnos).
+const INTERNAMENTO = {
+    salas: ['laranja', 'amarelo', 'verde'], // ordem de prioridade ao libertar vagas
+    // Vagas libertadas por hora (0h a 23h): pico das altas das enfermarias entre as 11h e as 19h
+    vagasPorHora: [
+        0.52, 0.52, 0.52, 0.52, 0.52, 0.52, 0.52, 0.52, 1.5, 1.5, 1.5, 3.3, 3.3, 3.3, 3.3, 3.3, 3.3, 3.3, 3.3, 1.8, 0.9, 0.9, 0.9, 0.9,
+    ],
 };
 
 // --- GARGALO DOMINANTE (cargaDoSector em js/regras.js): carga 1 = sector no limite ---
@@ -172,4 +191,12 @@ const GARGALO = {
 const OBRAS = {
     labFast: { nome: 'Laboratório rápido', custo: 60000, mcdt: 0.25, desc: 'Análises em metade do tempo' },
     rxDigital: { nome: 'Radiologia digital', custo: 45000, mcdt: 0.2, desc: 'Raio-X sem revelação, relatório imediato' },
+    // vagas: camas de internamento a mais por hora, a qualquer hora (0,3 × 24 h ≈ 7 camas por dia)
+    uicd: {
+        nome: 'Unidade de internamento de curta duração',
+        custo: 50000,
+        mcdt: 0,
+        vagas: 0.3,
+        desc: 'Mais camas para quem espera internamento: liberta macas nas salas',
+    },
 };

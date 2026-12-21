@@ -16,7 +16,7 @@ function prepararTurno() {
 // entradas: doentes colocados em cada sala neste turno (ritmo de enchimento, gargaloDominante em js/regras.js).
 function turnoVazio() {
     const espera = {};
-    ['triagem', ...SALAS].forEach((k) => {
+    ['triagem', ...SALAS, 'cama'].forEach((k) => {
         espera[k] = { minutos: 0, saidas: 0 };
     });
     const entradas = Object.fromEntries(SALAS.map((k) => [k, 0]));
@@ -24,6 +24,7 @@ function turnoVazio() {
 }
 
 // Tempo médio (minutos) desde a entrada na fila até sair, neste turno: lei de Little
+// Nas salas conta até à decisão (alta ou internamento); 'cama' é a espera por vaga de internamento.
 // (doentes × minutos acumulados ÷ saídas). null enquanto ninguém saiu.
 function tempoMedio(fila) {
     const e = state.turno.espera?.[fila];
@@ -32,7 +33,7 @@ function tempoMedio(fila) {
 }
 function temposMedios() {
     const t = {};
-    ['triagem', ...SALAS].forEach((k) => {
+    ['triagem', ...SALAS, 'cama'].forEach((k) => {
         t[k] = tempoMedio(k);
     });
     return t;
@@ -60,6 +61,7 @@ function passoSimulacao() {
         eventosAleatorios();
     }
     processarAtendimento();
+    processarInternamento();
     acumularEspera();
     processarFadiga();
 }
@@ -71,11 +73,46 @@ function acumularEspera() {
     SALAS.forEach((sala) => {
         e[sala].minutos += state.rooms[sala].current * 15;
     });
+    e.cama.minutos += totalAguardamCama() * 15;
 }
 
 // O turno só fecha quando o tempo acabou e Reanimação e Laranja estão livres
+// (os Laranjas já estabilizados à espera de cama não seguram o turno)
 function criticosPorEstabilizar() {
-    return state.rooms.reanima.current > 0 || state.rooms.laranja.current > 0;
+    return state.rooms.reanima.current > 0 || state.rooms.laranja.current - aguardamCama('laranja') > 0;
+}
+
+// --- INTERNAMENTO: doentes à espera de cama ocupam macas da sala ---
+function aguardamCama(sala) {
+    return state.internamento.aguardam[sala] || 0;
+}
+function totalAguardamCama() {
+    return INTERNAMENTO.salas.reduce((t, s) => t + aguardamCama(s), 0);
+}
+
+// Vagas de internamento libertadas por passo de 15 min (hora do dia, obra UICD, decisões do gabinete)
+function vagasInternamentoPorPasso() {
+    const obras = Object.keys(OBRAS).reduce((t, id) => t + (state.upgrades[id] ? OBRAS[id].vagas || 0 : 0), 0);
+    return ((INTERNAMENTO.vagasPorHora[horaDoDia()] + obras) / 4) * modificador('internamento');
+}
+
+// Transfere para o internamento quem espera cama, por prioridade (Laranja primeiro). Devolve quantos saíram.
+function processarInternamento() {
+    const taxa = vagasInternamentoPorPasso();
+    let vagas = Math.floor(taxa);
+    if (aleatorio() < taxa - vagas) vagas++;
+    let saidos = 0;
+    for (const sala of INTERNAMENTO.salas) {
+        while (vagas > 0 && aguardamCama(sala) > 0) {
+            state.internamento.aguardam[sala]--;
+            state.rooms[sala].current--;
+            state.turno.espera.cama.saidas++;
+            state.turno.espera[sala].saidas++;
+            vagas--;
+            saidos++;
+        }
+    }
+    return saidos;
 }
 
 function processarEntradaDoentes() {
@@ -121,7 +158,8 @@ function processarAtendimento() {
     const semStock = state.upgrades.pharmaStock <= 0;
     SALAS.forEach((sala) => {
         const room = state.rooms[sala];
-        if (room.current <= 0) return;
+        const emTratamento = room.current - aguardamCama(sala); // quem espera cama já tem decisão
+        if (emTratamento <= 0) return;
 
         let ritmo = ritmoAtendimento(sala);
         ritmo *= 0.7 + 0.3 * mcdt; // MCDT acelera o desfecho clínico
@@ -142,7 +180,7 @@ function processarAtendimento() {
 
         let n = Math.floor(ritmo);
         if (aleatorio() < ritmo - n) n++;
-        n = Math.min(n, room.current);
+        n = Math.min(n, emTratamento);
         const pErro = probabilidadeErro(sala);
 
         for (let i = 0; i < n; i++) {
@@ -154,6 +192,12 @@ function processarAtendimento() {
             if (aleatorio() < pInt) {
                 state.flow.internados++;
                 state.turno.internados++;
+                // Fica na maca à espera de cama (exceto Reanimação, que segue para a UCI)
+                if (INTERNAMENTO.salas.includes(sala)) {
+                    room.current++;
+                    state.turno.espera[sala].saidas--;
+                    state.internamento.aguardam[sala]++;
+                }
             } else registarAlta(sala);
         }
         if (sala === 'reanima') state.reputation = Math.min(100, state.reputation + 0.15 * n);
@@ -314,7 +358,8 @@ function fecharTurno() {
     const penalRep = rep < 70 ? Math.round((70 - rep) * ECONOMIA.penalizacaoReputacao) : 0;
     const multas = state.turno.criticosPerdidos * ECONOMIA.multaCriticoPerdido;
     const custoEventos = state.turno.eventosAdversos * ERROS.custo;
-    const custosTotal = totalSalarios + custoFuncionamento + penalRep + multas + custoEventos;
+    const custoEsperaCama = Math.round((state.turno.espera.cama.minutos / 60) * ECONOMIA.custoHoraCama);
+    const custosTotal = totalSalarios + custoFuncionamento + penalRep + multas + custoEventos + custoEsperaCama;
 
     const saldoTurno = receitaTotal - custosTotal;
     state.budget += saldoTurno;
@@ -355,12 +400,14 @@ function fecharTurno() {
         penalRep,
         multas,
         custoFuncionamento,
+        custoEsperaCama,
         horasExtra: escala.horasExtra,
         custoTarefeiros: escala.tarefeiros,
         baixasNovas: escala.baixasNovas,
         deServico: escala.deServico,
         custosTotal,
         saldoTurno,
+        aguardamCama: totalAguardamCama(),
     };
     relatorio.indicadores = registarIndicadores(relatorio, liga);
     return relatorio;

@@ -44,3 +44,10 @@ Lista curta para não voltar a discutir. Acrescentar uma linha por decisão nova
   janela (receitas, custos, comparação com o turno anterior por `compararComTurnoAnterior()`), desligável. O separador
   Testes fica escondido: aparece com `?testes` na morada ou pelo botão na Ajuda. Snapshot JSON exportável/importável
   (`snapshotJogo`/`lerSnapshot`). Sem efeito no equilíbrio (simulação igual antes e depois).
+- 2026-12-21: Cadeia de internamento (boarding). Quem fica internado a partir de Laranjas, Amarelos ou Verdes espera
+  cama na própria sala, a ocupar maca (`state.internamento.aguardam`); a Reanimação segue para a UCI. As vagas libertam-se
+  por hora (`INTERNAMENTO.vagasPorHora`, pico 11h–19h, oferta ≈ 1,5 × procura) e com a obra UICD (`OBRAS.uicd`, painel
+  das salas no mapa). Tempo de sala = da entrada até sair da sala (inclui a espera por cama); `tempos.cama` mede só a
+  espera por cama. Laranjas à espera de cama não seguram a prorrogação. Custo de €8 por hora de espera
+  (`ECONOMIA.custoHoraCama`) para o saldo sem gestão ficar igual (5 sementes × 42 turnos: €852 → €869 por turno);
+  turnos eficazes descem de 57% para 41% sem gestão (Laranjas mais lentos à noite).

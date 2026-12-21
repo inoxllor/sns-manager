@@ -151,6 +151,9 @@ function recalcularCapacidades() {
         });
         state.rooms[sala].max = ROOM_BASE[sala] + extra;
         if (state.rooms[sala].current > state.rooms[sala].max) state.rooms[sala].current = state.rooms[sala].max;
+        // Quem espera cama nunca é mais do que os doentes na sala
+        const ag = state.internamento?.aguardam;
+        if (ag && ag[sala] > state.rooms[sala].current) ag[sala] = state.rooms[sala].current;
     });
 }
 
@@ -174,6 +177,9 @@ function estadoOperacional(sectorId) {
         alertas.push({ gravidade: 'aviso', texto: `Ocupação a ${Math.round(ocupacao * 100)}%` });
     if (tempo !== null && meta && tempo > 2 * meta) alertas.push({ gravidade: 'grave', texto: `Tempo ${tempo} min (meta ${meta})` });
     else if (tempo !== null && meta && tempo > meta) alertas.push({ gravidade: 'aviso', texto: `Tempo ${tempo} min (meta ${meta})` });
+    const esperaCama = room ? state.internamento.aguardam[sectorId] || 0 : 0;
+    if (esperaCama && max && esperaCama >= max * OPERACAO.camaAviso)
+        alertas.push({ gravidade: 'aviso', texto: `${esperaCama} doente(s) à espera de cama de internamento` });
     if (fadigaMedia > OPERACAO.fadigaAviso) alertas.push({ gravidade: 'aviso', texto: `Equipa com fadiga média de ${fadigaMedia}%` });
     equipa
         .filter((p) => p.fatigue > ESCALA.baixaLimiar)
@@ -181,7 +187,20 @@ function estadoOperacional(sectorId) {
             alertas.push({ gravidade: 'aviso', texto: `${p.name}: risco de baixa (fadiga ${Math.round(p.fatigue)}%)` });
         });
     const gravidade = alertas.some((a) => a.gravidade === 'grave') ? 'grave' : alertas.length ? 'aviso' : null;
-    return { sectorId, atual, max, ocupacao, equipa, fadigaMedia, ritmo: ritmoAtendimento(sectorId), tempo, meta, alertas, gravidade };
+    return {
+        sectorId,
+        atual,
+        max,
+        ocupacao,
+        esperaCama,
+        equipa,
+        fadigaMedia,
+        ritmo: ritmoAtendimento(sectorId),
+        tempo,
+        meta,
+        alertas,
+        gravidade,
+    };
 }
 
 // Obra no MCDT: paga uma vez e fica para sempre. Devolve true se foi feita.
@@ -206,7 +225,8 @@ function cargaDoSector(sectorId) {
         const cap = capacidadeTriagem();
         fatores.push({ carga: op.atual / cap, texto: `${op.atual} doente(s) na fila, ${cap} triados por 15 min` });
     } else if (op.max) {
-        fatores.push({ carga: op.ocupacao, texto: `ocupação ${Math.round(op.ocupacao * 100)}% (${op.atual}/${op.max})` });
+        const cama = op.esperaCama ? `, ${op.esperaCama} à espera de cama` : '';
+        fatores.push({ carga: op.ocupacao, texto: `ocupação ${Math.round(op.ocupacao * 100)}% (${op.atual}/${op.max}${cama})` });
     }
     if (op.tempo !== null && op.meta) fatores.push({ carga: op.tempo / op.meta, texto: `tempo médio ${op.tempo} min (meta ${op.meta})` });
     if (op.equipa.length) {
