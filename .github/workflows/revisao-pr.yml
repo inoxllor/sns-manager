@@ -9,7 +9,7 @@ on:
   workflow_dispatch:
     inputs:
       pr:
-        description: "Número do PR a rever; vazio para só testar a ligação às APIs"
+        description: "Número do PR a rever; vazio para testar a ligação ao Gemini e ao Groq"
         required: false
         type: string
 
