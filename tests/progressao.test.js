@@ -5,7 +5,12 @@ const { carregarJogo } = require('../tools/carregar-jogo.js');
 
 test('os sistemas desbloqueiam pela ordem definida após turnos seguros consecutivos', () => {
     const j = carregarJogo();
-    const esperados = [['moral', 3], ['olheiros', 5], ['internato', 8], ['imprensa', 10]];
+    const esperados = [
+        ['moral', 3],
+        ['olheiros', 5],
+        ['internato', 8],
+        ['imprensa', 10],
+    ];
     for (let t = 1; t <= 10; t++) {
         j.correr('state.turnCount++; state.turno.reanimaPerdidos = 0; atualizarProgressaoTurno()');
         for (const [id, limiar] of esperados) assert.equal(j.correr(`sistemaDesbloqueado('${id}')`), t >= limiar, id);
@@ -27,7 +32,7 @@ test('sistemas avançados permanecem bloqueados antes dos marcos', () => {
     const id = j.state.market[0].id;
     assert.equal(j.correr(`observarCandidato(${id}).motivo`), 'bloqueado');
     assert.equal(j.correr('processarInternato()'), 0);
-    assert.equal(j.correr("processarImprensa({ mortes: 5, tempos: {}, saidas: [] }).bloqueada"), true);
+    assert.equal(j.correr('processarImprensa({ mortes: 5, tempos: {}, saidas: [] }).bloqueada'), true);
 });
 
 test('compatibilidade cria progressão para jogos gravados antigos', () => {
