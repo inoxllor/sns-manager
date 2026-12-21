@@ -47,6 +47,7 @@ for (let t = 1; t <= turnos; t++) {
         baixas: jogo.correr("state.staff.filter((p) => p.escala === 'baixa').length"),
         extra: r.horasExtra,
         farmacia: Math.round(s.upgrades.pharmaStock),
+        cama: r.aguardamCama ?? 0,
         passos: r.passos,
     });
 }
@@ -74,6 +75,7 @@ if (emJson) {
         'baixas',
         'extra',
         'farmacia',
+        'cama',
     ];
     console.log(`Simulação: ${turnos} turnos, semente ${semente}, equipa inicial${gestor ? ', escala automática' : ', sem gestão'}`);
     console.log(cab.map((c) => c.padStart(9)).join(''));

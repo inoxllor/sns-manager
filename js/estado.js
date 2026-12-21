@@ -51,11 +51,13 @@ const state = {
         receita: 0,
         custos: 0,
         chegadas: 0,
-        espera: Object.fromEntries(['triagem', ...SALAS].map((k) => [k, { minutos: 0, saidas: 0 }])),
+        espera: Object.fromEntries(['triagem', ...SALAS, 'cama'].map((k) => [k, { minutos: 0, saidas: 0 }])),
         entradas: Object.fromEntries(SALAS.map((k) => [k, 0])),
     },
 
-    upgrades: { labFast: false, rxDigital: false, pharmaStock: 100 },
+    upgrades: { labFast: false, rxDigital: false, uicd: false, pharmaStock: 100 },
+    // Doentes com decisão de internamento à espera de cama, por sala (ocupam macas; js/simulacao.js)
+    internamento: { aguardam: { laranja: 0, amarelo: 0, verde: 0 } },
 
     // Tabela da Liga SNS: jogador + rivais da mesma região (montarLiga em js/liga.js)
     league: [],

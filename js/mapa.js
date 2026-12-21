@@ -655,7 +655,7 @@ function renderizarPainelMapa() {
     const op = estadoOperacional(sectorId);
     const fmt = (t) => (t === null ? '—' : `${t} min`);
     estado.innerHTML = `<h3>${sec.nome}</h3>
-        <div class="ed-painel-num">${op.max ? `${op.atual}/${op.max} doentes · ` : sectorId === 'triagem' ? `${op.atual} à espera · ` : ''}ritmo ${op.ritmo.toFixed(1)}${op.meta ? ` · tempo ${fmt(op.tempo)} (meta ${op.meta} min)` : ''}${sectorId === 'mcdt' ? ` · fator MCDT ${fatorMCDT().toFixed(2)}×` : ''}</div>
+        <div class="ed-painel-num">${op.max ? `${op.atual}/${op.max} doentes${op.esperaCama ? ` (${op.esperaCama} à espera de cama)` : ''} · ` : sectorId === 'triagem' ? `${op.atual} à espera · ` : ''}ritmo ${op.ritmo.toFixed(1)}${op.meta ? ` · tempo ${fmt(op.tempo)} (meta ${op.meta} min)` : ''}${sectorId === 'mcdt' ? ` · fator MCDT ${fatorMCDT().toFixed(2)}×` : INTERNAMENTO.salas.includes(sectorId) ? ` · diagnóstico (MCDT) ${fatorMCDT().toFixed(2)}×` : ''}</div>
         <ul class="ed-painel-equipa">${op.equipa.map((p) => `<li>${p.name}${p.tarefeiro ? ' (tarefeiro)' : ''} · fadiga ${Math.round(p.fatigue)}%</li>`).join('') || '<li>Sem equipa</li>'}</ul>
         <ul class="ed-painel-alertas">${op.alertas.map((a) => `<li class="${a.gravidade === 'grave' ? 'alert-grave' : ''}">${a.texto}</li>`).join('') || '<li class="alert-ok">Sem alertas</li>'}</ul>`;
 
@@ -686,11 +686,15 @@ function renderizarPainelMapa() {
     if (livres.length) {
         html += `<label class="ed-painel-campo">Alocar equipamento<select onchange="alocarEquipamento(parseInt(this.value, 10), '${sectorId}')"><option value="">Escolher…</option>${livres.map((e) => `<option value="${e.id}">${EQUIP_CATALOG[e.tipo].nome}</option>`).join('')}</select></label>`;
     }
-    if (sectorId === 'mcdt') {
-        html += Object.entries(OBRAS)
+    // Obras: as de diagnóstico no MCDT; a UICD (vagas de internamento) nas salas com doentes à espera de cama
+    const obrasAqui = Object.entries(OBRAS).filter(([, o]) =>
+        sectorId === 'mcdt' ? o.mcdt > 0 : INTERNAMENTO.salas.includes(sectorId) && o.vagas > 0,
+    );
+    if (obrasAqui.length) {
+        html += obrasAqui
             .map(([id, o]) =>
                 state.upgrades[id]
-                    ? `<p class="ed-painel-vazio">${o.nome}: feita (+${o.mcdt} no fator MCDT)</p>`
+                    ? `<p class="ed-painel-vazio">${o.nome}: feita (${o.mcdt ? `+${o.mcdt} no fator MCDT` : `+${o.vagas} camas de internamento por hora`})</p>`
                     : `<button class="btn-success" onclick="fazerObraMapa('${id}')" ${state.budget < o.custo ? 'disabled' : ''}>Obra: ${o.nome} · €${o.custo.toLocaleString('pt-PT')}<br><small>${o.desc}</small></button>`,
             )
             .join('');

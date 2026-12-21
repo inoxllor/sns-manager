@@ -19,6 +19,9 @@ function aplicarCompatibilidade(s) {
     if (!s.turno.espera) s.turno.espera = turnoVazio().espera;
     if (typeof s.turno.eventosAdversos !== 'number') s.turno.eventosAdversos = 0;
     if (!s.turno.entradas) s.turno.entradas = turnoVazio().entradas;
+    if (!s.turno.espera.cama) s.turno.espera.cama = { minutos: 0, saidas: 0 };
+    if (!s.internamento) s.internamento = { aguardam: { laranja: 0, amarelo: 0, verde: 0 } };
+    if (s.upgrades && typeof s.upgrades.uicd !== 'boolean') s.upgrades.uicd = false;
     if (typeof s.autoAbrirFluxo !== 'boolean') s.autoAbrirFluxo = false;
     if (!s.gabinete) s.gabinete = { caixa: [], historico: [], seq: 1 };
     if (!Array.isArray(s.modificadores)) s.modificadores = [];
