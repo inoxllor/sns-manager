@@ -222,7 +222,7 @@ const PROGRESSAO = {
 // --- DIAGNÓSTICO MCDT ---
 // Modelo agregado: pedidos por sala, capacidade técnica e tempos em passos de 15 minutos.
 const MCDT = {
-    probabilidade: { reanima: 0.45, laranja: 0.4, amarelo: 0.25, verde: 0.08 },
+    probabilidade: { reanima: 0, laranja: 0, amarelo: 0.25, verde: 0.08 },
     passos: { laboratorio: 2, imagem: 3 },
     reducaoErroComResultado: 0.75,
 };
