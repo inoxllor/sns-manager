@@ -1,4 +1,4 @@
-// Revisão automática de PRs por IAs grátis (Gemini, Groq e OpenRouter), corrida pelo GitHub Actions
+// Revisão automática de PRs por IA (Gemini, Mistral, Groq e OpenRouter), corrida pelo GitHub Actions
 // (.github/workflows/revisao-pr.yml). Lê o diff do PR, pede um parecer a cada fornecedor
 // e publica um único comentário no PR, atualizado a cada push.
 //
@@ -22,7 +22,7 @@ const MARCADOR = '<!-- revisao-ia -->';
 // O Gemini aceita muito contexto e revê o diff inteiro; o Groq grátis tem ~8 mil tokens/minuto
 // no gpt-oss-120b, por isso recebe só o início do diff e dá um parecer rápido.
 // O OpenRouter escolhe um modelo grátis qualquer (contexto variável, ~32 mil tokens no mínimo).
-const LIMITE_DIFF = { gemini: 400000, groq: 18000, openrouter: 80000 };
+const LIMITE_DIFF = { gemini: 400000, mistral: 80000, groq: 18000, openrouter: 80000 };
 
 // Ficheiros que não vale a pena mandar para a IA (gerados ou enormes).
 const IGNORAR = [/^package-lock\.json$/, /^node_modules\//, /\.min\.(js|css)$/];
@@ -44,6 +44,15 @@ const FORNECEDORES = [
         modelo: process.env.REVISAO_MODELO_GEMINI || 'gemini-flash-latest',
         // Se o modelo principal estiver sobrecarregado (HTTP 503) ou não existir, tenta este.
         alternativo: 'gemini-flash-lite-latest',
+    },
+    {
+        id: 'mistral',
+        nome: 'Mistral',
+        papel: 'segunda revisão independente',
+        chave: 'MISTRAL_API_KEY',
+        url: 'https://api.mistral.ai/v1/chat/completions',
+        modelo: process.env.REVISAO_MODELO_MISTRAL || 'mistral-small-latest',
+        curto: true,
     },
     {
         id: 'groq',
