@@ -51,3 +51,8 @@ Lista curta para não voltar a discutir. Acrescentar uma linha por decisão nova
   espera por cama. Laranjas à espera de cama não seguram a prorrogação. Custo de €8 por hora de espera
   (`ECONOMIA.custoHoraCama`) para o saldo sem gestão ficar igual (5 sementes × 42 turnos: €852 → €869 por turno);
   turnos eficazes descem de 57% para 41% sem gestão (Laranjas mais lentos à noite).
+- 2026-12-21: Presets de escala (`PRESETS_ESCALA` em `config.js`: Manhã reforçada, Noite económica, Pico invernal; até
+  `PRESETS_MAX` guardados pelo jogador em `state.presetsEscala`). Aplicam-se só entre turnos; quem está de baixa fica de
+  baixa e quem entrou depois de guardado fica de serviço. Risco de baixa previsto (`riscoBaixaPrevisto()`, fadiga
+  projetada para o fim do turno com a regra de `fecharEscalaDoTurno`) no separador de escalas e aviso único uma hora
+  antes do fim do turno. Sem efeito na simulação sem gestão.

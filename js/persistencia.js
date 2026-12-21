@@ -26,6 +26,7 @@ function aplicarCompatibilidade(s) {
     if (!s.gabinete) s.gabinete = { caixa: [], historico: [], seq: 1 };
     if (!Array.isArray(s.modificadores)) s.modificadores = [];
     if (typeof s.escalaAuto !== 'boolean') s.escalaAuto = false;
+    if (!Array.isArray(s.presetsEscala)) s.presetsEscala = [];
     if (!Array.isArray(s.historico)) s.historico = [];
     if (!s.liga) {
         // Jogos antigos: a tabela que já existe continua, e o mês fecha quando completar os turnos

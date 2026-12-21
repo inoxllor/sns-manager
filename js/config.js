@@ -152,6 +152,36 @@ const ESCALA = {
     autoFolgaFadiga: 40,
 };
 
+// Presets de escala (js/escalas.js). Os fixos são regras; os do jogador guardam a escala atual.
+// todosDeServico: quem está de folga volta; folgaMaxima: folga ao máximo de pessoas (os mais
+// cansados primeiro) sem deixar sectores sem o seu papel.
+const PRESETS_ESCALA = {
+    reforco: {
+        nome: 'Manhã reforçada',
+        desc: 'Todos de serviço, ritmo padrão',
+        medicos: 'padrao',
+        enfermeiros: 'padrao',
+        todosDeServico: true,
+    },
+    economica: {
+        nome: 'Noite económica',
+        desc: 'Folga ao máximo sem deixar sectores vazios, turnos rotativos',
+        medicos: 'rotativo',
+        enfermeiros: 'rotativo',
+        folgaMaxima: true,
+    },
+    inverno: {
+        nome: 'Pico invernal',
+        desc: 'Todos de serviço em sprint intensivo (+15% ritmo, mais fadiga)',
+        medicos: 'intensivo',
+        enfermeiros: 'intensivo',
+        todosDeServico: true,
+    },
+};
+const PRESETS_MAX = 5; // presets guardados pelo jogador
+// Aviso de risco de baixa: a esta distância do fim do turno (minutos), com tempo para tirar do sector quem está exausto
+const AVISO_BAIXA_MINUTOS = 60;
+
 // Tarefeiros (prestadores por um turno): caros, sem perks nem afinidade, experiência sorteada
 const TAREFEIRO = {
     custo: { medico: 840, enfermeiro: 360, auxiliar: 180, tecnico: 300 }, // € por turno de 12 h
