@@ -703,6 +703,8 @@ button.ed-room{color:inherit;font:inherit;padding:0;cursor:pointer;text-align:le
 .relatorio-card p { text-align: left; }
 [hidden] { display: none !important; }
 .room-cama { margin-top: 8px; font-size: 0.75rem; color: var(--heat-mid); }
+.escala-dia { display: inline-block; width: 1.4em; text-align: center; font-family: monospace; font-weight: 700; color: var(--text-main); }
+.escala-hoje { background: var(--border-highlight); border-radius: 4px; }
 .presets-escala { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 10px; font-size: 0.8rem; }
 .presets-escala label { display: flex; gap: 8px; align-items: center; }
 .presets-escala input { width: auto; flex: 1; min-width: 200px; max-width: 320px; }

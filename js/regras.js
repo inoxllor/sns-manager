@@ -1,6 +1,8 @@
 // --- REGRAS DE CÁLCULO (sem DOM): alocação, ritmo de atendimento, capacidades ---
+// Quem está no sector agora: alocado e a trabalhar nesta hora da escala semanal (js/escalas.js).
+// A equipa habitual, presente ou não, é equipaDoSector.
 function pessoalDoSector(sectorId) {
-    return state.staff.filter((s) => s.assignedSector === sectorId);
+    return state.staff.filter((s) => s.assignedSector === sectorId && deServico(s));
 }
 function perkAplicavel(perk, papel, sectorId) {
     return perk && Array.isArray(perk.papeis) && perk.papeis.includes(papel) && (!perk.sectores || perk.sectores.includes(sectorId));
@@ -37,7 +39,8 @@ function contratarDoMercado(id) {
         fatigue: 0,
         assignedSector: null,
         escala: 'servico',
-        servicoRecente: [],
+        semana: null, // entra na escala quando for alocado a um sector (alocarNoSector)
+        horasRecentes: [],
     };
     state.budget -= custo;
     state.market.splice(indice, 1);

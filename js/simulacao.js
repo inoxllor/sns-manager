@@ -65,7 +65,7 @@ function passoSimulacao() {
     processarRiscoClinico();
     processarInternamento();
     acumularEspera();
-    processarFadiga();
+    processarFadiga(!tempoEsgotado); // na prorrogação a fadiga conta, mas as horas pagas são as da escala
     avisarRiscoBaixa();
 }
 
@@ -291,10 +291,13 @@ function consumirFarmacia(sala) {
 }
 
 // Quem está alocado cansa-se conforme a escala; quem não está alocado descansa
-function processarFadiga() {
+function processarFadiga(contarHoras = true) {
+    // Só ganha fadiga quem está no sector nesta hora da escala; conta as horas para o salário
     state.staff.forEach((s) => {
+        const presente = deServico(s);
+        if (presente && contarHoras) s.horasTrabalhadas = (s.horasTrabalhadas || 0) + 0.25;
         let delta = -FADIGA.recuperacaoSemSector;
-        if (s.assignedSector) {
+        if (presente && s.assignedSector) {
             // Perks de fadiga reduzem em percentagem a fadiga ganha em serviço (nunca abaixo de 0)
             const reducao = Math.min(1, bonusPerkDe(s, 'fadiga', s.assignedSector));
             delta = (FADIGA.porPasso[estrategiaDe(s)] || FADIGA.porPasso.padrao) * (1 - reducao) * modificador('fadiga');

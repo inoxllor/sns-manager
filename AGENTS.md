@@ -19,7 +19,7 @@ Este ficheiro é a regra comum para Claude, Copilot, OpenCode, Codex, Jules e An
 | `js/regras.js` | `pessoalDoSector`, `equipDoSector`, `ritmoAtendimento`, `fatorMCDT`, `recalcularCapacidades` |
 | `js/gabinete.js` | gabinete do diretor: `gerarAssuntos`, `decidirAssunto`, `modificador` (assuntos em `data/assuntos.js`) |
 | `js/cenarios.js` | cenários: `iniciarCenario`, `processarCenario`, `avancarCenario`, `pontuacaoCenario` |
-| `js/escalas.js` | escalas: `definirEscala`, `contratarTarefeiro`, `aplicarEscalaAuto`, horas extra e baixas |
+| `js/escalas.js` | escalas semanais (`p.semana`, `HORARIO` em config): presença por hora, `gerarEscala`, `encaixarNaEscala`, `alocarNoSector`, salário à hora, horas extra, tarefeiros (automáticos) e baixas |
 | `js/simulacao.js` | motor sem DOM: `prepararTurno`, `passoSimulacao`, `processarEntradaDoentes`, `processarAtendimento`, `processarFadiga`, `eventosAleatorios`, `fecharTurno`, `simularTurnoCompleto` |
 | `js/persistencia.js` | `salvarJogo`, `carregarJogoSalvo`, `aplicarCompatibilidade`, preferências |
 | `js/turno.js` | temporizador do browser: `iniciarTurno`, `tickSimulacao`, `concluirTurno` |

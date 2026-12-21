@@ -27,18 +27,17 @@ test('um turno completo dura pelo menos 48 passos e fecha o turno', () => {
 test('as contas do turno batem certo com a tesouraria', () => {
     const j = carregarJogo({ semente: 2 });
     const antes = j.state.budget;
+    const previsto = j.correr('custoPrevistoTurno()'); // salários da escala + tarefeiros automáticos
     const r = j.simularTurnoCompleto();
     assert.equal(r.saldoTurno, r.receitaTotal - r.custosTotal);
     assert.equal(j.state.budget, antes + r.saldoTurno);
-    assert.equal(
-        r.totalSalarios,
-        j.state.staff.reduce((a, s) => a + s.salary, 0),
-    );
+    assert.ok(Math.abs(r.totalSalarios - previsto) <= 2, `${r.totalSalarios} vs ${previsto}`);
 });
 
 test('reanimação sem médico acaba por perder doentes críticos', () => {
     const j = carregarJogo({ semente: 3 });
-    j.correr("state.staff.forEach(s => { if (s.assignedSector === 'reanima') s.assignedSector = null; })");
+    // Sem tarefeiros automáticos, que cobririam a Reanimação
+    j.correr("state.tarefeirosAuto = false; state.staff.forEach(s => { if (s.assignedSector === 'reanima') s.assignedSector = null; })");
     let mortes = 0;
     for (let i = 0; i < 5; i++) {
         j.simularTurnoCompleto();

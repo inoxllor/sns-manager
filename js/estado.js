@@ -70,8 +70,10 @@ const state = {
     gabinete: { caixa: [], historico: [], seq: 1 },
     modificadores: [],
 
-    // Escalas (js/escalas.js): true = folgas e alocação automáticas no início de cada turno
+    // Escalas (js/escalas.js): true = a escala semanal refaz-se sozinha no início de cada semana
     escalaAuto: false,
+    // true = tarefeiros entram sozinhos nas horas em que um sector não tem ninguém na escala
+    tarefeirosAuto: true,
     // Presets de escala guardados pelo jogador (guardarPresetEscala em js/escalas.js)
     presetsEscala: [],
     // Cenário oficial em curso ou acabado (js/cenarios.js); null em carreira livre

@@ -26,6 +26,7 @@ function aplicarCompatibilidade(s) {
     if (!s.gabinete) s.gabinete = { caixa: [], historico: [], seq: 1 };
     if (!Array.isArray(s.modificadores)) s.modificadores = [];
     if (typeof s.escalaAuto !== 'boolean') s.escalaAuto = false;
+    if (typeof s.tarefeirosAuto !== 'boolean') s.tarefeirosAuto = true;
     if (!Array.isArray(s.presetsEscala)) s.presetsEscala = [];
     if (s.cenario === undefined) s.cenario = null;
     if (!Array.isArray(s.historico)) s.historico = [];
@@ -47,8 +48,17 @@ function aplicarCompatibilidade(s) {
     }
     if (Array.isArray(s.staff)) {
         s.staff.forEach((p) => {
-            if (!p.escala) p.escala = 'servico';
-            if (!Array.isArray(p.servicoRecente)) p.servicoRecente = [];
+            // Escalas semanais: a folga passou a vir da escala (p.semana); só a baixa fica em p.escala.
+            // Quem não tem semana entra na escala com garantirEscala() (js/escalas.js) ao carregar.
+            if (!p.escala || p.escala === 'folga') p.escala = 'servico';
+            if (!Array.isArray(p.horasRecentes)) p.horasRecentes = [];
+            delete p.servicoRecente;
+            if (p.tarefeiro && !Array.isArray(p.horas)) {
+                // Tarefeiro antigo: faz o turno inteiro
+                const t = s.turnCount || 0;
+                const ini = (Math.floor(t / 2) % 7) * 24 + (t % 2 === 0 ? 8 : 20);
+                p.horas = Array.from({ length: 12 }, (_, k) => (ini + k) % 168);
+            }
         });
     }
     if (typeof s.pessoaSeq !== 'number') {
@@ -85,6 +95,7 @@ function carregarJogoSalvo() {
         if (state.timerId) clearInterval(state.timerId); // evita dois temporizadores ao carregar durante um turno
         Object.assign(state, JSON.parse(saved));
         aplicarCompatibilidade(state);
+        garantirEscala(); // jogos de antes das escalas semanais
         const retomarTurno = prepararRetomaTurno(state);
         pausaManual = false;
         setAutoFluxo(state.autoAbrirFluxo); // sincroniza preferência persistente

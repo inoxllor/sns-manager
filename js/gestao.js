@@ -7,10 +7,12 @@ function renderizarFormularioAlocacao() {
 
     Object.keys(SECTORS).forEach((secId) => {
         const sec = SECTORS[secId];
-        const alocados = pessoalDoSector(secId);
-        const cheio = alocados.length >= sec.slots;
-        const corRacio = alocados.length === 0 ? 'var(--accent-rose)' : cheio ? 'var(--accent-emerald)' : 'var(--heat-mid)';
-        const elegiveis = state.staff.filter((s) => s.role === sec.papelReq && !s.assignedSector && deServico(s));
+        // Equipa habitual do sector (escala semanal); presentes = quem lá está agora
+        const alocados = equipaDoSector(secId);
+        const presentes = pessoalDoSector(secId).length;
+        const cheio = presentes >= sec.slots;
+        const corRacio = presentes === 0 ? 'var(--accent-rose)' : cheio ? 'var(--accent-emerald)' : 'var(--heat-mid)';
+        const elegiveis = state.staff.filter((s) => s.role === sec.papelReq && !s.assignedSector && s.escala !== 'baixa');
 
         let chips;
         if (alocados.length) {
@@ -19,7 +21,7 @@ function renderizarFormularioAlocacao() {
                     (st) => `
                 <span style="display:inline-flex; align-items:center; gap:6px; background:var(--card-bg); border:1px solid var(--border-highlight); border-radius:20px; padding:3px 8px 3px 4px; font-size:0.72rem;">
                     <span style="width:20px;height:20px;border-radius:50%;overflow:hidden;display:inline-flex;">${gerarPixelAvatarSVG(st.avatarIdx, st.role)}</span>
-                    ${st.name.replace(/^(Dra?\.|Enf\.|Tec\.|Aux\.)\s*/, '')} · ${st.exp}%
+                    ${st.name.replace(/^(Dra?\.|Enf\.|Tec\.|Aux\.)\s*/, '')} · ${st.exp}%${deServico(st) ? ' · 🟢' : ''}
                     <button onclick="removerAlocacao(${st.id})" title="Retirar" style="background:none;color:var(--accent-rose);border:none;padding:0 2px;font-weight:800;cursor:pointer;">✕</button>
                 </span>`,
                 )
@@ -32,9 +34,7 @@ function renderizarFormularioAlocacao() {
         const equipTxt = equips.length ? equips.map((e) => EQUIP_CATALOG[e.tipo].emoji).join(' ') : '—';
 
         let addBox;
-        if (cheio) {
-            addBox = `<div style="font-size:0.7rem; color:var(--text-muted);">Lotação completa (${sec.slots}/${sec.slots})</div>`;
-        } else if (elegiveis.length) {
+        if (elegiveis.length) {
             addBox = `<select onchange="adicionarAlocacao('${secId}', this.value)">
                 <option value="">➕ Adicionar ${sec.papelReq}...</option>
                 ${elegiveis.map((st) => `<option value="${st.id}">${st.name} (${st.spec} · ${st.exp}%${(st.perks || []).map((id) => (PERKS[id] ? ` ${PERKS[id].emoji}` : '')).join('')})</option>`).join('')}
@@ -49,7 +49,7 @@ function renderizarFormularioAlocacao() {
         card.innerHTML = `
             <div style="display:flex; justify-content:space-between; align-items:center;">
                 <span style="font-size:0.85rem; font-weight:700; color:var(--accent-cyan);">${sec.nome}</span>
-                <span style="font-size:0.72rem; font-weight:800; color:${corRacio};">${alocados.length}/${sec.slots} ${sec.papelReq}s</span>
+                <span style="font-size:0.72rem; font-weight:800; color:${corRacio};" title="Presentes agora / lotação · equipa na escala">${presentes}/${sec.slots} agora · equipa ${alocados.length}</span>
             </div>
             <div style="font-size:0.7rem; color:var(--text-muted);">${sec.desc}</div>
             <div style="display:flex; flex-wrap:wrap; gap:6px; align-items:center;">${chips}</div>
@@ -71,16 +71,16 @@ function adicionarAlocacao(sectorId, staffId) {
         mostrarToast(`⚠️ Apenas ${sec.papelReq}s podem ir para este sector!`);
         return;
     }
-    if (!deServico(st)) {
-        mostrarToast(`⚠️ ${st.name} não está de serviço (ver Escala do próximo turno).`);
+    const r = alocarNoSector(st.id, sectorId);
+    if (!r.ok) {
+        mostrarToast(
+            r.motivo === 'baixa'
+                ? `⚠️ ${st.name} está de baixa.`
+                : '⚠️ Sector com lotação completa nas horas do turno dele(a): muda entre turnos.',
+        );
         return;
     }
-    if (pessoalDoSector(sectorId).length >= sec.slots) {
-        mostrarToast('⚠️ Sector com lotação completa!');
-        return;
-    }
-    st.assignedSector = sectorId;
-    mostrarToast(`📌 ${st.name} → ${sec.nome}`);
+    mostrarToast(`📌 ${st.name} → ${sec.nome}${r.reencaixado ? ` · escala: ${horasSemana(st)} h por semana` : ''}`);
     renderizarFormularioAlocacao();
     atualizarUI();
 }
@@ -354,14 +354,23 @@ function decidirNoGabinete(uid, indice) {
 
 // --- ESCALAS E REFORÇOS (ecrã; a lógica está em js/escalas.js) ---
 const NOME_ESTADO_ESCALA = { servico: '🟢 Serviço', folga: '🛌 Folga', baixa: '🤒 Baixa' };
+const DIAS_SEMANA = ['Segunda', 'Terça', 'Quarta', 'Quinta', 'Sexta', 'Sábado', 'Domingo'];
 
 function renderizarEscala() {
     const tabela = document.getElementById('escala-tabela');
     if (!tabela) return;
     const bloqueado = state.shiftRunning;
     document.getElementById('escala-auto').checked = state.escalaAuto;
+    const tarAuto = document.getElementById('tarefeiros-auto');
+    if (tarAuto) tarAuto.checked = state.tarefeirosAuto;
+    const horasBuraco = bloqueado ? 0 : Object.values(buracosDoTurno()).reduce((t, h) => t + h.length, 0);
+    const buraco = horasBuraco
+        ? state.tarefeirosAuto
+            ? ` · inclui tarefeiros para ${horasBuraco} h sem ninguém`
+            : ` · ⚠️ ${horasBuraco} h de sectores sem ninguém`
+        : '';
     document.getElementById('escala-custo').innerText =
-        `Salários previstos: €${custoPrevistoTurno().toLocaleString('pt-PT')}${bloqueado ? ' · turno em curso: escala bloqueada' : ''}`;
+        `Salários previstos no próximo turno: €${custoPrevistoTurno().toLocaleString('pt-PT')}${buraco}${bloqueado ? ' · turno em curso: escala bloqueada' : ''}`;
     // Estratégias (os presets também as mudam)
     const selMed = document.getElementById('escala-medicos');
     if (selMed) selMed.value = state.strategyDoctors;
@@ -393,11 +402,19 @@ function renderizarEscala() {
             : `✅ Ninguém em risco de baixa no fim do ${bloqueado ? '' : 'próximo '}turno.`,
     );
 
+    const hoje = diaDoTurno();
     tabela.innerHTML = state.staff
         .map((p) => {
             const est = estadoEscala(p);
-            const recentes = turnosRecentes(p);
             const extra = !p.tarefeiro && emHorasExtra(p);
+            const semana = p.tarefeiro
+                ? `${p.horas.length} h neste turno`
+                : (p.semana || ['', '', '', '', '', '', ''])
+                      .map(
+                          (c, d) =>
+                              `<span class="escala-dia${d === hoje ? ' escala-hoje' : ''}" title="${DIAS_SEMANA[d]}">${c || '·'}</span>`,
+                      )
+                      .join('');
             let acao = '';
             if (p.tarefeiro)
                 acao = `<button class="btn-secondary" onclick="dispensarTarefeiroUI(${p.id})" ${bloqueado ? 'disabled' : ''}>Dispensar</button>`;
@@ -406,9 +423,9 @@ function renderizarEscala() {
             else if (est === 'folga')
                 acao = `<button class="btn-success" onclick="mudarEscala(${p.id}, 'servico')" ${bloqueado ? 'disabled' : ''}>Pôr de serviço</button>`;
             const estado = p.tarefeiro
-                ? '🧳 Tarefeiro (1 turno)'
+                ? '🧳 Tarefeiro (este turno)'
                 : `${NOME_ESTADO_ESCALA[est]}${est === 'baixa' ? ` (${p.baixaTurnos} t.)` : ''}`;
-            return `<tr><td>${p.name}<br><small>${p.role} · €${p.salary}/turno</small></td><td>${estado}</td><td>${NOME_SECTOR_CURTO[p.assignedSector] || '—'}</td><td>${Math.round(p.fatigue)}%${riscoPorId[p.id] ? `<br><small style="color:var(--accent-rose);">→ ${riscoPorId[p.id].fadiga}% no fim · baixa ${Math.round(riscoPorId[p.id].risco * 100)}%</small>` : ''}</td><td>${p.tarefeiro ? '—' : `${recentes}/${ESCALA.janela}${extra ? ' · <strong style="color:var(--accent-rose);">horas extra</strong>' : ''}`}</td><td>${acao}</td></tr>`;
+            return `<tr><td>${p.name}<br><small>${p.role} · turnos de ${duracaoTurnoDe(p.role)} h · €${(p.salary / 12).toFixed(1)}/h</small></td><td>${estado}</td><td>${NOME_SECTOR_CURTO[p.assignedSector] || '—'}</td><td>${Math.round(p.fatigue)}%${riscoPorId[p.id] ? `<br><small style="color:var(--accent-rose);">→ ${riscoPorId[p.id].fadiga}% no fim · baixa ${Math.round(riscoPorId[p.id].risco * 100)}%</small>` : ''}</td><td>${semana}</td><td>${p.tarefeiro ? '—' : `${horasSemana(p)}/${HORARIO.horasContrato} h${extra ? '<br><strong style="color:var(--accent-rose);">horas extra</strong>' : ''}`}</td><td>${acao}</td></tr>`;
         })
         .join('');
     document.getElementById('escala-tarefeiros').innerHTML = Object.entries(TAREFEIRO.custo)
@@ -462,12 +479,23 @@ function mudarEscala(id, novo) {
     if (definirEscala(id, novo)) {
         renderizarEscala();
         atualizarUI();
-    } else mostrarToast('⚠️ A escala só muda entre turnos.');
+    } else
+        mostrarToast(
+            state.shiftRunning
+                ? '⚠️ A escala só muda entre turnos.'
+                : `⚠️ Não dá: ${HORARIO.horasMaximo} h por semana ou menos de ${HORARIO.descansoMinimo} h de descanso.`,
+        );
 }
 
 function alternarEscalaAuto(ligada) {
     state.escalaAuto = ligada;
-    mostrarToast(ligada ? '🗓️ Escala automática ligada (aplica-se no início de cada turno)' : '🗓️ Escala automática desligada');
+    mostrarToast(ligada ? '🗓️ Escala automática ligada (refaz-se no início de cada semana)' : '🗓️ Escala automática desligada');
+}
+
+function alternarTarefeirosAuto(ligada) {
+    state.tarefeirosAuto = ligada;
+    mostrarToast(ligada ? '🧳 Tarefeiros automáticos ligados' : '🧳 Tarefeiros automáticos desligados: horas sem ninguém ficam vazias');
+    renderizarEscala();
 }
 
 function contratarTarefeiroUI(papel) {
@@ -476,10 +504,7 @@ function contratarTarefeiroUI(papel) {
         mostrarToast('⚠️ Só se contratam tarefeiros entre turnos.');
         return;
     }
-    alocarLivres();
-    mostrarToast(
-        `🧳 ${p.name} contratado para o próximo turno (€${p.salary}) · ${NOME_SECTOR_CURTO[p.assignedSector] || 'sem sector livre'}`,
-    );
+    mostrarToast(`🧳 ${p.name} contratado para o próximo turno (€${p.salary}) · ${NOME_SECTOR_CURTO[p.assignedSector] || 'sem sector'}`);
     renderizarEscala();
     atualizarUI();
 }

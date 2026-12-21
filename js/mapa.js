@@ -660,7 +660,7 @@ function renderizarPainelMapa() {
         <ul class="ed-painel-alertas">${op.alertas.map((a) => `<li class="${a.gravidade === 'grave' ? 'alert-grave' : ''}">${a.texto}</li>`).join('') || '<li class="alert-ok">Sem alertas</li>'}</ul>`;
 
     // Os controlos só se redesenham quando mudam, para não fechar uma lista aberta a meio do turno
-    const elegiveis = state.staff.filter((s) => s.role === sec.papelReq && !s.assignedSector && deServico(s));
+    const elegiveis = state.staff.filter((s) => s.role === sec.papelReq && !s.assignedSector && s.escala !== 'baixa');
     const livres = state.equipment.filter((e) => !e.sector && EQUIP_CATALOG[e.tipo].sectores.includes(sectorId));
     const chave = JSON.stringify([
         sectorId,
@@ -672,11 +672,11 @@ function renderizarPainelMapa() {
     ]);
     if (chave === chavePainelMapa) return;
     chavePainelMapa = chave;
-    const cheio = op.equipa.length >= sec.slots;
+    // A lotação conta por hora: alocarNoSector (js/escalas.js) encaixa a escala nas horas com lugar
     let html = op.equipa.map((p) => `<button class="btn-secondary" onclick="removerAlocacao(${p.id})">Retirar ${p.name}</button>`).join('');
-    if (!cheio && elegiveis.length) {
+    if (elegiveis.length) {
         html += `<label class="ed-painel-campo">Adicionar ${sec.papelReq}<select onchange="adicionarAlocacao('${sectorId}', this.value)"><option value="">Escolher…</option>${elegiveis.map((p) => `<option value="${p.id}">${p.name} · exp ${p.exp}% · fadiga ${Math.round(p.fatigue)}%</option>`).join('')}</select></label>`;
-    } else if (!cheio) html += `<p class="ed-painel-vazio">Sem ${sec.papelReq}s de serviço livres.</p>`;
+    } else html += `<p class="ed-painel-vazio">Sem ${sec.papelReq}s livres (contrata no Mercado).</p>`;
     html += equipDoSector(sectorId)
         .map(
             (e) =>

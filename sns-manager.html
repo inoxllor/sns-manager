@@ -536,18 +536,19 @@ var(--border-highlight); border-radius:10px; padding:15px; display:flex; flex-di
         </div>
         <div class="card" style="margin-top:16px;">
             <div class="card-header">
-                <span>🗓️ Escala do próximo turno</span>
+                <span>🗓️ Escala semanal</span>
                 <span id="escala-custo" style="font-size:0.75rem; color:var(--text-muted);"></span>
             </div>
             <p style="font-size:0.75rem; color:var(--text-muted); margin:0 0 10px;">
-                Só quem está de serviço pode ser alocado e é pago. Mais de 9 turnos de serviço em 14 pagam-se como horas extra (150%).
-                Quem acaba o turno com fadiga acima de 75% pode entrar de baixa. A escala só muda entre turnos.
+                Médicos e técnicos fazem turnos de 12 h (D 08–20, N 20–08); enfermeiros e auxiliares de 8 h (M 08–16, T 16–24, N 00–08).
+                Cada um está no seu sector só nas horas do turno e é pago à hora; acima de 40 h por semana pagam-se horas extra (150%).
+                Quem acaba o turno com fadiga acima de 75% pode entrar de baixa. "Dar folga" e "Pôr de serviço" mudam só o próximo turno.
             </p>
             <p id="previsao-escala" class="previsao-turno"></p>
             <p id="risco-baixa-escala" class="previsao-turno"></p>
             <div class="presets-escala">
                 <label>Preset de escala<select id="preset-escala" onchange="renderizarEscala()"></select></label>
-                <button class="btn-success btn-mini" onclick="aplicarPresetUI()">Aplicar ao próximo turno</button>
+                <button class="btn-success btn-mini" onclick="aplicarPresetUI()">Aplicar à semana</button>
                 <button id="btn-apagar-preset" class="btn-secondary btn-mini" onclick="apagarPresetUI()">Apagar</button>
                 <span id="preset-desc" class="preset-desc"></span>
             </div>
@@ -557,11 +558,15 @@ var(--border-highlight); border-radius:10px; padding:15px; display:flex; flex-di
             </div>
             <label style="display:flex; gap:8px; align-items:center; font-size:0.8rem; margin-bottom:10px;">
                 <input type="checkbox" id="escala-auto" onchange="alternarEscalaAuto(this.checked)">
-                Escala automática: folga a quem chega cansado, sem deixar sectores vazios
+                Escala automática: refaz a escala de toda a equipa no início de cada semana
+            </label>
+            <label style="display:flex; gap:8px; align-items:center; font-size:0.8rem; margin-bottom:10px;">
+                <input type="checkbox" id="tarefeiros-auto" onchange="alternarTarefeirosAuto(this.checked)">
+                Tarefeiros automáticos: cobrem as horas em que um sector não tem ninguém (caros: contrata no Mercado)
             </label>
             <div style="overflow-x:auto;">
                 <table class="ranking-table">
-                    <thead><tr><th>Profissional</th><th>Estado</th><th>Sector</th><th>Fadiga</th><th>Serviço (14 turnos)</th><th></th></tr></thead>
+                    <thead><tr><th>Profissional</th><th>Próximo turno</th><th>Sector</th><th>Fadiga</th><th>Semana (Seg → Dom)</th><th>Horas</th><th></th></tr></thead>
                     <tbody id="escala-tabela"></tbody>
                 </table>
             </div>
