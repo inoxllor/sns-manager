@@ -62,3 +62,8 @@ Lista curta para não voltar a discutir. Acrescentar uma linha por decisão nova
   `config.js`, pesos por cenário) e recordes no `localStorage` (`sns_recordes`, 5 por cenário), fora do jogo gravado.
   Depois o jogo continua em carreira livre. "Novo jogo" passa a recomeçar do zero se já se jogou algum turno.
   Limitação: a semente não é gravada, por isso um cenário carregado a meio deixa de ser reprodutível.
+- 2026-12-21: Dados reais do SNS (`docs/integracao-dados-sns.md`) entram só como calibração histórica offline:
+  ferramenta Node em `tools/` lê a Transparência SNS e grava snapshots versionados em `data/sns/`; o jogo lê esses
+  ficheiros e continua sem rede. O modo Live (tempos de espera em tempo real) fica adiado: o jogo é estático
+  (`file://` e Pages), não pode guardar chaves de API e a fonte TEMS não está validada. Qualquer mudança de
+  afluência por dados reais mostra `npm run simular` antes e depois.

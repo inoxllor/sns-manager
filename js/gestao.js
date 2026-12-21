@@ -238,6 +238,7 @@ function filtrarMercado() {
             })
             .join('');
         const custo = calcularCustoRecrutamento(c);
+        if (custo === null) return; // candidato com dados inválidos (ex.: jogo gravado estragado): não se mostra
         const item = document.createElement('div');
         item.className = 'staff-card market-candidate';
         const afinidade = AFINIDADE_ESPECIALIDADE[c.spec]
