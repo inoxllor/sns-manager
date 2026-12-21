@@ -711,6 +711,7 @@ var(--border-color); border-radius: 10px;
         .kpi { display: flex; flex-direction: column; }
         .kpi-label { font-size: 0.75rem; color: var(--text-muted); }
         .kpi-value { font-family: var(--font-mono); font-size: 1.15rem; font-weight: 600; }
+        .kpi-sub { display: block; margin-top: 2px; color: var(--text-muted); font-size: 0.62rem; line-height: 1.25; }
         .kpi-good { color: var(--ok); }
 
         .app-content { padding: 20px 24px; display: flex; flex-direction: column; gap: 20px; }
