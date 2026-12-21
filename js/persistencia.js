@@ -114,7 +114,7 @@ function carregarJogoSalvo() {
         setAutoFluxo(state.autoAbrirFluxo); // sincroniza preferência persistente
         aplicarPreferenciaAutoFluxo(); // atualiza a checkbox no ecrã
         recalcularCapacidades();
-        mudarTema(state.theme || 'theme-comando');
+        mudarTema(state.theme || 'theme-cyberpunk');
         document.getElementById('main-menu-overlay').style.display = 'none';
         const btnStart = document.getElementById('btn-start');
         if (btnStart) btnStart.disabled = retomarTurno;
