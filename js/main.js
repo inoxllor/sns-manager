@@ -67,11 +67,71 @@ function simularVagaDoentes() {
     mostrarToast('🌊 +30 Doentes em Espera na Admissão!');
 }
 
+// --- SNAPSHOT DO JOGO (exportar e importar JSON; snapshotJogo e lerSnapshot em js/persistencia.js) ---
+function exportarSnapshot() {
+    const dados = snapshotJogo(ultimoRelatorio);
+    const url = URL.createObjectURL(new Blob([JSON.stringify(dados, null, 2)], { type: 'application/json' }));
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `sns-manager-turno-${dados.turno}.json`;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+    mostrarToast('💾 Snapshot exportado.');
+}
+
+// Carrega um snapshot pelo mesmo caminho de um jogo gravado (substitui a gravação atual)
+function importarSnapshot(input) {
+    const ficheiro = input.files[0];
+    if (!ficheiro) return;
+    ficheiro
+        .text()
+        .then((texto) => {
+            const s = lerSnapshot(texto);
+            if (!confirm('Importar este snapshot substitui o jogo gravado. Continuar?')) return;
+            localStorage.setItem('sns_manager_save', JSON.stringify(s));
+            carregarJogoSalvo();
+        })
+        .catch((e) => mostrarToast(`⚠️ ${e.message}`))
+        .finally(() => {
+            input.value = '';
+        });
+}
+
+// --- FERRAMENTAS DE TESTE (separador escondido; aparece com ?testes na morada ou pela ajuda) ---
+function ferramentasTesteVisiveis() {
+    if (new URLSearchParams(location.search).has('testes')) return true;
+    try {
+        return localStorage.getItem('sns_ferramentas_teste') === '1';
+    } catch (e) {
+        return false;
+    }
+}
+
+function prepararFerramentasTeste() {
+    const visivel = ferramentasTesteVisiveis();
+    document.getElementById('nav-testes').hidden = !visivel;
+    setTxt('btn-ferramentas-teste', visivel ? 'Esconder ferramentas de teste' : 'Mostrar ferramentas de teste');
+    if (!visivel && document.getElementById('tab-testes').classList.contains('active')) switchTab('simulacao');
+}
+
+function alternarFerramentasTeste() {
+    try {
+        localStorage.setItem('sns_ferramentas_teste', ferramentasTesteVisiveis() ? '0' : '1');
+    } catch (e) {}
+    prepararFerramentasTeste();
+}
+
 // Inicialização imediata ao carregar a página
 window.onload = () => {
     prepararBotoesCafe();
     inicializarPickerAvatares();
     preencherSelecaoHospital();
     aplicarPreferenciaAutoFluxo();
+    prepararFerramentasTeste();
+    document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && !document.getElementById('relatorio-overlay').hidden) fecharRelatorio();
+    });
     atualizarUI();
 };

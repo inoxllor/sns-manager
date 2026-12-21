@@ -94,6 +94,7 @@ function concluirTurno() {
     mostrarToast(`🏁 Turno finalizado · Saldo ${r.saldoTurno >= 0 ? '+' : ''}€${r.saldoTurno.toLocaleString()}`);
     document.getElementById('btn-start').disabled = false;
     atualizarUI();
+    mostrarRelatorioTurno(r);
 }
 
 // --- PAUSA (botão do cabeçalho e janela de ajuda) ---

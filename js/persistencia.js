@@ -18,6 +18,7 @@ function aplicarCompatibilidade(s) {
     if (!s.turno) s.turno = turnoVazio();
     if (!s.turno.espera) s.turno.espera = turnoVazio().espera;
     if (typeof s.turno.eventosAdversos !== 'number') s.turno.eventosAdversos = 0;
+    if (!s.turno.entradas) s.turno.entradas = turnoVazio().entradas;
     if (typeof s.autoAbrirFluxo !== 'boolean') s.autoAbrirFluxo = false;
     if (!s.gabinete) s.gabinete = { caixa: [], historico: [], seq: 1 };
     if (!Array.isArray(s.modificadores)) s.modificadores = [];
@@ -123,4 +124,29 @@ function aplicarPreferenciaAutoFluxo() {
     } catch (e) {}
     const chk = document.getElementById('chk-auto-fluxo');
     if (chk) chk.checked = !!state.autoAbrirFluxo;
+}
+
+// Snapshot do jogo para relatórios de erros ou para partilhar um desafio: o estado completo
+// (sem o temporizador) e o relatório do último turno, se houver. Devolve um objeto (a interface
+// transforma-o em ficheiro JSON). lerSnapshot() valida-o para voltar a carregar.
+function snapshotJogo(relatorio = null) {
+    return {
+        formato: 'sns-manager-snapshot',
+        versao: 1,
+        criadoEm: new Date().toISOString(),
+        turno: state.turnCount,
+        hospital: state.hospitalName,
+        relatorio,
+        state: JSON.parse(JSON.stringify({ ...state, timerId: null })),
+    };
+}
+
+// Lê o texto de um snapshot e devolve o estado pronto a carregar (com os valores por omissão
+// de aplicarCompatibilidade). Lança um erro se o ficheiro não for um snapshot do jogo.
+function lerSnapshot(texto) {
+    const dados = JSON.parse(texto);
+    if (dados?.formato !== 'sns-manager-snapshot' || !Array.isArray(dados.state?.staff)) {
+        throw new Error('O ficheiro não é um snapshot do SNS Manager.');
+    }
+    return aplicarCompatibilidade(dados.state);
 }

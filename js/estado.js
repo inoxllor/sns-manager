@@ -52,6 +52,7 @@ const state = {
         custos: 0,
         chegadas: 0,
         espera: Object.fromEntries(['triagem', ...SALAS].map((k) => [k, { minutos: 0, saidas: 0 }])),
+        entradas: Object.fromEntries(SALAS.map((k) => [k, 0])),
     },
 
     upgrades: { labFast: false, rxDigital: false, pharmaStock: 100 },

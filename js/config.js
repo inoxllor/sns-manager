@@ -162,6 +162,12 @@ const OPERACAO = {
     fadigaAviso: 70, // fadiga média da equipa do sector acima de 70%: aviso
 };
 
+// --- GARGALO DOMINANTE (cargaDoSector em js/regras.js): carga 1 = sector no limite ---
+const GARGALO = {
+    cargaAviso: 0.75, // a partir de 75% da carga o cartão fica em aviso
+    cargaSemEquipa: 1.5, // sector sem o papel exigido conta como acima do limite
+};
+
 // Obras compráveis no MCDT (mapa tático). mcdt: soma ao fatorMCDT, que acelera o desfecho em todas as salas.
 const OBRAS = {
     labFast: { nome: 'Laboratório rápido', custo: 60000, mcdt: 0.25, desc: 'Análises em metade do tempo' },

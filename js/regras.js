@@ -193,3 +193,58 @@ function comprarObra(id) {
     logConsole(`🏗️ Obra concluída: ${obra.nome} (−€${obra.custo.toLocaleString('pt-PT')}). MCDT mais rápido.`, 'success');
     return true;
 }
+
+// --- GARGALO DOMINANTE (cartão sempre visível na interface) ---
+// Carga de um sector: 1 = no limite. Conta a ocupação da sala, o tempo médio face à meta,
+// a fila da triagem (passos de 15 min para a escoar ao ritmo atual), a fadiga face ao limiar
+// de baixa e a falta de equipa. O fator maior é o que limita o sector.
+function cargaDoSector(sectorId) {
+    const op = estadoOperacional(sectorId);
+    const sec = SECTORS[sectorId];
+    const fatores = [];
+    if (sectorId === 'triagem') {
+        const cap = capacidadeTriagem();
+        fatores.push({ carga: op.atual / cap, texto: `${op.atual} doente(s) na fila, ${cap} triados por 15 min` });
+    } else if (op.max) {
+        fatores.push({ carga: op.ocupacao, texto: `ocupação ${Math.round(op.ocupacao * 100)}% (${op.atual}/${op.max})` });
+    }
+    if (op.tempo !== null && op.meta) fatores.push({ carga: op.tempo / op.meta, texto: `tempo médio ${op.tempo} min (meta ${op.meta})` });
+    if (op.equipa.length) {
+        fatores.push({ carga: op.fadigaMedia / ESCALA.baixaLimiar, texto: `equipa com fadiga média de ${op.fadigaMedia}%` });
+    } else {
+        fatores.push({ carga: GARGALO.cargaSemEquipa, texto: `sem ${sec.papelReq} no sector` });
+    }
+    const pior = fatores.reduce((a, b) => (b.carga > a.carga ? b : a), { carga: 0, texto: 'sem carga' });
+    const carga = Math.round(pior.carga * 100) / 100;
+    return {
+        sectorId,
+        nome: sec.nome,
+        papel: sec.papelReq,
+        equipa: op.equipa.length,
+        carga,
+        motivo: pior.texto,
+        minutosAteCheio: minutosAteEncher(sectorId),
+        gravidade: carga >= 1 ? 'grave' : carga >= GARGALO.cargaAviso ? 'aviso' : null,
+    };
+}
+
+// Minutos até a sala encher ao ritmo líquido deste turno (entradas − saídas por passo de 15 min).
+// 0 se já está cheia; null se não é uma sala, se ainda não há dados ou se a sala está a esvaziar.
+function minutosAteEncher(sectorId) {
+    const room = state.rooms[sectorId];
+    if (!room?.max) return null;
+    if (room.current >= room.max) return 0;
+    const passos = state.shiftMinutes / 15;
+    const entradas = state.turno.entradas?.[sectorId];
+    if (!state.shiftRunning || passos < 1 || entradas === undefined) return null;
+    const liquido = (entradas - state.turno.espera[sectorId].saidas) / passos;
+    if (liquido <= 0) return null;
+    return Math.ceil((room.max - room.current) / liquido) * 15;
+}
+
+// O sector com mais carga entre a triagem e as salas (o MCDT entra só se ficar sem técnico).
+function gargaloDominante() {
+    const ids = ['triagem', ...SALAS];
+    if (!pessoalDoSector('mcdt').length) ids.push('mcdt');
+    return ids.map(cargaDoSector).reduce((a, b) => (b.carga > a.carga ? b : a));
+}

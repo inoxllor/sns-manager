@@ -108,6 +108,23 @@
         </div>
 
         <button class="btn-success" onclick="fecharAjuda()">✔️ Entendido — retomar jogo</button>
+        <button class="btn-secondary" style="margin-top:8px;" onclick="alternarFerramentasTeste()"><span id="btn-ferramentas-teste">Mostrar ferramentas de teste</span></button>
+    </div>
+</div>
+
+<!-- RELATÓRIO DE FECHO DE TURNO (concluirTurno em js/turno.js; conteúdo em js/ui.js) -->
+<div id="relatorio-overlay" class="relatorio-overlay" role="dialog" aria-modal="true" aria-labelledby="relatorio-titulo" hidden>
+    <div class="menu-card relatorio-card">
+        <div class="relatorio-topo">
+            <h1 id="relatorio-titulo">Relatório do turno</h1>
+            <button class="btn-secondary btn-mini" onclick="fecharRelatorio()">✕ Fechar</button>
+        </div>
+        <div id="relatorio-conteudo"></div>
+        <div class="relatorio-acoes">
+            <label class="check-label"><input type="checkbox" id="chk-relatorio-auto" onchange="setRelatorioAuto(this.checked)" checked> Mostrar no fim de cada turno</label>
+            <button class="btn-secondary" onclick="exportarSnapshot()">💾 Exportar turno (JSON)</button>
+            <button class="btn-success" onclick="fecharRelatorio()">Continuar</button>
+        </div>
     </div>
 </div>
 
@@ -144,7 +161,7 @@
             <button class="tab-btn" onclick="switchTab('ranking')">
                 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0z"/></svg>Liga e indicadores
             </button>
-            <button class="tab-btn" onclick="switchTab('testes')">
+            <button id="nav-testes" class="tab-btn" onclick="switchTab('testes')" hidden>
                 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3h6M10 3v6l-5 10h14l-5-10V3"/></svg>Testes
             </button>
         </div>
@@ -190,6 +207,11 @@
                 <div class="kpi"><span class="kpi-label">Altas no turno</span><span id="kpi-altas" class="kpi-value">0</span></div>
             </div>
         </header>
+
+        <!-- Gargalo dominante (gargaloDominante em js/regras.js): sempre visível, abre o mapa tático -->
+        <button id="gargalo-bar" class="gargalo-bar" onclick="switchTab('tactical')" title="Recurso que mais limita a urgência agora. Abre o mapa tático.">
+            <span class="gargalo-label">Gargalo</span><span id="gargalo-texto">—</span>
+        </button>
 
         <div class="app-content">
     <!-- TAB 1: URGÊNCIA AO VIVO -->
@@ -259,6 +281,14 @@
             </div>
 
             <aside class="ops-side">
+                <section id="primeiros-passos" class="card primeiros-passos" hidden>
+                    <div class="card-header"><span>Primeiros passos</span><button class="btn-secondary btn-mini" onclick="fecharPrimeirosPassos()">Fechar</button></div>
+                    <ol>
+                        <li><a href="#" onclick="switchTab('mercado'); return false;">Recrutamento</a>: a equipa inicial chega para o 1.º turno; aqui vês quem podes contratar.</li>
+                        <li><a href="#" onclick="switchTab('alocacao'); return false;">Alocação</a>: cada sala precisa do seu papel (médico na Reanimação, enfermeiros na triagem).</li>
+                        <li><strong>Iniciar turno</strong>: segue a barra <em>Gargalo</em> no topo e, no fim, lê o relatório do turno.</li>
+                    </ol>
+                </section>
                 <section class="card turno-card">
                     <button id="btn-start" onclick="iniciarTurno()">▶ Iniciar turno de 12 horas</button>
                     <p id="previsao-turno" class="previsao-turno"></p>
@@ -422,6 +452,7 @@ var(--border-highlight); border-radius:10px; padding:15px; display:flex; flex-di
             <div class="card-header">
                 <span>📊 Indicadores</span>
                 <span id="indicadores-sub" class="liga-regra"></span>
+                <button id="btn-ultimo-relatorio" class="btn-secondary btn-mini" onclick="abrirRelatorio()" hidden>📋 Relatório do último turno</button>
             </div>
             <div id="indicadores-resumo" class="indicadores-resumo"></div>
             <div id="indicadores-graficos" class="indicadores-graficos"></div>
@@ -564,6 +595,11 @@ var(--border-highlight); border-radius:10px; padding:15px; display:flex; flex-di
                     <button class="btn-secondary" onclick="executarDiagnosticoGeral()">🔍 Executar Teste Global</button>
                     <button class="btn-warning" onclick="simularVagaDoentes()">🌊 Simular Afluência Maciça (+30 Doentes)</button>
                     <button class="btn-danger" onclick="resetarDados()">⚠️ Reiniciar Todos os Dados</button>
+                </div>
+                <div style="display:flex; gap:10px; flex-wrap:wrap; align-items:center;">
+                    <button class="btn-secondary" onclick="exportarSnapshot()">💾 Exportar snapshot (JSON)</button>
+                    <label class="btn-secondary" style="cursor:pointer;">📂 Importar snapshot<input type="file" accept="application/json,.json" onchange="importarSnapshot(this)" hidden></label>
+                    <span style="font-size:0.75rem; color:var(--text-muted);">O snapshot leva o estado completo e o relatório do último turno: útil para relatar erros ou partilhar um desafio.</span>
                 </div>
                 <div style="margin-top:10px;">
                     <strong>Resultados dos Testes:</strong>

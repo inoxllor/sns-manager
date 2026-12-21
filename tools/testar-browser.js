@@ -61,7 +61,8 @@ async function main() {
         if (t === 1) {
             await captura('02-mapa-durante-turno');
             const salas = await page.$$('.ed-room');
-            if (salas.length) {
+            // À velocidade do teste o turno pode fechar antes do clique: o relatório tapa então o mapa
+            if (salas.length && !(await page.isVisible('#relatorio-overlay'))) {
                 await salas[0].click();
                 await page.waitForTimeout(200);
                 await captura('03-mapa-sala-selecionada');
@@ -69,6 +70,10 @@ async function main() {
         }
         await page.waitForFunction(() => !state.shiftRunning, null, { timeout: 60000 });
         console.log(`Turno ${t} concluído: tesouraria €${await page.evaluate(() => state.budget)}`);
+        // O relatório de fecho de turno abre sozinho e tapa o ecrã até ser fechado
+        await page.waitForSelector('#relatorio-overlay:not([hidden])', { timeout: 5000 });
+        if (t === 2) await captura('04-relatorio-do-turno');
+        await page.evaluate(() => fecharRelatorio());
     }
 
     const separadores = ['simulacao', 'gabinete', 'tactical', 'lideranca', 'mercado', 'alocacao', 'ranking', 'testes'];

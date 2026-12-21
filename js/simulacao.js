@@ -13,12 +13,14 @@ function prepararTurno() {
 }
 
 // Contadores de um turno novo. espera: minutos acumulados e saídas por fila (tempos médios por cor).
+// entradas: doentes colocados em cada sala neste turno (ritmo de enchimento, gargaloDominante em js/regras.js).
 function turnoVazio() {
     const espera = {};
     ['triagem', ...SALAS].forEach((k) => {
         espera[k] = { minutos: 0, saidas: 0 };
     });
-    return { altas: 0, internados: 0, criticosPerdidos: 0, eventosAdversos: 0, receita: 0, custos: 0, chegadas: 0, espera };
+    const entradas = Object.fromEntries(SALAS.map((k) => [k, 0]));
+    return { altas: 0, internados: 0, criticosPerdidos: 0, eventosAdversos: 0, receita: 0, custos: 0, chegadas: 0, espera, entradas };
 }
 
 // Tempo médio (minutos) desde a entrada na fila até sair, neste turno: lei de Little
@@ -101,6 +103,7 @@ function processarEntradaDoentes() {
             const sala = ordem[k];
             if (state.rooms[sala].current < state.rooms[sala].max) {
                 state.rooms[sala].current++;
+                if (state.turno.entradas) state.turno.entradas[sala]++;
                 colocado = true;
                 break;
             }

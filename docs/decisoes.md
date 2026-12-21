@@ -38,3 +38,9 @@ Lista curta para não voltar a discutir. Acrescentar uma linha por decisão nova
   A planta apresenta valores agregados do motor (ocupação, capacidade, equipa, fadiga, ritmo e alertas);
   os marcadores animados são apenas representação visual e não constituem registos clínicos individuais.
   O contrato é verificado em `tests/planta.test.js`, incluindo consistência dos sectores e ausência de mutações.
+- 2026-12-21: Clareza (análise por perfis de jogador, 1.º PR). Barra "Gargalo" sob o cabeçalho com o sector de maior
+  carga (`gargaloDominante()` em `js/regras.js`: ocupação, tempo face à meta, fila da triagem, fadiga, falta de equipa;
+  `GARGALO` em `config.js`) e minutos até a sala encher (conta `state.turno.entradas`). Relatório de fecho de turno em
+  janela (receitas, custos, comparação com o turno anterior por `compararComTurnoAnterior()`), desligável. O separador
+  Testes fica escondido: aparece com `?testes` na morada ou pelo botão na Ajuda. Snapshot JSON exportável/importável
+  (`snapshotJogo`/`lerSnapshot`). Sem efeito no equilíbrio (simulação igual antes e depois).
