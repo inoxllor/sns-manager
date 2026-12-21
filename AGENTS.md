@@ -11,7 +11,7 @@ Este ficheiro é a regra comum para Claude, Copilot, OpenCode, Codex, Jules e An
 | `data/pessoal.js` | `STAFF_INICIAL`, `MERCADO_INICIAL` (equipa e candidatos) |
 | `data/equipamentos.js` | `EQUIP_CATALOG` (preço, sectores, efeitos) |
 | `data/eventos.js` | `EVENTOS` aleatórios (probabilidade, texto, `aplicar(state)`) |
-| `data/liga.js` | `LIGA_INICIAL` (hospitais rivais) |
+| `data/hospitais.js` | `HOSPITAIS_SNS` (39 ULS + hospitais em PPP: menu e Liga SNS), diretores rivais |
 | `js/config.js` | `SECTORS`, `SALAS`, `ROOM_BASE`, `ECONOMIA` (números de equilíbrio) |
 | `js/estado.js` | objeto `state` (todo o estado do jogo, é o que se grava) |
 | `js/rng.js` | `aleatorio()`, `definirSemente(n)` |
@@ -21,7 +21,8 @@ Este ficheiro é a regra comum para Claude, Copilot, OpenCode, Codex, Jules e An
 | `js/simulacao.js` | motor sem DOM: `prepararTurno`, `passoSimulacao`, `processarEntradaDoentes`, `processarAtendimento`, `processarFadiga`, `eventosAleatorios`, `fecharTurno`, `simularTurnoCompleto` |
 | `js/persistencia.js` | `salvarJogo`, `carregarJogoSalvo`, `aplicarCompatibilidade`, preferências |
 | `js/turno.js` | temporizador do browser: `iniciarTurno`, `tickSimulacao`, `concluirTurno` |
-| `js/ui.js` | `atualizarUI`, `switchTab`, `logConsole`, `mostrarToast`, avatares, ranking |
+| `js/avatares.js` | avatares em pixel art (traços por hash do índice, roupa por papel) |
+| `js/ui.js` | `atualizarUI`, `switchTab`, `logConsole`, `mostrarToast`, ranking |
 | `js/gestao.js` | ações do jogador: alocação, equipamentos, liderança, mercado, farmácia |
 | `js/mapa.js` | mapa tático animado com planta: salas com alertas, painel de gestão, arrastar profissionais (700 linhas: evitar ler se a tarefa não é o mapa) |
 | `js/main.js` | menu, ajuda, ferramentas de teste no jogo, `window.onload` |

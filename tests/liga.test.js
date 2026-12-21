@@ -80,6 +80,8 @@ test('o prémio do mês aplica-se aos turnos do mês seguinte inteiro', () => {
         j.state.modificadores.some((m) => m.origem === 'liga'),
         'ainda ativo no último turno do mês',
     );
+    // O jogador fica a meio da tabela no segundo mês, para não ganhar um prémio novo
+    j.correr('state.league.forEach((h, i) => { h.pts = h.isPlayer ? 0 : i % 2 ? 999 : -999; })');
     j.correr('simularTurnoCompleto()');
     assert.ok(
         !j.state.modificadores.some((m) => m.origem === 'liga' && m.valor === j.correr('LIGA.premio.receita') && m.turnos > turnos - 1),
@@ -130,4 +132,48 @@ test('jogos gravados antigos: liga continua e rivais ganham perfil', () => {
     assert.equal(s.historico.length, 0);
     assert.equal(s.league[0].perfil.rep, 90);
     assert.equal(s.league[1].perfil, undefined);
+});
+
+test('a lista de hospitais tem as 39 ULS e os hospitais em PPP, sem ids repetidos', () => {
+    const j = carregarJogo();
+    const lista = j.correr('HOSPITAIS_SNS');
+    assert.equal(lista.filter((h) => h.tipo === 'ULS').length, 39);
+    assert.ok(lista.some((h) => h.tipo === 'PPP'));
+    assert.equal(new Set(lista.map((h) => h.id)).size, lista.length);
+    const dimensoes = j.correr('LIGA.dimensoes');
+    for (const h of lista) assert.ok(dimensoes.includes(h.dimensao), `${h.id}: dimensão ${h.dimensao}`);
+});
+
+test('a liga junta o hospital escolhido aos rivais da mesma região', () => {
+    const j = carregarJogo();
+    const h = j.correr("escolherHospital('braga')");
+    assert.equal(j.state.hospitalName, h.nome);
+    const liga = j.state.league;
+    assert.equal(liga.length, j.correr('LIGA.escadaRivais.length') + 1);
+    assert.equal(liga.filter((x) => x.isPlayer).length, 1);
+    assert.equal(liga.find((x) => x.isPlayer).name, 'Hospital de Braga');
+    assert.ok(liga.filter((x) => !x.isPlayer).every((x) => j.correr(`hospitalPorId('${x.id}').regiao`) === 'Norte'));
+    assert.equal(new Set(liga.map((x) => x.id)).size, liga.length);
+});
+
+test('uma região pequena completa a liga com hospitais de outras regiões', () => {
+    const j = carregarJogo();
+    j.correr("escolherHospital('algarve')");
+    assert.equal(j.state.league.length, j.correr('LIGA.escadaRivais.length') + 1);
+    assert.equal(j.correr("montarLiga('algarve').map((h) => h.id).join()"), j.state.league.map((h) => h.id).join());
+});
+
+test('jogo gravado sem hospitalId encontra o hospital pelo nome', () => {
+    const j = carregarJogo();
+    assert.equal(j.correr("aplicarCompatibilidade({ hospitalName: 'Hospital de Faro' }).hospitalId"), 'algarve');
+    assert.equal(j.correr("aplicarCompatibilidade({ hospitalName: 'Outro' }).hospitalId"), 'leziria');
+});
+
+test('as regiões vizinhas existem na lista de hospitais', () => {
+    const j = carregarJogo();
+    const regioes = new Set(j.correr('HOSPITAIS_SNS.map((h) => h.regiao)'));
+    for (const [r, vizinhas] of Object.entries(j.correr('REGIOES_VIZINHAS'))) {
+        assert.ok(regioes.has(r), r);
+        for (const v of vizinhas) assert.ok(regioes.has(v), v);
+    }
 });

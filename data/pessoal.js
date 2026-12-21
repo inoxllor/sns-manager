@@ -1,6 +1,6 @@
 // Dados: equipa inicial e candidatos do mercado de trabalho.
 // Pode ser editado à mão ou por outra IA sem tocar na lógica do jogo.
-// Salários brutos por turno de 12h (valores realistas SNS). avatarIdx: 0 a 32.
+// Salários brutos por turno de 12h (valores realistas SNS). avatarIdx: 0 a NUM_AVATARES - 1 (js/config.js).
 // Cada id tem de ser único entre STAFF_INICIAL e MERCADO_INICIAL.
 const PERKS = {
     decisao_rapida: {

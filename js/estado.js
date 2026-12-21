@@ -7,6 +7,7 @@ const copiar = (lista) => lista.map((o) => ({ ...o }));
 const state = {
     directorName: 'Dr. Henrique Vasconcelos',
     selectedAvatar: 0,
+    hospitalId: HOSPITAL_INICIAL, // id em HOSPITAIS_SNS (data/hospitais.js)
     hospitalName: 'Hospital Distrital de Santarém',
     theme: 'theme-comando',
     autoAbrirFluxo: false,
@@ -55,7 +56,8 @@ const state = {
 
     upgrades: { labFast: false, rxDigital: false, pharmaStock: 100 },
 
-    league: copiar(LIGA_INICIAL),
+    // Tabela da Liga SNS: jogador + rivais da mesma região (montarLiga em js/liga.js)
+    league: [],
     // Liga dinâmica (js/liga.js): mês corrente, turnos já jogados nele e resultados dos meses fechados
     liga: { mes: 1, turnoNoMes: 0, resultados: [] },
     // Indicadores por turno (js/indicadores.js), os últimos INDICADORES.maxHistorico

@@ -1,45 +1,6 @@
-// --- INTERFACE: avatares, temas, separadores, toasts, consola, painel principal e ranking ---
+// --- INTERFACE: temas, separadores, toasts, consola, painel principal e ranking ---
 
-// --- GERADOR DE 33 AVATARES EM PIXEL ART ---
-function gerarPixelAvatarSVG(idx) {
-    const paletasCabelo = ['#4a3728', '#1a1a1a', '#d4a373', '#8d5b4c', '#e76f51', '#2b2d42', '#e9c46a'];
-    const paletasPele = ['#ffdbac', '#f1c27d', '#e0ac69', '#c68642', '#8d5524', '#523318'];
-    const roupas = ['#06b6d4', '#10b981', '#6366f1', '#f43f5e', '#ec4899', '#8b5cf6', '#3b82f6'];
-
-    const hair = paletasCabelo[idx % paletasCabelo.length];
-    const skin = paletasPele[idx % paletasPele.length];
-    const cloth = roupas[idx % roupas.length];
-    const tieneOculos = idx % 3 === 0;
-    const tieneEstetoscopio = idx % 2 === 0;
-
-    return `
-    <svg viewBox="0 0 16 16" width="100%" height="100%" style="image-rendering: pixelated;">
-        <rect width="16" height="16" fill="#111827"/>
-        <rect x="3" y="1" width="10" height="4" fill="${hair}"/>
-        <rect x="4" y="5" width="8" height="6" fill="${skin}"/>
-        <rect x="5" y="7" width="2" height="2" fill="#000"/>
-        <rect x="9" y="7" width="2" height="2" fill="#000"/>
-        ${tieneOculos ? '<rect x="4" y="6" width="8" height="3" fill="none" stroke="#64748b" stroke-width="0.8"/>' : ''}
-        <rect x="2" y="11" width="12" height="5" fill="${cloth}"/>
-        ${tieneEstetoscopio ? '<path d="M5 11 v3 h6 v-3" fill="none" stroke="#f59e0b" stroke-width="0.8"/>' : ''}
-    </svg>`;
-}
-
-function inicializarPickerAvatares() {
-    const picker = document.getElementById('avatar-picker');
-    picker.innerHTML = '';
-    for (let i = 0; i < 33; i++) {
-        const div = document.createElement('div');
-        div.className = `avatar-option ${i === state.selectedAvatar ? 'selected' : ''}`;
-        div.innerHTML = gerarPixelAvatarSVG(i);
-        div.onclick = () => {
-            document.querySelectorAll('.avatar-option').forEach((el) => el.classList.remove('selected'));
-            div.classList.add('selected');
-            state.selectedAvatar = i;
-        };
-        picker.appendChild(div);
-    }
-}
+// Avatares em pixel art: js/avatares.js
 
 // --- GESTÃO DE TEMAS E INTERFACE ---
 function mudarTema(tema) {
@@ -165,7 +126,7 @@ function atualizarUI() {
         const div = document.createElement('div');
         div.className = 'staff-mini';
         div.innerHTML = `
-            <div class="pixel-avatar">${gerarPixelAvatarSVG(s.avatarIdx)}</div>
+            <div class="pixel-avatar">${gerarPixelAvatarSVG(s.avatarIdx, s.role)}</div>
             <div class="staff-mini-info">
                 <div class="staff-mini-name" title="${s.name} · ${s.spec} · exp ${s.exp}%${temAfinidade(s, s.assignedSector) ? ' · especialidade certa para o sector' : ''}${(s.perks || []).map((id) => (PERKS[id] ? ` · ${PERKS[id].emoji} ${PERKS[id].nome}` : '')).join('')}">${s.name}</div>
                 <div class="staff-mini-sub">${s.assignedSector ? NOME_SECTOR_CURTO[s.assignedSector] : { folga: 'Folga', baixa: 'Baixa' }[estadoEscala(s)] || 'Sem sector'} · fadiga ${fadiga}%${temAfinidade(s, s.assignedSector) ? ' · ★' : ''}</div>

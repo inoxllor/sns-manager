@@ -8,10 +8,28 @@ function prepararBotoesCafe() {
     }
 }
 
+// Lista de hospitais do menu inicial (data/hospitais.js), agrupada por região
+function preencherSelecaoHospital() {
+    const select = document.getElementById('select-hospital');
+    select.innerHTML = '';
+    for (const regiao of [...new Set(HOSPITAIS_SNS.map((h) => h.regiao))]) {
+        const grupo = document.createElement('optgroup');
+        grupo.label = regiao;
+        for (const h of HOSPITAIS_SNS.filter((x) => x.regiao === regiao)) {
+            const op = document.createElement('option');
+            op.value = h.id;
+            op.textContent = `${h.nome} (${h.entidade})`;
+            op.selected = h.id === state.hospitalId;
+            grupo.appendChild(op);
+        }
+        select.appendChild(grupo);
+    }
+}
+
 // --- MENU & SALVAGUARDA DE JOGO ---
 function iniciarNovoJogo() {
     state.directorName = document.getElementById('input-director-name').value || 'Dr. Henrique Vasconcelos';
-    state.hospitalName = document.getElementById('select-hospital').value;
+    escolherHospital(document.getElementById('select-hospital').value);
     document.getElementById('main-menu-overlay').style.display = 'none';
     atualizarUI();
     mostrarToast('🚀 Novo Jogo Iniciado com Sucesso!');
@@ -53,6 +71,7 @@ function simularVagaDoentes() {
 window.onload = () => {
     prepararBotoesCafe();
     inicializarPickerAvatares();
+    preencherSelecaoHospital();
     aplicarPreferenciaAutoFluxo();
     atualizarUI();
 };

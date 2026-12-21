@@ -23,18 +23,11 @@
             <label style="font-size:0.8rem; font-weight:700; color:var(--text-muted);">NOME DO DIRECTOR HOSPITALAR:</label>
             <input type="text" id="input-director-name" placeholder="Ex: Dr. Fernando Araújo" value="Dr. Henrique Vasconcelos">
 
-            <label style="font-size:0.8rem; font-weight:700; color:var(--text-muted);">ESCOLHA O SEU AVATAR EM PIXELART (33 OPÇÕES):</label>
+            <label style="font-size:0.8rem; font-weight:700; color:var(--text-muted);">ESCOLHA O SEU AVATAR EM PIXELART:</label>
             <div class="avatar-grid" id="avatar-picker"></div>
 
             <label style="font-size:0.8rem; font-weight:700; color:var(--text-muted);">SELECIONAR UNIDADE HOSPITALAR:</label>
-            <select id="select-hospital">
-                <option value="Hospital Distrital de Santarém">Hospital Distrital de Santarém (ULS Lezíria)</option>
-                <option value="Hospital de Santa Maria (Lisboa)">Hospital de Santa Maria (ULSE Lisboa Norte)</option>
-                <option value="Hospital de São João (Porto)">Hospital de São João (ULSE São João)</option>
-                <option value="Hospital Garcia de Orta (Almada)">Hospital Garcia de Orta (ULS Almada Seixal)</option>
-                <option value="Hospital de Faro">Hospital de Faro (ULS Algarve)</option>
-                <option value="Hospital de Braga">Hospital de Braga (ULS Braga)</option>
-            </select>
+            <select id="select-hospital"></select>
 
             <label style="font-size:0.8rem; font-weight:700; color:var(--text-muted);">TEMA VISUAL INICIAL:</label>
             <select id="select-theme" onchange="mudarTema(this.value)">
@@ -585,7 +578,7 @@ var(--border-highlight); border-radius:10px; padding:15px; display:flex; flex-di
 
 <!-- Ordem importa: dados, depois regras e motor, depois interface. Ver AGENTS.md. -->
 <script src="data/pessoal.js"></script>
-<script src="data/liga.js"></script>
+<script src="data/hospitais.js"></script>
 <script src="data/equipamentos.js"></script>
 <script src="data/eventos.js"></script>
 <script src="data/assuntos.js"></script>
@@ -599,6 +592,7 @@ var(--border-highlight); border-radius:10px; padding:15px; display:flex; flex-di
 <script src="js/indicadores.js"></script>
 <script src="js/simulacao.js"></script>
 <script src="js/persistencia.js"></script>
+<script src="js/avatares.js"></script>
 <script src="js/ui.js"></script>
 <script src="js/graficos.js"></script>
 <script src="js/gestao.js"></script>
