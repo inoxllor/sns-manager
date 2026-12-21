@@ -71,10 +71,10 @@ function passoSimulacao() {
     if (!tempoEsgotado) {
         state.shiftMinutes += 15; // Avança de 15 em 15 minutos simulados
         processarEntradaDoentes();
-        processarMCDT();
         processarCenario();
         eventosAleatorios();
     }
+    processarMCDT();
     processarAtendimento();
     processarRiscoClinico();
     processarInternamento();
