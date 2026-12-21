@@ -668,3 +668,37 @@ button.ed-room{color:inherit;font:inherit;padding:0;cursor:pointer;text-align:le
 .graf-alvo:hover { fill: var(--text-muted); fill-opacity: 0.25; }
 .graf-pos { fill: var(--accent-emerald); }
 .graf-neg { fill: var(--accent-rose); }
+
+/* --- Clareza: gargalo dominante, primeiros passos e relatório de fecho de turno --- */
+.gargalo-bar { display: flex; align-items: center; gap: 10px; width: 100%; padding: 8px 24px; border: 0; border-bottom: 1px solid var(--border-color); border-radius: 0; background: var(--panel-bg); color: var(--text-main); font-size: 0.8rem; text-align: left; cursor: pointer; box-shadow: inset 3px 0 0 var(--accent-emerald); }
+.gargalo-bar:hover { background: var(--card-hover); transform: none; }
+.gargalo-bar.gargalo-aviso { box-shadow: inset 3px 0 0 var(--heat-mid); }
+.gargalo-bar.gargalo-grave { box-shadow: inset 3px 0 0 var(--accent-rose); }
+.gargalo-label { font-family: var(--font-mono); font-size: 0.7rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: var(--text-muted); }
+.gargalo-bar.gargalo-aviso .gargalo-label { color: var(--heat-mid); }
+.gargalo-bar.gargalo-grave .gargalo-label { color: var(--accent-rose); }
+.btn-mini { padding: 4px 10px; font-size: 0.75rem; min-height: 0; }
+.primeiros-passos ol { margin: 0; padding-left: 20px; font-size: 0.8rem; line-height: 1.5; display: grid; gap: 6px; }
+.tab-btn.nav-destaque { box-shadow: inset 3px 0 0 var(--accent-cyan); }
+.relatorio-overlay { position: fixed; inset: 0; z-index: 9997; background: rgba(3, 7, 18, 0.8); backdrop-filter: blur(8px); display: flex; justify-content: center; align-items: center; padding: 20px; }
+.relatorio-card { max-width: 760px; width: 100%; max-height: 90vh; overflow-y: auto; text-align: left; }
+.relatorio-topo { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+.relatorio-topo h1 { margin: 0; text-align: left; }
+.rel-sub { color: var(--text-muted); font-size: 0.8rem; margin: 4px 0 12px; }
+.rel-grelha { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; }
+.rel-tabela { width: 100%; border-collapse: collapse; font-size: 0.8rem; }
+.rel-tabela caption { text-align: left; font-weight: 700; color: var(--accent-cyan); padding-bottom: 4px; }
+.rel-tabela td, .rel-tabela th { padding: 4px 6px; border-bottom: 1px solid var(--border-color); }
+.rel-tabela th { color: var(--text-muted); font-weight: 600; text-align: right; }
+.rel-tabela small { color: var(--text-muted); }
+.rel-num, .rel-var { text-align: right; font-family: var(--font-mono); white-space: nowrap; }
+.rel-total td { font-weight: 700; border-bottom: 0; }
+.rel-cmp { margin-top: 14px; }
+.rel-saldo { font-weight: 700; margin: 12px 0 0; }
+.rel-bom { color: var(--accent-emerald); }
+.rel-mau { color: var(--accent-rose); }
+.rel-avisos { margin: 12px 0 0; padding-left: 18px; font-size: 0.8rem; display: grid; gap: 4px; }
+.relatorio-acoes { display: flex; flex-wrap: wrap; justify-content: flex-end; align-items: center; gap: 10px; margin-top: 16px; }
+.relatorio-acoes .check-label { margin-right: auto; }
+.relatorio-card p { text-align: left; }
+[hidden] { display: none !important; }

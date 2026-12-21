@@ -180,8 +180,10 @@ function atualizarUI() {
             avisos.push(`${sala.toUpperCase()} em sobrelotação`);
     });
     renderizarAlertas(avisos);
+    const gargalo = atualizarGargalo();
+    atualizarPrimeirosPassos();
     if (!avisos.length) {
-        adviceBox.innerHTML = `✅ Operações estáveis. Rácios clínicos dentro dos parâmetros normativos do SNS.`;
+        adviceBox.textContent = `✅ Sem alertas. Recurso mais carregado: ${gargalo}`;
     } else {
         adviceBox.innerHTML =
             `⚠️ <strong style="color:var(--accent-rose);">${avisos.length} alerta(s):</strong> ` + avisos.slice(0, 4).join(' · ');
@@ -329,4 +331,181 @@ function atualizarPrevisao() {
     }
     setTxt('previsao-turno', texto);
     setTxt('previsao-escala', texto);
+}
+
+// --- GARGALO DOMINANTE (barra sob o cabeçalho, em todos os separadores) ---
+// Devolve o texto mostrado, para o reutilizar nas recomendações do mapa.
+function atualizarGargalo() {
+    const g = gargaloDominante();
+    if (g.carga === 0) {
+        const vazio = 'Urgência sem doentes nem pressão. O primeiro gargalo aparece aqui quando o turno começar.';
+        setTxt('gargalo-texto', vazio);
+        const bar = document.getElementById('gargalo-bar');
+        if (bar) bar.className = 'gargalo-bar';
+        return vazio;
+    }
+    let txt = `${g.nome}: ${g.motivo}`;
+    if (g.minutosAteCheio === 0) txt += ' · sala cheia';
+    else if (g.minutosAteCheio !== null && g.minutosAteCheio <= 120) txt += ` · enche dentro de ~${g.minutosAteCheio} min`;
+    txt += ` (carga ${Math.round(g.carga * 100)}%)`;
+    const bar = document.getElementById('gargalo-bar');
+    if (bar) {
+        bar.className = `gargalo-bar${g.gravidade ? ` gargalo-${g.gravidade}` : ''}`;
+        setTxt('gargalo-texto', g.gravidade ? txt : `Sem gargalo crítico. Mais carregado: ${txt}`);
+    }
+    return txt;
+}
+
+// --- PRIMEIROS PASSOS (só antes do 1.º turno; destaca Recrutamento e Alocação no menu) ---
+function primeirosPassosFechados() {
+    try {
+        return localStorage.getItem('sns_primeiros_passos') === 'fechado';
+    } catch (e) {
+        return false;
+    }
+}
+
+function atualizarPrimeirosPassos() {
+    const cartao = document.getElementById('primeiros-passos');
+    if (!cartao) return;
+    const visivel = state.turnCount === 0 && !state.shiftRunning && !primeirosPassosFechados();
+    cartao.hidden = !visivel;
+    for (const id of ['mercado', 'alocacao']) {
+        const btn = document.querySelector(`.tab-btn[onclick="switchTab('${id}')"]`);
+        if (btn) btn.classList.toggle('nav-destaque', visivel);
+    }
+}
+
+function fecharPrimeirosPassos() {
+    try {
+        localStorage.setItem('sns_primeiros_passos', 'fechado');
+    } catch (e) {}
+    atualizarPrimeirosPassos();
+}
+
+// --- RELATÓRIO DE FECHO DE TURNO (receitas, custos e comparação com o turno anterior) ---
+let ultimoRelatorio = null;
+
+function relatorioAuto() {
+    try {
+        return localStorage.getItem('sns_relatorio_auto') !== '0';
+    } catch (e) {
+        return true;
+    }
+}
+
+function setRelatorioAuto(v) {
+    try {
+        localStorage.setItem('sns_relatorio_auto', v ? '1' : '0');
+    } catch (e) {}
+}
+
+// Chamado por concluirTurno() (js/turno.js) com o relatório de fecharTurno()
+function mostrarRelatorioTurno(r) {
+    ultimoRelatorio = r;
+    const btn = document.getElementById('btn-ultimo-relatorio');
+    if (btn) btn.hidden = false;
+    if (relatorioAuto()) abrirRelatorio();
+}
+
+function abrirRelatorio() {
+    if (!ultimoRelatorio) return;
+    document.getElementById('relatorio-conteudo').innerHTML = htmlRelatorio(ultimoRelatorio, compararComTurnoAnterior());
+    document.getElementById('chk-relatorio-auto').checked = relatorioAuto();
+    const ov = document.getElementById('relatorio-overlay');
+    ov.hidden = false;
+    ov.querySelector('.btn-success').focus();
+}
+
+function fecharRelatorio() {
+    document.getElementById('relatorio-overlay').hidden = true;
+}
+
+const euros = (v) => `${v < 0 ? '−' : ''}€${Math.abs(Math.round(v)).toLocaleString('pt-PT')}`;
+
+// Variação face ao turno anterior. melhor: 'mais' (subir é bom), 'menos' (descer é bom) ou null (neutro)
+function htmlVariacao(delta, melhor, formato = (v) => v.toLocaleString('pt-PT')) {
+    if (delta === null || delta === undefined) return '<td class="rel-var">—</td>';
+    if (delta === 0) return '<td class="rel-var">=</td>';
+    const bom = melhor === null ? null : delta > 0 === (melhor === 'mais');
+    const classe = bom === null ? '' : bom ? 'rel-bom' : 'rel-mau';
+    return `<td class="rel-var ${classe}">${delta > 0 ? '+' : '−'}${formato(Math.abs(delta))}</td>`;
+}
+
+function htmlRelatorio(r, cmp) {
+    const ind = r.indicadores;
+    const ant = cmp?.anterior;
+    const d = cmp?.delta || {};
+    const linhaPL = (rotulo, valor, sub = '') =>
+        valor ? `<tr><td>${rotulo}${sub ? ` <small>${sub}</small>` : ''}</td><td class="rel-num">${euros(valor)}</td></tr>` : '';
+    const extras = [
+        r.horasExtra ? `horas extra ${euros(r.horasExtra)}` : '',
+        r.custoTarefeiros ? `tarefeiros ${euros(r.custoTarefeiros)}` : '',
+    ]
+        .filter(Boolean)
+        .join(' · ');
+    const receitas = [
+        linhaPL('Financiamento base', r.receitaBase),
+        linhaPL(`Altas (${ind.altas})`, r.receitaAltas),
+        linhaPL(`Internamentos (${ind.internados})`, r.receitaInt),
+        linhaPL('Bónus de reputação', r.bonusRep),
+    ].join('');
+    const custos = [
+        linhaPL(`Salários (${r.deServico} de serviço)`, r.totalSalarios, extras ? `inclui ${extras}` : ''),
+        linhaPL('Funcionamento', r.custoFuncionamento),
+        linhaPL('Penalização de reputação', r.penalRep),
+        linhaPL(`Multas: críticos perdidos (${ind.criticosPerdidos})`, r.multas),
+        linhaPL(`Eventos adversos (${r.eventosAdversos})`, r.custoEventos),
+    ].join('');
+
+    const valor = (v, fmt = (x) => x.toLocaleString('pt-PT')) => (v === null || v === undefined ? '—' : fmt(v));
+    const min = (t) => (t === null || t === undefined ? '—' : `${t} min`);
+    const linhaCmp = (rotulo, atual, anterior, delta, melhor, fmt) =>
+        `<tr><td>${rotulo}</td><td class="rel-num">${valor(atual, fmt)}</td><td class="rel-num">${ant ? valor(anterior, fmt) : '—'}</td>${htmlVariacao(delta, melhor, fmt)}</tr>`;
+    const tempoCor = (k, nome) => {
+        const t = ind.tempos?.[k];
+        const meta = TEMPO_META[k];
+        const classe = t === null || t === undefined ? '' : t <= meta ? 'rel-bom' : 'rel-mau';
+        return `<tr><td>${nome} <small>meta ${meta} min</small></td><td class="rel-num ${classe}">${min(t)}</td><td class="rel-num">${ant ? min(ant.tempos?.[k]) : '—'}</td>${htmlVariacao(d.tempos?.[k], 'menos', (x) => `${x} min`)}</tr>`;
+    };
+    const comparacao = [
+        linhaCmp('Chegadas', ind.chegadas, ant?.chegadas, d.chegadas, null),
+        linhaCmp('Altas', ind.altas, ant?.altas, d.altas, 'mais'),
+        linhaCmp('Saldo do turno', ind.saldo, ant?.saldo, d.saldo, 'mais', euros),
+        linhaCmp('Reputação', ind.reputacao, ant?.reputacao, d.reputacao, 'mais', (x) => `${x}%`),
+        linhaCmp('Fadiga média (fim do turno)', ind.fadiga, ant?.fadiga, d.fadiga, 'menos', (x) => `${x}%`),
+        linhaCmp('Eventos adversos', ind.erros, ant?.erros, d.erros, 'menos'),
+        linhaCmp('Críticos perdidos', ind.criticosPerdidos, ant?.criticosPerdidos, d.criticosPerdidos, 'menos'),
+        linhaCmp('Posição na Liga', ind.posicao, ant?.posicao, d.posicao, 'menos', (x) => `${x}º`),
+        tempoCor('triagem', 'Espera à entrada'),
+        tempoCor('reanima', '🔴 Reanimação'),
+        tempoCor('laranja', '🟠 Laranjas'),
+        tempoCor('amarelo', '🟡 Amarelos'),
+        tempoCor('verde', '🟢 Verdes'),
+    ].join('');
+
+    const avisos = [];
+    if (r.baixasNovas) avisos.push(`🤒 ${r.baixasNovas} baixa(s) nova(s) por fadiga. Vê a escala em Liderança e escalas.`);
+    if (r.fadigaFimTurno > ESCALA.baixaLimiar)
+        avisos.push(`😴 Fadiga média de ${r.fadigaFimTurno}% no fim do turno: risco de mais baixas.`);
+    if (r.liga) {
+        avisos.push(
+            `🏆 Liga SNS: ${r.liga.pontos >= 0 ? '+' : ''}${r.liga.pontos} pts${r.liga.eficaz ? ' (turno eficaz)' : ''} · ${r.liga.posicao}º lugar`,
+        );
+        if (r.liga.fimDeMes) avisos.push(`🏁 Fim do mês ${r.liga.fimDeMes.mes}: ${r.liga.fimDeMes.posicao}º de ${r.liga.fimDeMes.total}.`);
+    }
+    if (r.assuntosNovos) avisos.push(`📨 ${r.assuntosNovos} assunto(s) novo(s) no Gabinete.`);
+
+    const turnoTipo = r.horaInicio === AFLUENCIA.inicioTurnoDia ? 'dia' : 'noite';
+    return `
+        <p class="rel-sub">Turno ${ind.turno} (${turnoTipo}) · ${ind.chegadas} chegadas · ${ind.altas} altas · ${ind.internados} internamentos</p>
+        <div class="rel-grelha">
+            <table class="rel-tabela"><caption>Receitas</caption>${receitas}<tr class="rel-total"><td>Total</td><td class="rel-num">${euros(r.receitaTotal)}</td></tr></table>
+            <table class="rel-tabela"><caption>Custos</caption>${custos}<tr class="rel-total"><td>Total</td><td class="rel-num">${euros(r.custosTotal)}</td></tr></table>
+        </div>
+        <p class="rel-saldo ${r.saldoTurno >= 0 ? 'rel-bom' : 'rel-mau'}">Saldo do turno: ${r.saldoTurno >= 0 ? '+' : ''}${euros(r.saldoTurno)} · Tesouraria ${euros(ind.tesouraria)}</p>
+        <table class="rel-tabela rel-cmp"><caption>Comparação com o turno anterior</caption>
+            <tr><th></th><th>Este turno</th><th>Anterior</th><th>Variação</th></tr>${comparacao}
+        </table>
+        ${avisos.length ? `<ul class="rel-avisos">${avisos.map((a) => `<li>${a}</li>`).join('')}</ul>` : ''}`;
 }
