@@ -131,3 +131,5 @@ Lista curta para não voltar a discutir. Acrescentar uma linha por decisão nova
   42 turnos): sem gestão −€1 596 → −€1 362; a contratar até 28 +€1 387 → +€1 312.
 
 - 2026-12-21: Fase 3 (desbloqueios progressivos): gestão da moral aos 3 turnos consecutivos sem mortes na Reanimação, olheiros aos 5, internato aos 8 e imprensa aos 10. Uma morte na Reanimação reinicia a sequência; desbloqueios já conquistados são permanentes. A moral base continua a afetar o rendimento desde o início, mas pedidos e conversas só aparecem após desbloquear a gestão da moral. A Liga e os objetivos da tutela mantêm-se ativos desde o início.
+
+- 2026-12-21: Fase 4 (turno vs. meta-gestão): durante o turno, Gabinete, Recrutamento e Liderança/escala ficam indisponíveis; mapa táctico, urgência, alocação e indicadores continuam acessíveis. Ao iniciar o turno, se o jogador estiver numa área de meta-gestão, é encaminhado para o mapa. A consola regista uma vez por turno a causa de alta por sala, decisão de internamento/espera de cama e transferência para UCI; mortes já indicam a causa clínica.
