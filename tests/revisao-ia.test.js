@@ -61,7 +61,6 @@ test('montarPedido usa o formato certo de cada API, com a chave só no cabeçalh
     assert.equal(q.body.messages[0].role, 'system');
 });
 
-
 test('Mistral usa o endpoint oficial compatível com OpenAI e o secret próprio', () => {
     const p = ia.montarPedido(mistral, 'CHAVE', 'sis', 'diff');
     assert.equal(p.url, 'https://api.mistral.ai/v1/chat/completions');
