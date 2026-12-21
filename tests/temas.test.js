@@ -30,9 +30,11 @@ test('Cyberpunk é o tema predefinido e mantém preto, cyan e verde néon', () =
     assert.match(css, /--accent-cyan: #00f0ff/);
     assert.match(css, /--accent-emerald: #39ff14/);
 });
+
 test('os quatro temas adicionais definem superfícies, texto e estados de prioridade', () => {
     for (const tema of ['azul-profundo', 'grafite', 'areia', 'menta']) {
-        const bloco = css.match(new RegExp('body\\.theme-' + tema + ' \\{[\\s\\S]*?\\n\\}'));
+        const padrao = new RegExp('body\\.theme-' + tema + ' \\{[\\s\\S]*?\\n\\}');
+        const bloco = css.match(padrao);
         assert.ok(bloco, 'falta o tema ' + tema);
         assert.match(bloco[0], /--bg-color:/);
         assert.match(bloco[0], /--panel-bg:/);
