@@ -40,6 +40,7 @@ function gerarInterno(id) {
 // Fecho do turno: abre um concurso novo quando chega a altura (as vagas antigas não aceites perdem-se).
 // Devolve o número de internos novos (0 se não houve concurso).
 function processarInternato() {
+    if (!sistemaDesbloqueado('internato')) return 0;
     const t = state.internato;
     if (state.turnCount < t.proximoConcurso) return 0;
     // Ids próprios (a partir de 100 000), para não mexer nos ids nem nos atributos dos candidatos do mercado
@@ -52,6 +53,7 @@ function processarInternato() {
 
 // Aceita um interno da lista do concurso: entra na equipa sem sector, com o internato a contar
 function aceitarInterno(id) {
+    if (!sistemaDesbloqueado('internato')) return { ok: false, motivo: 'bloqueado' };
     const t = state.internato;
     const idx = t.vagas.findIndex((v) => v.id === id);
     if (idx < 0) return { ok: false, motivo: 'indisponivel' };
