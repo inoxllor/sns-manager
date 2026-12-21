@@ -260,6 +260,20 @@ Os IDs abaixo são chaves internas de jogo, estáveis e não devem ser substitu�
 | `litoral-alentejano` | Hospital do Litoral Alentejano (Santiago do Cacém) | ULS Litoral Alentejano | Por validar |
 | `algarve` | Hospital de Faro | ULS Algarve | Por validar |
 
+### Candidatos observados diretamente na vista pública
+
+A amostra pública consultada permite identificar alguns pares entidade/unidade que podem servir de teste inicial. São candidatos observados, não uma validação integral do inventário:
+
+| ID interno | Entidade/unidade apresentada pela fonte | Confiança inicial |
+|---|---|---|
+| `braga` | `Hospital de Braga, E.P.E.` / `H. Braga` | Alta para a unidade; confirmar série histórica |
+| `medio-ave` | `Centro Hospitalar do Médio Ave, E.P.E.` / `H. S. João Deus - Famalicão` | Alta para a unidade; entidade histórica |
+| `nordeste` | `Centro Hospitalar do Nordeste - ULS do Nordeste, E.P.E.` / `U. H. Bragança` | Alta para a unidade; entidade histórica |
+| `sao-joao` | `Centro Hospitalar Universitário de São João, E.P.E.` / `H. São João - Porto` | Alta para a unidade; entidade histórica |
+| `matosinhos` | `Hospital Pedro Hispano - ULS Matosinhos, E.P.E.` / `H. Pedro Hispano` | Alta para a unidade |
+
+A vista pública também demonstra porque não basta fazer join por nome da ULS: a entidade pode aparecer sob denominações anteriores à reorganização e cada unidade pode ter várias linhas de valências.
+
 ### Regras de matching
 
 - Correspondência primária por `entidade_grupo_hospitalar` + `unidade_hospitalar` no dataset de valências.
