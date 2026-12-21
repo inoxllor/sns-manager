@@ -297,7 +297,10 @@ function avisarDesfechoTurno(chave, mensagem, tipo = 'success') {
 }
 
 function registarAlta(sala) {
-    avisarDesfechoTurno(`alta-${sala}`, `🏥 Alta em ${NOME_SALA[sala]}: tratamento concluído, doente estabilizado e sem indicação de internamento.`);
+    avisarDesfechoTurno(
+        `alta-${sala}`,
+        `🏥 Alta em ${NOME_SALA[sala]}: tratamento concluído, doente estabilizado e sem indicação de internamento.`,
+    );
     state.flow.altas++;
     state.turno.altas++;
     state.reputation = Math.min(100, state.reputation + 0.04);
