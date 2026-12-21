@@ -99,4 +99,7 @@ test('contratação descarta perks desconhecidos ou incompatíveis com a profiss
     const resultado = jogo.correr('contratarDoMercado(101)');
     assert.equal(resultado.ok, true);
     assert.deepEqual(Array.from(resultado.profissional.perks), ['decisao_rapida']);
+    jogo.correr("state.market[0] = { id: 777, name: 'Auxiliar de teste', role: 'auxiliar', exp: 70, salary: 90, perks: ['logistica_agil'] }");
+    const auxiliar = jogo.correr('contratarDoMercado(777)');
+    assert.deepEqual(Array.from(auxiliar.profissional.perks), ['logistica_agil']); // mantém perk condicionado ao sector
 });
