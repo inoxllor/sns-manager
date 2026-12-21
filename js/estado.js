@@ -10,7 +10,7 @@ const state = {
     selectedAvatar: 0,
     hospitalId: HOSPITAL_INICIAL, // id em HOSPITAIS_SNS (data/hospitais.js)
     hospitalName: 'Hospital Distrital de Santarém',
-    theme: 'theme-comando',
+    theme: 'theme-cyberpunk',
     autoAbrirFluxo: false,
     budget: 500000,
     reputation: 100,
