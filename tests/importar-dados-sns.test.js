@@ -1,13 +1,7 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 
-const {
-    DATASETS,
-    extrairRegistos,
-    validarDataset,
-    pedirJson,
-    importarDataset,
-} = require('../tools/importar-dados-sns');
+const { DATASETS, extrairRegistos, validarDataset, pedirJson, importarDataset } = require('../tools/importar-dados-sns');
 
 function registoManchester(alteracoes = {}) {
     return {
@@ -66,40 +60,41 @@ test('rejeita contagens negativas ou não inteiras', () => {
 });
 
 test('sinaliza divergência entre componentes e total sem alterar os valores', () => {
-    const resultado = validarDataset('tipos', [{
-        tempo: '2026-09',
-        instituicao: 'Hospital de Teste',
-        urgencias_geral: 10,
-        urgencias_pediatricas: 2,
-        urgencia_obstetricia: 1,
-        urgencia_psiquiatrica: 1,
-        total_urgencias: 99,
-    }]);
+    const resultado = validarDataset('tipos', [
+        {
+            tempo: '2026-09',
+            instituicao: 'Hospital de Teste',
+            urgencias_geral: 10,
+            urgencias_pediatricas: 2,
+            urgencia_obstetricia: 1,
+            urgencia_psiquiatrica: 1,
+            total_urgencias: 99,
+        },
+    ]);
     assert.equal(resultado.valido, true);
     assert.ok(resultado.avisos.some((aviso) => aviso.motivo.includes('difere do total')));
 });
 
 test('valida a presença de campos de valências sem assumir correspondência hospitalar', () => {
-    const resultado = validarDataset('valencias', [{
-        entidade_grupo_hospitalar: 'Entidade',
-        unidade_hospitalar: 'Unidade',
-        localizacao_geografica: null,
-        endereco: null,
-        codigo_postal: null,
-        localidade: null,
-        nome_do_servico_de_urgencia: 'Serviço',
-        tipo_de_urgencia: 'SUB',
-        nome_da_valencia: 'Valência',
-    }]);
+    const resultado = validarDataset('valencias', [
+        {
+            entidade_grupo_hospitalar: 'Entidade',
+            unidade_hospitalar: 'Unidade',
+            localizacao_geografica: null,
+            endereco: null,
+            codigo_postal: null,
+            localidade: null,
+            nome_do_servico_de_urgencia: 'Serviço',
+            tipo_de_urgencia: 'SUB',
+            nome_da_valencia: 'Valência',
+        },
+    ]);
     assert.equal(resultado.valido, true);
     assert.equal(DATASETS.valencias.id, 'caracterizacao-das-valencias-de-urgencia');
 });
 
 test('assinala possíveis duplicados sem eliminar registos', () => {
-    const resultado = validarDataset('manchester', [
-        registoManchester(),
-        registoManchester(),
-    ]);
+    const resultado = validarDataset('manchester', [registoManchester(), registoManchester()]);
     assert.equal(resultado.totalRegistos, 2);
     assert.ok(resultado.avisos.some((aviso) => aviso.motivo.includes('duplicado')));
 });
