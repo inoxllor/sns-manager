@@ -54,11 +54,48 @@ function htmlFicha(p) {
         <h2>Atributos</h2>
         ${htmlAtributos(p, true)}
         <p class="ficha-legenda">Referência ${ATRIBUTOS.referencia}: acima rende mais, abaixo rende menos. ${espera > 0 ? `Próxima formação daqui a ${espera} turno(s).` : 'Formação disponível (uma por semana).'}</p>
+        ${htmlMoral(p)}
         <h2>Evolução</h2>
         <div class="ficha-linha"><span>Potencial por cumprir</span><strong>${estrelas} (${margem} ponto(s))</strong></div>
         <div class="ficha-linha"><span>Próximo ponto</span><span class="ficha-barra"><span style="width:${progresso}%"></span></span><span>${progresso}%</span></div>
         <p class="ficha-legenda">Cada ${ATRIBUTOS.horasPorPonto} h de serviço dão um ponto no atributo mais fraco, até ao potencial.</p>
         ${perks ? `<h2>Vantagens</h2><div class="ficha-perks">${perks}</div>` : ''}`;
+}
+
+// Moral: cor e texto
+function rotuloMoral(m) {
+    if (m >= 75) return { classe: 'nota-alta', texto: 'Motivado(a)' };
+    if (m >= MORAL.pedidoLimiar) return { classe: 'nota-media', texto: 'Satisfeito(a)' };
+    if (m >= MORAL.saidaLimiar) return { classe: 'nota-baixa', texto: 'Desmotivado(a)' };
+    return { classe: 'nota-baixa', texto: 'A pensar em sair' };
+}
+// Pedido ao diretor com as 3 respostas (ficha e gabinete)
+function htmlPedido(p, comNome) {
+    if (!p.pedido) return '';
+    const def = PEDIDOS_PESSOAL[p.pedido.tipo];
+    const restam = p.pedido.prazo - state.turnCount;
+    const nome = comNome ? ` · <a href="#" onclick="abrirFicha(${p.id}); return false;">ver ficha</a>` : '';
+    return `<div class="gabinete-assunto pedido-pessoal">
+        <h4>${def.emoji} ${def.titulo}</h4>
+        <div class="gabinete-meta">moral ${moralDe(p)} · responde em ${restam} turno(s), senão conta como recusa${nome}</div>
+        <p>${textoPedido(p)}</p>
+        <div class="gabinete-opcoes">
+            <button class="btn-success" onclick="responderPedidoUI(${p.id}, 'aceitar')">${def.aceitar}<small>moral +${MORAL.efeitos.aceitar}</small></button>
+            <button class="btn-secondary" onclick="responderPedidoUI(${p.id}, 'conversar')">Conversar<small>pode correr bem (+${MORAL.efeitos.conversarBem}) ou mal (${MORAL.efeitos.conversarMal})</small></button>
+            <button class="btn-secondary" onclick="responderPedidoUI(${p.id}, 'recusar')">Recusar<small>moral ${MORAL.efeitos.recusar}</small></button>
+        </div>
+    </div>`;
+}
+function htmlMoral(p) {
+    const m = moralDe(p);
+    const r = rotuloMoral(m);
+    const { motivos } = alvoMoral(p, { mortes: state.turno.criticosPerdidos, reputacao: state.reputation });
+    const espera = turnosAteConversa(p);
+    return `<h2>Moral</h2>
+        <div class="ficha-linha"><span>${r.texto}</span><span class="ficha-barra"><span style="width:${m}%"></span></span><span class="ficha-nota ${r.classe}">${m}</span></div>
+        <p class="ficha-legenda">${motivos.length ? `Preocupa-o(a): ${motivos.join(', ')}.` : 'Sem queixas de momento.'} Salário €${p.salary}; o mercado paga €${valorMercado(p)}.</p>
+        ${htmlPedido(p, false)}
+        <div class="ficha-acoes"><button class="btn-secondary btn-mini" onclick="elogiarUI(${p.id})" ${espera > 0 ? 'disabled' : ''}>👏 Elogiar o trabalho (+${MORAL.efeitos.elogio})</button>${espera > 0 ? `<span class="ficha-legenda">Nova conversa daqui a ${espera} turno(s).</span>` : ''}</div>`;
 }
 
 function abrirFicha(id) {
@@ -88,6 +125,26 @@ function formarUI(id, nome) {
         return;
     }
     mostrarToast(`🎓 Formação concluída (€${r.custo.toLocaleString('pt-PT')}).`);
+    abrirFicha(id);
+    atualizarUI();
+}
+
+function responderPedidoUI(id, resposta) {
+    const r = responderPedido(id, resposta);
+    if (!r.ok) {
+        mostrarToast(r.motivo === 'lotacao' ? 'O sector está cheio nessas horas: tenta entre turnos.' : 'Não foi possível responder.');
+        return;
+    }
+    const p = state.staff.find((s) => s.id === id);
+    if (resposta === 'conversar') mostrarToast(r.correuBem ? '🤝 A conversa correu bem.' : '😕 A conversa correu mal.');
+    else mostrarToast(resposta === 'aceitar' ? '✅ Pedido aceite.' : '❌ Pedido recusado.');
+    if (fichaAbertaId === id && p) abrirFicha(id);
+    atualizarUI();
+}
+
+function elogiarUI(id) {
+    if (!elogiarProfissional(id).ok) return;
+    mostrarToast('👏 Elogio feito: a moral subiu.');
     abrirFicha(id);
     atualizarUI();
 }

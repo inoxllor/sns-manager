@@ -403,6 +403,8 @@ function fecharTurno() {
     const evolucoes = evoluirProfissionais();
     // Salários de quem esteve de serviço (horas extra e tarefeiros incluídos); baixas novas
     const escala = fecharEscalaDoTurno();
+    // Moral da equipa (js/moral.js): pedidos ao diretor e demissões
+    const moral = processarMoral({ mortes: state.turno.criticosPerdidos, reputacao: rep });
     const totalSalarios = escala.salarios;
     const custoFuncionamento = ECONOMIA.custoEstrutura + (state.turno.altas + state.turno.internados) * ECONOMIA.custoPorDoente;
     const penalRep = rep < 70 ? Math.round((70 - rep) * ECONOMIA.penalizacaoReputacao) : 0;
@@ -440,6 +442,7 @@ function fecharTurno() {
         custoEventos,
         novosCandidatos,
         evolucoes,
+        moral,
         assuntosNovos: gabinete.novos,
         assuntosExpirados: gabinete.expirados,
         receitaBase,

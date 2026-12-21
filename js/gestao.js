@@ -293,9 +293,18 @@ let chaveGabinete = '';
 function renderizarGabinete() {
     const caixa = document.getElementById('gabinete-caixa');
     if (!caixa) return;
-    const chave = JSON.stringify([state.turnCount, state.gabinete.caixa, state.modificadores, state.gabinete.historico.length]);
+    const pedidos = pedidosPendentes();
+    const chave = JSON.stringify([
+        state.turnCount,
+        state.gabinete.caixa,
+        state.modificadores,
+        state.gabinete.historico.length,
+        pedidos.map((p) => p.id),
+    ]);
     if (chave === chaveGabinete) return;
     chaveGabinete = chave;
+    // Pedidos da equipa (moral, js/moral.js): resposta direta ao profissional
+    document.getElementById('gabinete-pedidos').innerHTML = pedidos.map((p) => htmlPedido(p, true)).join('');
     caixa.innerHTML = '';
     if (!state.gabinete.caixa.length)
         caixa.innerHTML = '<p class="gabinete-vazio">Sem assuntos pendentes. Chegam novos no fim de cada turno.</p>';

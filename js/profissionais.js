@@ -87,6 +87,7 @@ function evoluirProfissionais() {
             if (!nome) continue;
             p.atributos[nome]++;
             melhorias.push({ id: p.id, nome: p.name, atributo: nome, valor: p.atributos[nome] });
+            mudarMoral(p, MORAL.efeitos.evolucao);
             logConsole(`📈 ${p.name} melhorou ${ATRIBUTOS.nomes[nome]} para ${p.atributos[nome]}.`, 'success');
         }
     });
@@ -116,6 +117,7 @@ function formarProfissional(staffId, nome) {
     p.atributos[nome]++;
     if (somaAtributos(p) > p.potencial) p.potencial = somaAtributos(p);
     p.ultimaFormacao = state.turnCount;
+    mudarMoral(p, MORAL.efeitos.formacao);
     logConsole(`🎓 ${p.name} fez formação: ${ATRIBUTOS.nomes[nome]} ${p.atributos[nome]} (€${custo}).`, 'success');
     return { ok: true, custo };
 }

@@ -17,7 +17,10 @@ test('com as escalas semanais a fadiga acumula: semana densa de 48 h passa o lim
     const maxFadiga = (semana) => {
         const j = carregarJogo({ semente: 1 });
         const id = j.correr("state.staff.find((s) => s.assignedSector === 'amarelo').id");
-        j.correr(`ESCALA.baixaRiscoPorPonto = 0; state.staff.find((s) => s.id === ${id}).semana = ${JSON.stringify(semana)}`);
+        // sem baixas nem demissões por moral (js/moral.js), para medir só a fadiga
+        j.correr(
+            `ESCALA.baixaRiscoPorPonto = 0; MORAL.saidaTurnos = 999; state.staff.find((s) => s.id === ${id}).semana = ${JSON.stringify(semana)}`,
+        );
         let max = 0;
         for (let t = 0; t < 28; t++) {
             j.simularTurnoCompleto();

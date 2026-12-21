@@ -19,6 +19,7 @@ const FICHEIROS_MOTOR = [
     'js/estado.js',
     'js/rng.js',
     'js/profissionais.js',
+    'js/moral.js',
     'js/regras.js',
     'js/gabinete.js',
     'js/escalas.js',

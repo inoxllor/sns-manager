@@ -8,6 +8,7 @@ function aplicarCompatibilidade(s) {
         s.staff.forEach((p) => {
             if (!Array.isArray(p.perks)) p.perks = [];
             garantirAtributos(p); // atributos de 1 a 20 (js/profissionais.js)
+            garantirMoral(p); // moral e pedidos (js/moral.js)
         });
     }
     if (Array.isArray(s.market)) {

@@ -1095,6 +1095,8 @@ body.theme-contraste .ed-room { background: #000000; }
 .ficha-nota { width: 2em; text-align: right; font-weight: 700; }
 .ficha-linha > span:first-child { width: 150px; flex: none; }
 .ficha-legenda { font-size: 0.78rem; color: var(--text-muted); margin: 4px 0; }
+.ficha-acoes { display: flex; align-items: center; gap: 8px; margin-top: 6px; }
+.ficha-card .gabinete-assunto { margin-top: 8px; }
 .ficha-perks { display: flex; flex-wrap: wrap; gap: 6px; }
 .ficha-perk { font-size: 0.8rem; padding: 2px 8px; border-radius: 10px; background: rgba(127, 127, 127, 0.18); }
 .nota-alta { color: var(--ok); }
