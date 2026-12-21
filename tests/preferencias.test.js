@@ -1,12 +1,32 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { carregarJogo } = require('../tools/carregar-jogo.js');
+const fs = require('node:fs');
+const path = require('node:path');
+const vm = require('node:vm');
+const { carregarJogo, RAIZ } = require('../tools/carregar-jogo.js');
+
+function carregarPreferencias() {
+    const memoria = new Map();
+    const contexto = {
+        localStorage: {
+            getItem: (chave) => (memoria.has(chave) ? memoria.get(chave) : null),
+            setItem: (chave, valor) => memoria.set(chave, String(valor)),
+            removeItem: (chave) => memoria.delete(chave),
+        },
+    };
+
+    vm.createContext(contexto);
+    const ficheiro = path.join(RAIZ, 'js/preferencias.js');
+    vm.runInContext(fs.readFileSync(ficheiro, 'utf8'), contexto, { filename: ficheiro });
+
+    return { contexto, memoria };
+}
 
 test('preferências visuais normalizam valores inválidos', () => {
-    const j = carregarJogo();
+    const { contexto } = carregarPreferencias();
 
     assert.deepEqual(
-        { ...j.correr('normalizarPreferenciasVisuais(null)') },
+        { ...contexto.normalizarPreferenciasVisuais(null) },
         {
             altoContraste: false,
             movimentoReduzido: false,
@@ -15,7 +35,11 @@ test('preferências visuais normalizam valores inválidos', () => {
     );
     assert.deepEqual(
         {
-            ...j.correr('normalizarPreferenciasVisuais({altoContraste:true,movimentoReduzido:1,modoCompacto:"sim"})'),
+            ...contexto.normalizarPreferenciasVisuais({
+                altoContraste: true,
+                movimentoReduzido: 1,
+                modoCompacto: 'sim',
+            }),
         },
         {
             altoContraste: true,
@@ -26,20 +50,23 @@ test('preferências visuais normalizam valores inválidos', () => {
 });
 
 test('preferências persistem fora do estado da partida', () => {
-    const j = carregarJogo();
+    const { contexto, memoria } = carregarPreferencias();
+    const jogo = carregarJogo();
 
-    j.correr('atualizarPreferenciaVisual("altoContraste",true)');
-    j.correr('atualizarPreferenciaVisual("modoCompacto",true)');
+    contexto.atualizarPreferenciaVisual('altoContraste', true);
+    contexto.atualizarPreferenciaVisual('modoCompacto', true);
 
-    assert.equal(j.correr('lerPreferenciasVisuais().altoContraste'), true);
-    assert.equal(j.correr('lerPreferenciasVisuais().modoCompacto'), true);
-    assert.equal(Object.hasOwn(j.state, 'altoContraste'), false);
-    assert.equal(Object.hasOwn(j.state, 'modoCompacto'), false);
+    assert.equal(contexto.lerPreferenciasVisuais().altoContraste, true);
+    assert.equal(contexto.lerPreferenciasVisuais().modoCompacto, true);
+    assert.equal(memoria.has('sns_preferencias_visuais'), true);
+    assert.equal(Object.hasOwn(jogo.state, 'altoContraste'), false);
+    assert.equal(Object.hasOwn(jogo.state, 'modoCompacto'), false);
 });
 
 test('chaves desconhecidas não alteram preferências', () => {
-    const j = carregarJogo();
+    const { contexto } = carregarPreferencias();
 
-    j.correr('atualizarPreferenciaVisual("temaDaPartida",true)');
-    assert.equal(j.correr('lerPreferenciasVisuais().temaDaPartida'), undefined);
+    contexto.atualizarPreferenciaVisual('temaDaPartida', true);
+
+    assert.equal(contexto.lerPreferenciasVisuais().temaDaPartida, undefined);
 });
