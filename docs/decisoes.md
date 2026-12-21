@@ -116,3 +116,9 @@ Lista curta para não voltar a discutir. Acrescentar uma linha por decisão nova
   cada uma aumenta 50% a probabilidade de saírem do mercado. Contrato a termo: no fim renova 12 semanas ao valor de
   mercado se a moral ≥ 50, senão a pessoa sai. Sem gestão o saldo muda só por o mercado gastar números aleatórios de
   outra forma (20 sementes × 42 turnos: −€1 421 → −€1 596, ruído da sequência; a contratar +€1 452 → +€1 387).
+- 2026-12-21: Internato médico (ideia 4, camadas jovens). A cada semana um concurso coloca 2 internos de especialidade
+  (`INTERNATO` em `config.js`, `js/internos.js`, gerados pelo hash do id sem gastar `aleatorio()`): médicos de €150–190
+  por turno, atributos à volta de 8 e 14 a 22 pontos de potencial. Aceitar custa €500. Evoluem ao dobro (60 h = 2 pontos,
+  +3 de experiência por ponto), formação a metade do preço; sem um especialista no mesmo sector nessa hora rendem 70%.
+  Ao fim de 8 semanas passam a especialistas ao valor de mercado (moral ≥ 50) ou vão para outro hospital. Os internos têm
+  ids próprios (a partir de 100 000), por isso sem gestão e a contratar a simulação fica igual.

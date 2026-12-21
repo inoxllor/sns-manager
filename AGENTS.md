@@ -20,6 +20,7 @@ Este ficheiro é a regra comum para Claude, Copilot, OpenCode, Codex, Jules e An
 | `js/profissionais.js` | atributos 1 a 20 dos profissionais (`ATRIBUTOS` em config), evolução com as horas de serviço, formação |
 | `js/moral.js` | moral dos profissionais (`MORAL` em config), pedidos ao diretor, conversas e demissões |
 | `js/mercado.js` | olheiros (`OLHEIROS`), negociação de salário e contrato (`NEGOCIACAO`), ULS rivais, contratos a termo |
+| `js/internos.js` | internato médico (`INTERNATO` em config): concursos semanais, tutoria, fim do internato |
 | `js/gabinete.js` | gabinete do diretor: `gerarAssuntos`, `decidirAssunto`, `modificador` (assuntos em `data/assuntos.js`) |
 | `js/cenarios.js` | cenários: `iniciarCenario`, `processarCenario`, `avancarCenario`, `pontuacaoCenario` |
 | `js/escalas.js` | escalas semanais (`p.semana`, `HORARIO` em config): presença por hora, `gerarEscala`, `encaixarNaEscala`, `alocarNoSector`, salário à hora, horas extra, tarefeiros (automáticos) e baixas |

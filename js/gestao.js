@@ -253,6 +253,7 @@ function filtrarMercado() {
 }
 function renderizarMercado() {
     filtrarMercado();
+    renderizarInternato(); // js/ficha.js
 }
 // --- FARMÁCIA ---
 function reabastecerFarmacia() {

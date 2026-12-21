@@ -287,6 +287,7 @@ const AFINIDADE_ESPECIALIDADE = {
     'Medicina Interna': ['laranja', 'amarelo'],
     'Clínica Geral': ['amarelo', 'verde'],
     Pediatria: ['amarelo', 'verde'],
+    'Medicina Geral e Familiar': ['amarelo', 'verde'],
     Ortopedia: ['amarelo'],
     'Triagem Manchester': ['triagem'],
     Imagiologia: ['mcdt'],
