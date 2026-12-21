@@ -32,6 +32,17 @@ test('jogos antigos recebem uma fila MCDT vazia', () => {
     assert.equal(j.correr('{ const antigo = { upgrades: { uicd: false } }; aplicarCompatibilidade(antigo); antigo.mcdt.fila.length }'), 0);
 });
 
+test('um pedido em espera gera um único alerta após 60 minutos', () => {
+    const j = carregarJogo({ semente: 15 });
+    j.correr("MCDT.probabilidade.verde = 1; solicitarMCDT('verde')");
+    // Mantém a fila sem capacidade de processamento para testar a espera operacional.
+    j.correr("pessoalDoSector = () => []; state.mcdt.emCurso = []; MCDT.limiarAtrasoPassos = 4");
+    for (let i = 0; i < 5; i++) j.correr('processarMCDT()');
+    assert.equal(j.logs.filter((l) => l.msg.includes('MCDT atrasado')).length, 1);
+    assert.equal(j.state.mcdt.fila[0].passosEspera, 5);
+    assert.equal(j.state.mcdt.fila[0].alertaAtraso, true);
+});
+
 test('o circuito externo conclui o exame e disponibiliza o resultado', () => {
     const j = carregarJogo({ semente: 14 });
     j.correr("MCDT.probabilidade.verde = 1; solicitarMCDT('verde')");
