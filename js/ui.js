@@ -8,6 +8,16 @@ function mudarTema(tema) {
     state.theme = tema;
     document.getElementById('select-theme').value = tema;
     document.getElementById('theme-selector-ingame').value = tema;
+    const descricoes = {
+        'theme-comando': 'Sala de Comando: leitura nocturna, contraste moderado e foco nos alertas.',
+        'theme-hospital': 'Hospital: superfície clara, leitura diurna e impressão/partilha.',
+        'theme-retro': 'Retro: tipografia pixel, cores saturadas e contornos marcados.',
+        'theme-cyberpunk': 'Cyberpunk: contraste escuro e acentos néon.',
+        'theme-emerald': 'Esmeralda: verdes profundos e acentos dourados.',
+        'theme-contraste': 'Alto contraste: preto, branco e contornos fortes para acessibilidade.',
+    };
+    const descricao = document.getElementById('theme-description');
+    if (descricao) descricao.textContent = descricoes[tema] || '';
 }
 
 function switchTab(tabId) {

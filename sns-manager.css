@@ -221,6 +221,15 @@ body.theme-retro {
     --pitch-bg: #161238;
 }
 
+/* Retro: aplica a tipografia de jogo a todos os títulos, não apenas ao menu inicial. */
+body.theme-retro h1,
+body.theme-retro h2,
+body.theme-retro h3,
+body.theme-retro .section-head h2 {
+    font-family: var(--font-titulos);
+    letter-spacing: var(--titulos-espacamento);
+}
+
 /* Esmeralda: verde profundo com acento secundário dourado e teal para quebrar a monocromia. */
 body.theme-emerald {
     --bg-color: #022c22;
@@ -1224,4 +1233,48 @@ button.ed-flow-stage:hover, button.ed-flow-stage:focus-visible {
 @media (max-width: 700px) {
     .ed-flow-stage { flex-basis: 96px; min-width: 96px; min-height: 70px; padding: 8px; }
     .ed-flow-label { font-size: .65rem; }
+}
+
+/* Impressão e partilha: o tema Hospital transforma o ecrã ativo numa folha limpa. */
+@media print {
+    body.theme-hospital {
+        background: #ffffff !important;
+        color: #111827 !important;
+        print-color-adjust: exact;
+        -webkit-print-color-adjust: exact;
+    }
+
+    body.theme-hospital .sidebar,
+    body.theme-hospital .topbar,
+    body.theme-hospital .gargalo-bar,
+    body.theme-hospital #toast-container,
+    body.theme-hospital #console-log,
+    body.theme-hospital .speed-group,
+    body.theme-hospital button {
+        display: none !important;
+    }
+
+    body.theme-hospital .app-main,
+    body.theme-hospital .app-content {
+        width: 100% !important;
+        max-width: none !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        overflow: visible !important;
+        background: #ffffff !important;
+    }
+
+    body.theme-hospital .tab-content:not(.active) {
+        display: none !important;
+    }
+
+    body.theme-hospital .tab-content.active,
+    body.theme-hospital .card,
+    body.theme-hospital .room-card {
+        color: #111827 !important;
+        background: #ffffff !important;
+        border-color: #9ca3af !important;
+        box-shadow: none !important;
+        break-inside: avoid;
+    }
 }
