@@ -30,7 +30,7 @@ test('cansaço, horas extra, mortes e salário baixo descem o alvo da moral', ()
 
 test('moral baixa gera um pedido; sem resposta no prazo conta como recusa', () => {
     const j = carregarJogo();
-    j.correr(`state.turnCount = 10; ${P(2)}.moral = 30; ${P(2)}.salary = 200`);
+    j.correr(`state.progressao.desbloqueados.push('moral'); state.turnCount = 10; ${P(2)}.moral = 30; ${P(2)}.salary = 200`);
     const r = j.correr('processarMoral({ mortes: 0, reputacao: 90 })');
     assert.deepEqual([...r.pedidos], [j.correr(`${P(2)}.name`)]);
     assert.equal(j.correr(`${P(2)}.pedido.tipo`), 'aumento');
@@ -58,7 +58,7 @@ test('aceitar um aumento paga mais e sobe a moral; recusar desce', () => {
 
 test('pedido de menos horas tira um turno da semana; de sector muda a pessoa', () => {
     const j = carregarJogo();
-    j.correr('garantirEscala()');
+    j.correr("state.progressao.desbloqueados.push('moral'); garantirEscala()");
     const antes = j.correr(`horasSemana(${P(4)})`);
     j.correr(`${P(4)}.pedido = { tipo: 'horario', chegada: 0, prazo: 4 }; responderPedido(4, 'aceitar')`);
     assert.ok(j.correr(`horasSemana(${P(4)})`) < antes);
@@ -72,6 +72,7 @@ test('pedido de menos horas tira um turno da semana; de sector muda a pessoa', (
 
 test('conversar dá um resultado sorteado; elogiar só uma vez por semana', () => {
     const j = carregarJogo();
+    j.correr("state.progressao.desbloqueados.push('moral')");
     j.correr(`${P(5)}.moral = 50; ${P(5)}.pedido = { tipo: 'aumento', salario: 300, chegada: 0, prazo: 4 }`);
     const r = j.correr(`responderPedido(5, 'conversar')`);
     assert.equal(j.correr(`${P(5)}.moral`), r.correuBem ? 60 : 44);
