@@ -60,6 +60,7 @@ const state = {
     // Pedidos MCDT agregados por sala (sem identidade clínica individual).
     mcdt: {
         proximoId: 1,
+        avaliados: 0,
         fila: [],
         emCurso: [],
         aguardam: { reanima: 0, laranja: 0, amarelo: 0, verde: 0 },
