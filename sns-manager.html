@@ -193,6 +193,15 @@
         </div>
 
         <div class="sidebar-footer">
+            <div class="font-size-control" role="group" aria-label="Tamanho do texto">
+                <span class="sidebar-label" id="font-size-label">Tamanho do texto</span>
+                <div class="font-size-buttons">
+                    <button class="btn-secondary" type="button" onclick="ajustarTamanhoLetra(-1)" aria-label="Diminuir tamanho do texto" title="Diminuir texto">A−</button>
+                    <button class="btn-secondary" type="button" onclick="definirTamanhoLetra(100)" aria-label="Tamanho normal do texto" title="Tamanho normal" id="font-size-reset">A</button>
+                    <button class="btn-secondary" type="button" onclick="ajustarTamanhoLetra(1)" aria-label="Aumentar tamanho do texto" title="Aumentar texto">A+</button>
+                    <span id="font-size-value" class="font-size-value" aria-live="polite">100%</span>
+                </div>
+            </div>
             <label class="sidebar-label" for="theme-selector-ingame">Tema</label>
             <select id="theme-selector-ingame" onchange="mudarTema(this.value)">
                 <option value="theme-comando">Sala de Comando</option>
@@ -717,6 +726,32 @@ var(--border-highlight); border-radius:10px; padding:15px; display:flex; flex-di
 <script src="js/turno.js"></script>
 <script src="js/mapa.js"></script>
 <script src="js/main.js"></script>
+<script>
+    // Preferência de acessibilidade independente do estado da partida.
+    (function () {
+        const niveis = [90, 100, 110, 125, 140];
+        let tamanho = 100;
+        try {
+            const guardado = Number(localStorage.getItem('sns_tamanho_letra'));
+            if (niveis.includes(guardado)) tamanho = guardado;
+        } catch (e) {}
+        window.definirTamanhoLetra = function (valor) {
+            tamanho = niveis.reduce((anterior, atual) =>
+                Math.abs(atual - valor) < Math.abs(anterior - valor) ? atual : anterior, niveis[0]);
+            document.documentElement.style.fontSize = tamanho + '%';
+            const indicador = document.getElementById('font-size-value');
+            if (indicador) indicador.textContent = tamanho + '%';
+            const reset = document.getElementById('font-size-reset');
+            if (reset) reset.setAttribute('aria-pressed', String(tamanho === 100));
+            try { localStorage.setItem('sns_tamanho_letra', String(tamanho)); } catch (e) {}
+        };
+        window.ajustarTamanhoLetra = function (passo) {
+            const indice = niveis.indexOf(tamanho);
+            window.definirTamanhoLetra(niveis[Math.max(0, Math.min(niveis.length - 1, indice + passo))]);
+        };
+        window.definirTamanhoLetra(tamanho);
+    })();
+</script>
 </body>
 </html>
 
