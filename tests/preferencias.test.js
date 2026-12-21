@@ -59,8 +59,8 @@ test('preferências persistem fora do estado da partida', () => {
     assert.equal(contexto.lerPreferenciasVisuais().altoContraste, true);
     assert.equal(contexto.lerPreferenciasVisuais().modoCompacto, true);
     assert.equal(memoria.has('sns_preferencias_visuais'), true);
-    assert.equal(Object.hasOwn(jogo.state, 'altoContraste'), false);
-    assert.equal(Object.hasOwn(jogo.state, 'modoCompacto'), false);
+    assert.equal(Object.prototype.hasOwnProperty.call(jogo.state, 'altoContraste'), false);
+    assert.equal(Object.prototype.hasOwnProperty.call(jogo.state, 'modoCompacto'), false);
 });
 
 test('chaves desconhecidas não alteram preferências', () => {
