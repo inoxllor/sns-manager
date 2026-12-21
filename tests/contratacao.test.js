@@ -67,7 +67,10 @@ test('contratar remove o candidato, desconta o custo e prepara-o para a escala',
     const resultado = jogo.correr('contratarDoMercado(101)');
     assert.equal(resultado.ok, true);
     assert.equal(jogo.state.budget, saldo - custo);
-    assert.equal(jogo.state.market.some((p) => p.id === 101), false);
+    assert.equal(
+        jogo.state.market.some((p) => p.id === 101),
+        false,
+    );
     const contratado = jogo.state.staff.find((p) => p.id === 101);
     assert.ok(contratado);
     assert.equal(contratado.assignedSector, null);
@@ -84,8 +87,14 @@ test('contratação sem orçamento ou com candidato inexistente não altera o es
     const semSaldo = jogo.correr('contratarDoMercado(101)');
     assert.equal(semSaldo.ok, false);
     assert.equal(semSaldo.motivo, 'orcamento_insuficiente');
-    assert.equal(jogo.state.market.some((p) => p.id === 101), true);
-    assert.equal(jogo.state.staff.some((p) => p.id === 101), false);
+    assert.equal(
+        jogo.state.market.some((p) => p.id === 101),
+        true,
+    );
+    assert.equal(
+        jogo.state.staff.some((p) => p.id === 101),
+        false,
+    );
     const inexistente = jogo.correr('contratarDoMercado(99999)');
     assert.equal(inexistente.ok, false);
     assert.equal(inexistente.motivo, 'candidato_indisponivel');
@@ -99,7 +108,9 @@ test('contratação descarta perks desconhecidos ou incompatíveis com a profiss
     const resultado = jogo.correr('contratarDoMercado(101)');
     assert.equal(resultado.ok, true);
     assert.deepEqual(Array.from(resultado.profissional.perks), ['decisao_rapida']);
-    jogo.correr("state.market[0] = { id: 777, name: 'Auxiliar de teste', role: 'auxiliar', exp: 70, salary: 90, perks: ['logistica_agil'] }");
+    jogo.correr(
+        "state.market[0] = { id: 777, name: 'Auxiliar de teste', role: 'auxiliar', exp: 70, salary: 90, perks: ['logistica_agil'] }",
+    );
     const auxiliar = jogo.correr('contratarDoMercado(777)');
     assert.deepEqual(Array.from(auxiliar.profissional.perks), ['logistica_agil']); // mantém perk condicionado ao sector
 });
