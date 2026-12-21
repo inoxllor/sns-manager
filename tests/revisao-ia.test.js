@@ -162,6 +162,18 @@ test('consultar não repete erros definitivos (ex.: chave inválida)', async () 
     assert.match(r.texto, /401/);
 });
 
+test('sem texto na resposta, o aviso explica o finish_reason', async () => {
+    const antes = process.env.GROQ_API_KEY;
+    process.env.GROQ_API_KEY = 'teste';
+    const r = await ia.consultar(groq, 's', 'c', async () =>
+        respostaHttp(200, { choices: [{ finish_reason: 'length', message: { content: '' } }] }),
+    );
+    if (antes === undefined) delete process.env.GROQ_API_KEY;
+    else process.env.GROQ_API_KEY = antes;
+    assert.equal(r.ok, false);
+    assert.match(r.texto, /fim: length/);
+});
+
 test('com o diff cortado, a IA é avisada para não acusar o que não vê', () => {
     assert.match(ia.instrucoes('', true, true), /diff foi cortado/);
     assert.doesNotMatch(ia.instrucoes('', true, false), /diff foi cortado/);
