@@ -22,6 +22,7 @@ function aplicarCompatibilidade(s) {
     if (!s.turno) s.turno = turnoVazio();
     if (!s.turno.espera) s.turno.espera = turnoVazio().espera;
     if (typeof s.turno.eventosAdversos !== 'number') s.turno.eventosAdversos = 0;
+    if (typeof s.turno.pausaInteligenteDisparada !== 'boolean') s.turno.pausaInteligenteDisparada = false;
     if (!s.turno.entradas) s.turno.entradas = turnoVazio().entradas;
     if (!s.turno.espera.cama) s.turno.espera.cama = { minutos: 0, saidas: 0 };
     if (!s.internamento) s.internamento = { aguardam: { laranja: 0, amarelo: 0, verde: 0 } };
