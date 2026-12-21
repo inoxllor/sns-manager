@@ -15,6 +15,7 @@ test('sem observação os atributos vêem-se num intervalo que contém o valor r
             assert.ok(max - min >= 3);
         }
     }
+    j.correr("state.progressao.desbloqueados.push('olheiros')");
     const id = j.state.market[0].id;
     const orc = j.state.budget;
     assert.equal(j.correr(`observarCandidato(${id}).ok`), true);
