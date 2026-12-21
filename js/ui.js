@@ -78,7 +78,10 @@ function atualizarUI() {
     const progresso = document.getElementById('shift-progress-fill');
     if (progresso) progresso.style.width = `${Math.min(100, (state.shiftMinutes / state.shiftDuration) * 100)}%`;
     setTxt('kpi-altas', state.turno.altas);
-    setTxt('progressao-resumo', `Progressão: ${state.progressao.turnosSeguros}/${PROGRESSAO.desbloqueios.imprensa} turnos seguros · ${state.progressao.desbloqueados.length}/4 sistemas desbloqueados`);
+    setTxt(
+        'progressao-resumo',
+        `Progressão: ${state.progressao.turnosSeguros}/${PROGRESSAO.desbloqueios.imprensa} turnos seguros · ${state.progressao.desbloqueados.length}/4 sistemas desbloqueados`,
+    );
     // Posição na liga no cabeçalho (antes só mudava ao abrir o separador Liga)
     setTxt('ranking-pos-val', `${posicaoJogador()}º`);
     atualizarPrevisao();
