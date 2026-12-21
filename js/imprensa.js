@@ -36,6 +36,7 @@ function aplicarEfeitosImprensa(ef) {
 
 // Fecho do turno. Devolve { noticia, conferenciaExpirada }.
 function processarImprensa(ctx) {
+    if (!sistemaDesbloqueado('imprensa')) return { noticia: null, conferenciaExpirada: false, bloqueada: true };
     const im = state.imprensa;
     const r = { noticia: null, conferenciaExpirada: false };
     if (im.conferencia && state.turnCount >= im.conferencia.prazo) {
@@ -69,6 +70,7 @@ function processarImprensa(ctx) {
 
 // Resposta do diretor na conferência de imprensa (índice em NOTICIAS[tipo].respostas)
 function responderImprensa(indice) {
+    if (!sistemaDesbloqueado('imprensa')) return { ok: false, motivo: 'bloqueado' };
     const c = state.imprensa.conferencia;
     if (!c) return { ok: false, motivo: 'sem_conferencia' };
     const resposta = NOTICIAS[c.tipo].respostas[indice];
