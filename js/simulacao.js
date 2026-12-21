@@ -30,6 +30,7 @@ function turnoVazio() {
         custos: 0,
         chegadas: 0,
         pausaInteligenteDisparada: false,
+        desfechosAvisados: {},
         espera,
         entradas,
     };
@@ -127,6 +128,9 @@ function processarInternamento() {
             saidos++;
         }
     }
+    if (saidos > 0) {
+        avisarDesfechoTurno('cama-transferida', `🛏️ Vaga de internamento libertada: ${saidos} doente(s) transferido(s), maca(s) libertada(s).`);
+    }
     return saidos;
 }
 
@@ -205,6 +209,11 @@ function processarAtendimento() {
             if (aleatorio() < pErro) registarEventoAdverso(sala);
             const pInt = sala === 'reanima' ? 0.45 : sala === 'laranja' ? 0.22 : sala === 'amarelo' ? 0.08 : 0.01;
             if (aleatorio() < pInt) {
+                if (sala === 'reanima') {
+                    avisarDesfechoTurno('internamento-reanima', '🏥 Reanimação: decisão de internamento, transferência para a UCI.');
+                } else if (INTERNAMENTO.salas.includes(sala)) {
+                    avisarDesfechoTurno(`internamento-${sala}`, `🛏️ ${NOME_SALA[sala]}: decisão de internamento; aguarda vaga e ocupa uma maca até à transferência.`, 'warn');
+                }
                 state.flow.internados++;
                 state.turno.internados++;
                 // Fica na maca à espera de cama (exceto Reanimação, que segue para a UCI)
@@ -273,7 +282,15 @@ function registarMortes(n, onde) {
     logConsole(`❌ ${n === 1 ? 'Um doente morreu' : `${n} doentes morreram`} ${onde}.`, 'alert');
 }
 
+function avisarDesfechoTurno(chave, mensagem, tipo = 'success') {
+    if (!state.turno.desfechosAvisados) state.turno.desfechosAvisados = {};
+    if (state.turno.desfechosAvisados[chave]) return;
+    state.turno.desfechosAvisados[chave] = true;
+    logConsole(mensagem, tipo);
+}
+
 function registarAlta(sala) {
+    avisarDesfechoTurno(`alta-${sala}`, `🏥 Alta em ${NOME_SALA[sala]}: tratamento concluído, doente estabilizado e sem indicação de internamento.`);
     state.flow.altas++;
     state.turno.altas++;
     state.reputation = Math.min(100, state.reputation + 0.04);
