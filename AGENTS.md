@@ -83,10 +83,13 @@ O Claude é o gestor responsável; Gemini e Groq dão revisão técnica compleme
 | **Claude** | Arquitetura, motor de simulação, equilíbrio económico, propostas técnicas, divisão do trabalho em PRs e revisão final antes do auto-merge. |
 | **Gemini** (Actions) | Revê o diff inteiro de cada PR e deixa um comentário (aceita muito contexto). |
 | **Groq** (Actions) | Parecer rápido no mesmo comentário (só o início do diff; quota grátis pequena). |
+| **ChatGPT** (conta do RG) | Auditoria e importação de dados reais do SNS (`docs/`, `tools/`, `data/sns/`), testes de contrato e documentação. Mudanças no motor ou no equilíbrio só com especificação do Claude. Abre PRs normais, com auto-merge. |
 | **OpenCode + Gemini** (PC do RG) | Tarefas simples e bem delimitadas: dados em `data/`, textos, eventos, CSS, testes simples e documentação a partir das especificações do Claude. Abre PRs normais. |
 
 Regras comuns:
 
+- **Uma área de cada vez.** Antes de começar, ver os PRs abertos: se um PR aberto já mexe num ficheiro do motor
+  ou em `js/mapa.js`, espera-se que entre (ou combina-se no PR) em vez de abrir outro em paralelo.
 - **O CI decide sempre.** Um PR só entra se os testes, o Biome e a simulação passarem, venha de que IA vier.
 - A revisão por IA (`.github/workflows/revisao-pr.yml`) só aconselha: um comentário por PR, atualizado
   a cada push. Não é check obrigatório, não bloqueia o merge e não altera código.
