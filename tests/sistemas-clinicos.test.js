@@ -5,8 +5,8 @@ const { carregarJogo } = require('../tools/carregar-jogo.js');
 
 test('a fadiga reduz progressivamente a qualidade clínica a partir do limiar', () => {
     const j = carregarJogo();
-    assert.equal(j.correr("fatorFadiga({ fatigue: 0 })"), 1);
-    assert.equal(j.correr("fatorFadiga({ fatigue: FADIGA.limiarDesempenho })"), 1);
+    assert.equal(j.correr('fatorFadiga({ fatigue: 0 })'), 1);
+    assert.equal(j.correr('fatorFadiga({ fatigue: FADIGA.limiarDesempenho })'), 1);
     assert.equal(j.correr('fatorFadiga({ fatigue: 100 })'), j.correr('1 - FADIGA.perdaMaxima'));
     assert.ok(j.correr('fatorFadiga({ fatigue: 75 })') < 1);
 });
@@ -57,6 +57,6 @@ test('Laboratório rápido e Radiologia digital acrescentam os seus efeitos pró
 
 test('a recuperação em serviço reduz fadiga e respeita o limite inferior', () => {
     const j = carregarJogo();
-    j.correr("state.staff.forEach((s) => { s.assignedSector = null; s.fatigue = 0.1; }); processarFadiga()");
+    j.correr('state.staff.forEach((s) => { s.assignedSector = null; s.fatigue = 0.1; }); processarFadiga()');
     assert.ok(j.state.staff.every((s) => s.fatigue === 0));
 });
