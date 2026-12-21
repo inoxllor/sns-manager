@@ -79,6 +79,7 @@ O Claude é o gestor responsável; as IAs grátis poupam tokens e dão segunda o
 |---|---|
 | **Claude** | Arquitetura, motor de simulação, equilíbrio económico, propostas técnicas, divisão do trabalho em PRs e revisão final antes do auto-merge. |
 | **Gemini** (Actions) | Revê o diff inteiro de cada PR e deixa um comentário (aceita muito contexto). |
+| **Mistral** (Actions) | Segunda revisão independente de cada PR, usando `MISTRAL_API_KEY`. |
 | **Groq** (Actions) | Parecer rápido no mesmo comentário (só o início do diff; quota grátis pequena). |
 | **OpenRouter** (Actions) | Terceira opinião no mesmo comentário, com um modelo grátis escolhido pelo router `openrouter/free`. |
 | **OpenCode + Gemini** (PC do RG) | Tarefas simples e bem delimitadas: dados em `data/`, textos, eventos, CSS, testes simples e documentação a partir das especificações do Claude. Abre PRs normais. |
