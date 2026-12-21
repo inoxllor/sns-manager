@@ -9,6 +9,7 @@ function aplicarCompatibilidade(s) {
             if (!Array.isArray(p.perks)) p.perks = [];
             garantirAtributos(p); // atributos de 1 a 20 (js/profissionais.js)
             garantirMoral(p); // moral e pedidos (js/moral.js)
+            if (p.contratoAte === undefined) p.contratoAte = null; // sem termo (js/mercado.js)
         });
     }
     if (Array.isArray(s.market)) {

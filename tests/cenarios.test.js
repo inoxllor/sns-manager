@@ -26,7 +26,9 @@ test('um cenário aplica os modificadores durante os seus turnos e acaba com pon
         assert.equal(r.cenario.jogados, t);
         assert.equal(r.cenario.terminado, t === turnos);
     }
-    assert.ok(r.cenario.pontuacao.total > 0);
+    // A pontuação nunca é negativa; sem gestão pode ficar a 0 (depende da sorte da semente)
+    assert.ok(r.cenario.pontuacao.total >= 0);
+    assert.ok(r.cenario.pontuacao.parcelas.altas > 0);
     assert.equal(j.correr("state.modificadores.filter((m) => m.origem === 'cenario').length"), 0);
     // Depois do fim, o jogo continua em carreira livre
     assert.equal(j.simularTurnoCompleto().cenario, null);

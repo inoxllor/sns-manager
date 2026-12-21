@@ -21,10 +21,11 @@ function calcularCustoRecrutamento(p) {
     return Math.round(p.salary * 3 + p.exp * 10);
 }
 // Contrata um candidato sem o alocar automaticamente. Devolve um resultado explícito para a interface.
-function contratarDoMercado(id) {
+// acordo (opcional, negociado em js/mercado.js): { salario, contrato }; sem acordo, salário pedido e sem termo.
+function contratarDoMercado(id, acordo = null) {
     const indice = state.market.findIndex((c) => c.id === id);
     if (indice < 0) return { ok: false, motivo: 'candidato_indisponivel' };
-    const candidato = state.market[indice];
+    const candidato = acordo ? { ...state.market[indice], salary: acordo.salario } : state.market[indice];
     const custo = calcularCustoRecrutamento(candidato);
     if (custo === null) return { ok: false, motivo: 'dados_invalidos' };
     if (state.budget < custo) return { ok: false, motivo: 'orcamento_insuficiente', custo };
@@ -41,7 +42,12 @@ function contratarDoMercado(id) {
         escala: 'servico',
         semana: null, // entra na escala quando for alocado a um sector (alocarNoSector)
         horasRecentes: [],
+        contratoAte: null, // sem termo; a termo: turno em que acaba (js/mercado.js)
     };
+    delete contratado.observado;
+    delete contratado.rejeicoes;
+    const tipo = acordo && NEGOCIACAO.contratos[acordo.contrato];
+    if (tipo?.semanas) contratado.contratoAte = state.turnCount + tipo.semanas * ESCALA.janela;
     state.budget -= custo;
     state.market.splice(indice, 1);
     state.staff.push(contratado);

@@ -1117,3 +1117,13 @@ body.theme-contraste .ed-room { background: #000000; }
 .tutela-objetivos .obj-mau .obj-valor { color: var(--crit); }
 .rel-despedido { border-color: var(--crit); }
 .rel-despedido h2 { color: var(--crit); }
+
+/* --- MERCADO: olheiros e negociação (js/ficha.js) --- */
+.ficha-barra.intervalo > span { opacity: 0.75; }
+.negociacao { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 6px 0; font-size: 0.8rem; }
+.negociacao input { width: 80px; }
+.neg-prob { color: var(--text-muted); }
+.market-atributos .ficha-nota { width: 3.6em; white-space: nowrap; }
+.negociacao label { display: flex; align-items: center; gap: 6px; }
+.negociacao select, .negociacao input { width: auto; padding: 4px 8px; font-size: 0.8rem; margin: 0; }
+.negociacao input { width: 80px; }

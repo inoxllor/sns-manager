@@ -233,6 +233,28 @@ const MERCADO = {
     maxPerks: 2, // candidatos gerados trazem 0 a 2 perks (ver PERKS em data/pessoal.js)
 };
 
+// --- OLHEIROS E NEGOCIAÇÃO (js/mercado.js) ---
+const OLHEIROS = {
+    custo: 400, // € para um recrutador observar um candidato: revela os atributos e o potencial
+    incerteza: [2, 3], // sem observação vê-se cada atributo com um intervalo de ± 2 a 3 pontos (pelo hash do id)
+};
+const NEGOCIACAO = {
+    // Duração do contrato em semanas (14 turnos cada); 0 = sem termo. ajuste: salário pedido a mais ou a menos.
+    contratos: {
+        curto: { nome: '4 semanas', semanas: 4, ajuste: 0.1 },
+        medio: { nome: '12 semanas', semanas: 12, ajuste: 0 },
+        efetivo: { nome: 'Sem termo', semanas: 0, ajuste: -0.05 },
+    },
+    tolerancia: 0.15, // abaixo do pedido: a probabilidade de aceitar cai a zero a 15% de desconto
+    porRival: 0.04, // cada ULS rival interessada tira 4 pontos à tolerância
+    reputacao: 0.002, // cada ponto de reputação acima de 80 dá +0,2% de tolerância
+    rejeicoesMax: 2, // à terceira proposta recusada o candidato desiste
+    rivaisMax: 2, // até 2 ULS rivais interessadas em cada candidato (pelo hash do id e da nota)
+    saidaPorRival: 0.5, // cada rival aumenta 50% a probabilidade de o candidato sair do mercado no fim do turno
+    renovacaoMoral: 50, // no fim do contrato a termo renova se a moral chegar a isto, senão sai
+    avisoTurnos: 14, // aviso uma semana antes do fim do contrato
+};
+
 // --- GABINETE DO DIRETOR (js/gabinete.js, assuntos em data/assuntos.js) ---
 const GABINETE = {
     maxNovosPorTurno: 2, // no máximo 2 assuntos novos em cada fecho de turno
