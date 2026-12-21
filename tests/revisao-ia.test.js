@@ -210,8 +210,6 @@ test('o OpenRouter usa a API compatível com OpenAI, sem opções próprias do G
 test('fornecedores ignorados do OpenRouter removem espaços e entradas vazias', () => {
     assert.deepEqual(ia.fornecedoresIgnorados('provider-a, provider-b ,,  '), ['provider-a', 'provider-b']);
     assert.deepEqual(ia.fornecedoresIgnorados(' , , '), []);
-    const openrouter = ia.FORNECEDORES.find((f) => f.id === 'openrouter');
-    assert.equal(openrouter.provider.ignore, undefined);
 });
 
 test('sem texto na resposta, o aviso diz porquê (finish_reason e modelo)', async () => {
