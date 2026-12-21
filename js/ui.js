@@ -10,6 +10,10 @@ function mudarTema(tema) {
     document.getElementById('theme-selector-ingame').value = tema;
     const descricoes = {
         'theme-comando': 'Sala de Comando: leitura nocturna, contraste moderado e foco nos alertas.',
+        'theme-azul-profundo': 'Azul Profundo: azul-marinho discreto, superfícies frias e baixo brilho.',
+        'theme-grafite': 'Grafite: carvão neutro, texto suave e acentos âmbar.',
+        'theme-areia': 'Areia: tons quentes claros, conforto de leitura e contraste para o dia.',
+        'theme-menta': 'Menta: superfícies claras esverdeadas, contraste clínico e acentos teal.',
         'theme-hospital': 'Hospital: superfície clara, leitura diurna e impressão/partilha.',
         'theme-retro': 'Retro: tipografia pixel, cores saturadas e contornos marcados.',
         'theme-cyberpunk': 'Cyberpunk: contraste escuro e acentos néon.',
