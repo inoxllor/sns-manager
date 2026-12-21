@@ -7,7 +7,7 @@ test('a fadiga reduz progressivamente a qualidade clínica a partir do limiar', 
     const j = carregarJogo();
     assert.equal(j.correr("fatorFadiga({ fatigue: 0 })"), 1);
     assert.equal(j.correr("fatorFadiga({ fatigue: FADIGA.limiarDesempenho })"), 1);
-    assert.equal(j.correr('fatorFadiga({ fatigue: 100 })'), 1 - FADIGA.perdaMaxima);
+    assert.equal(j.correr('fatorFadiga({ fatigue: 100 })'), j.correr('1 - FADIGA.perdaMaxima'));
     assert.ok(j.correr('fatorFadiga({ fatigue: 75 })') < 1);
 });
 
@@ -41,7 +41,7 @@ test('stock esgotado aumenta o risco de erro clínico em 50%', () => {
     j.correr('state.upgrades.pharmaStock = 0');
     const esgotado = j.probabilidadeErro('reanima');
     assert.ok(normal > 0);
-    assert.ok(Math.abs(esgotado - normal * FARMACIA.erroSemStock) < 1e-9);
+    assert.ok(Math.abs(esgotado - normal * j.correr('FARMACIA.erroSemStock')) < 1e-9);
 });
 
 test('Laboratório rápido e Radiologia digital acrescentam os seus efeitos próprios ao fator MCDT', () => {
@@ -51,8 +51,8 @@ test('Laboratório rápido e Radiologia digital acrescentam os seus efeitos pró
     const laboratorio = j.fatorMCDT();
     j.correr('state.upgrades.rxDigital = true');
     const ambos = j.fatorMCDT();
-    assert.ok(Math.abs(laboratorio - base - OBRAS.labFast.mcdt) < 1e-9);
-    assert.ok(Math.abs(ambos - laboratorio - OBRAS.rxDigital.mcdt) < 1e-9);
+    assert.ok(Math.abs(laboratorio - base - j.correr('OBRAS.labFast.mcdt')) < 1e-9);
+    assert.ok(Math.abs(ambos - laboratorio - j.correr('OBRAS.rxDigital.mcdt')) < 1e-9);
 });
 
 test('a recuperação em serviço reduz fadiga e respeita o limite inferior', () => {
