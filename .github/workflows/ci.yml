@@ -23,6 +23,23 @@ jobs:
       - name: Simulação de 20 turnos
         run: npm run simular
 
+  browser:
+    needs: testes
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Instalar Playwright e Chromium
+        run: |
+          npm install --no-save --package-lock=false playwright
+          npx playwright install --with-deps chromium
+      - name: Percursos críticos no browser
+        run: npm run testar:browser -- --turnos 1 --capturas browser-capturas
+
   # Publica o jogo no GitHub Pages, só em main e só depois de os testes passarem.
   # Em Settings → Pages, a Source tem de ser "GitHub Actions".
   publicar:
