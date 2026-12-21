@@ -1,0 +1,32 @@
+// Circuito de pedidos, capacidade e resultados MCDT.
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const { carregarJogo } = require('../tools/carregar-jogo.js');
+
+test('um pedido MCDT mantém o doente na sala até ao resultado', () => {
+    const j = carregarJogo({ semente: 12 });
+    j.correr("MCDT.probabilidade.laranja = 1; solicitarMCDT('laranja')");
+    assert.equal(j.state.mcdt.fila.length, 1);
+    assert.equal(j.correr("aguardamMCDT('laranja')"), 1);
+    assert.equal(j.correr("consumirResultadoMCDT('laranja')"), false);
+});
+
+test('sem técnico os pedidos aguardam e não libertam doentes', () => {
+    const j = carregarJogo({ semente: 13 });
+    j.correr("MCDT.probabilidade.amarelo = 1; solicitarMCDT('amarelo'); processarMCDT()");
+    assert.equal(j.state.mcdt.fila.length, 1);
+    assert.equal(j.correr("aguardamMCDT('amarelo')"), 1);
+});
+
+test('os resultados MCDT reduzem o risco de erro no tratamento', () => {
+    const j = carregarJogo();
+    j.correr("state.mcdt.resultados.verde = 1");
+    assert.equal(j.correr("consumirResultadoMCDT('verde')"), true);
+    assert.equal(j.correr("consumirResultadoMCDT('verde')"), false);
+});
+
+test('jogos antigos recebem uma fila MCDT vazia', () => {
+    const j = carregarJogo();
+    j.correr("{ const antigo = { upgrades: { uicd: false } }; aplicarCompatibilidade(antigo); antigo.mcdt.fila.length }");
+    assert.equal(j.correr("{ const antigo = { upgrades: { uicd: false } }; aplicarCompatibilidade(antigo); antigo.mcdt.fila.length }"), 0);
+});
