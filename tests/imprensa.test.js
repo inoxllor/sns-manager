@@ -15,7 +15,7 @@ const ctx = (extra = {}) =>
 
 test('mortes fazem notícia má: reputação, menos afluência e conferência de imprensa', () => {
     const j = carregarJogo();
-    j.correr('state.reputation = 80; state.turnCount = 10');
+    j.correr("state.progressao.desbloqueados.push('imprensa'); state.reputation = 80; state.turnCount = 10");
     const r = j.correr(`processarImprensa(${ctx({ mortes: 3 })})`);
     assert.equal(r.noticia.tipo, 'mortes');
     assert.ok(r.noticia.titulo.includes('3 mortes'));
@@ -27,7 +27,7 @@ test('mortes fazem notícia má: reputação, menos afluência e conferência de
 
 test('a notícia mais importante ganha e a mesma não se repete antes de 6 turnos', () => {
     const j = carregarJogo();
-    j.correr('state.turnCount = 10');
+    j.correr("state.progressao.desbloqueados.push('imprensa'); state.turnCount = 10");
     const tempos = { triagem: 10, reanima: 20, laranja: 120, amarelo: 60, verde: 90 };
     assert.equal(j.correr(`processarImprensa(${ctx({ mortes: 4, tempos })}).noticia.tipo`), 'mortes');
     j.correr('state.turnCount = 11');
@@ -73,6 +73,7 @@ test('responder na conferência aplica os efeitos; sem resposta conta como "recu
 
 test('o fecho do turno alimenta a imprensa e o jogo gravado recebe-a vazia', () => {
     const j = carregarJogo({ semente: 1 });
+    j.correr("state.progressao.desbloqueados.push('imprensa')");
     let noticias = 0;
     for (let t = 0; t < 30; t++) if (j.simularTurnoCompleto().imprensa.noticia) noticias++;
     assert.ok(noticias > 0);
