@@ -54,8 +54,10 @@ const FADIGA = {
     porPasso: { padrao: 1, rotativo: 0.6, intensivo: 1.6 },
     // Rendimento de cada profissional conforme a estratégia (rotativo descansa durante o turno)
     ritmoEstrategia: { padrao: 1, rotativo: 0.9, intensivo: 1.15 },
-    recuperacaoSemSector: 1.5, // por passo, quem não está alocado descansa
-    descansoEntreTurnos: 0.7, // entre turnos, quem trabalhou recupera 70% da fadiga (quem esteve de folga ou de baixa recupera tudo)
+    // Por passo, quem não está no turno descansa. Com as escalas semanais a fadiga acumula ao longo da
+    // semana: um turno de 12 h dá +48 e 12 h de folga tiram 17. Turnos espaçados recuperam tudo; semanas de
+    // 48 h ou turnos seguidos acumulam até ao risco de baixa (ESCALA.baixaLimiar).
+    recuperacaoSemSector: 0.35,
     limiarDesempenho: 50, // acima desta fadiga o desempenho começa a cair
     perdaMaxima: 0.5, // com 100% de fadiga o profissional rende metade
 };
