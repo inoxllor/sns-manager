@@ -77,10 +77,16 @@ function qualidadeProfissional(p, sectorId) {
     const esp = temAfinidade(p, sectorId) ? EXPERIENCIA.bonusEspecialidade : 1;
     return fatorExperiencia(p) * fatorAtributo(p, 'tecnica') * esp * fatorFadiga(p);
 }
-// Rendimento = qualidade × rapidez × efeito da estratégia de escala × perks de ritmo (percentuais)
+// Rendimento = qualidade × rapidez × moral × efeito da estratégia de escala × perks de ritmo (percentuais)
 function rendimentoProfissional(p, sectorId) {
     const perks = 1 + bonusPerkDe(p, 'ritmo', sectorId);
-    return qualidadeProfissional(p, sectorId) * fatorAtributo(p, 'rapidez') * (FADIGA.ritmoEstrategia[estrategiaDe(p)] || 1) * perks;
+    return (
+        qualidadeProfissional(p, sectorId) *
+        fatorAtributo(p, 'rapidez') *
+        fatorMoral(p) *
+        (FADIGA.ritmoEstrategia[estrategiaDe(p)] || 1) *
+        perks
+    );
 }
 // Qualidade média da equipa de um sector (0 sem pessoal)
 function qualidadeSector(sectorId) {

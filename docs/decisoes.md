@@ -100,3 +100,11 @@ Lista curta para não voltar a discutir. Acrescentar uma linha por decisão nova
   `aleatorio()`; tarefeiros ficam na referência. A cada 60 h de serviço ganha-se 1 ponto no atributo mais fraco, até ao
   potencial, e 1 de experiência. Formação paga (+1, uma vez por semana). Ficha em janela ao clicar num profissional.
   Equilíbrio (5 sementes × 42 turnos): sem gestão −€1 517 → −€1 502 por turno; a contratar até 28 pessoas +€1 549 → +€1 552.
+- 2026-12-21: Moral e conversas individuais (ideia 2). Moral 0–100 por profissional (`MORAL` em `config.js`,
+  `js/moral.js`): em cada fecho aproxima-se de um alvo (base + feitio fixo pelo hash do id + reputação − cansaço − horas
+  extra − mortes − salário abaixo do valor de mercado da experiência). Rendimento × (1 + (moral − 70) × 0,002). Abaixo de 55
+  faz um pedido (aumento, menos horas ou mudança de sector, textos em `data/pessoal.js`) com 4 turnos para responder:
+  aceitar (+25), conversar (sorteio: +10 ou −6) ou recusar (−12; sem resposta conta como recusa). Três fechos seguidos
+  abaixo de 20 = demite-se e vai para o privado. Elogio uma vez por semana (+6). Pedidos no gabinete e na ficha.
+  Equilíbrio (10 sementes × 42 turnos): sem gestão −€1 558 → −€1 481; a contratar até 28 +€1 530 → +€1 651
+  (inclui a evolução dos atributos). Sem gestão: 6 a 8 pedidos em 42 turnos e nenhuma demissão.

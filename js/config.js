@@ -100,6 +100,35 @@ const ATRIBUTOS = {
     margemPotencial: [2, 10], // pontos que ainda pode ganhar além da soma inicial (pelo hash do id)
     expPorPonto: 1, // experiência (0 a 100) ganha com cada ponto
 };
+// --- MORAL E CONVERSAS (js/moral.js) ---
+// Moral de 0 a 100. A referência rende 1.0; a moral aproxima-se em cada turno de um alvo que depende da fadiga,
+// das horas extra, das mortes, da reputação do hospital e do salário face ao valor de mercado.
+const MORAL = {
+    inicial: 70,
+    referencia: 70,
+    pesoRendimento: 0.002, // moral 100 → +6%; moral 20 → −10%
+    aproximacao: 0.2, // fração da distância ao alvo percorrida em cada turno
+    alvoBase: 64,
+    feitio: 6, // cada pessoa tem um feitio fixo de −6 a +6 no alvo (hash do id)
+    fadigaLimiar: 45, // fadiga no fim do turno acima da qual a moral desce
+    porPontoFadiga: 0.6,
+    horasExtra: 8, // semana acima das 40 h
+    porMorte: 4, // por morte no turno (máximo maxMortes)
+    maxMortes: 5,
+    reputacaoRef: 90, // reputação acima puxa a moral para cima, abaixo para baixo
+    porPontoReputacao: 0.3,
+    porPontoSalario: 0.8, // por cada 1% de salário abaixo do valor de mercado
+    pedidoLimiar: 55, // abaixo disto faz um pedido ao diretor
+    pedidoPrazo: 4, // turnos para responder; depois conta como recusado
+    pedidoIntervalo: 8, // turnos entre pedidos da mesma pessoa
+    saidaLimiar: 20, // abaixo disto em saidaTurnos fechos seguidos, demite-se e vai para o privado
+    saidaTurnos: 3,
+    aumento: 0.1, // aumento aceite: +10% de salário
+    efeitos: { aceitar: 25, conversarBem: 10, conversarMal: -6, recusar: -12, elogio: 6, formacao: 5, evolucao: 2 },
+    conversaBase: 0.5, // probabilidade de uma conversa correr bem (mais 3% por ponto de trabalho em equipa acima de 12)
+    conversaIntervalo: 7, // turnos entre elogios à mesma pessoa
+};
+
 // Formação paga: +1 num atributo, mesmo acima do potencial, no máximo uma vez por semana por profissional
 const FORMACAO = { custoBase: 600, custoPorPonto: 90, intervaloTurnos: 14 };
 

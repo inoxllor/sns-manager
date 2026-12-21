@@ -328,3 +328,25 @@ const GERADOR_CANDIDATOS = {
         auxiliar: { prefixoF: 'Aux.', prefixoM: 'Aux.', specs: ['Apoio Geral', 'Logística Hospitalar'], exp: [50, 85], salario: [80, 110] },
     },
 };
+
+// Pedidos que um profissional desmotivado faz ao diretor (js/moral.js). {nome}, {sector} e {salario} são substituídos.
+const PEDIDOS_PESSOAL = {
+    aumento: {
+        emoji: '💶',
+        titulo: 'Pedido de aumento',
+        texto: '{nome} diz que no privado lhe pagam mais e pede um aumento para €{salario} por turno.',
+        aceitar: 'Dar o aumento',
+    },
+    horario: {
+        emoji: '🛌',
+        titulo: 'Pedido de menos horas',
+        texto: '{nome} está exausto(a) e pede para deixar um dos turnos da semana.',
+        aceitar: 'Tirar um turno da semana',
+    },
+    sector: {
+        emoji: '🔀',
+        titulo: 'Pedido de mudança de sector',
+        texto: '{nome} quer trabalhar onde a especialidade conta e pede para ir para {sector}.',
+        aceitar: 'Mudar de sector',
+    },
+};

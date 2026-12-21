@@ -61,7 +61,7 @@ function atualizarUI() {
 
     document.getElementById('b-val').innerText = `€${state.budget.toLocaleString()}`;
     document.getElementById('rep-val').innerText = `${Math.round(state.reputation)}%`;
-    const nAssuntos = state.gabinete.caixa.length;
+    const nAssuntos = state.gabinete.caixa.length + pedidosPendentes().length;
     const badge = document.getElementById('gabinete-n');
     badge.innerText = nAssuntos;
     badge.classList.toggle('has-alerts', nAssuntos > 0);
@@ -144,7 +144,7 @@ function atualizarUI() {
         div.innerHTML = `
             <div class="pixel-avatar">${gerarPixelAvatarSVG(s.avatarIdx, s.role)}</div>
             <div class="staff-mini-info">
-                <div class="staff-mini-name" title="${s.name} · ${s.spec} · exp ${s.exp}%${temAfinidade(s, s.assignedSector) ? ' · especialidade certa para o sector' : ''}${(s.perks || []).map((id) => (PERKS[id] ? ` · ${PERKS[id].emoji} ${PERKS[id].nome}` : '')).join('')}">${s.name}${s.tarefeiro ? '' : ` <span class="nota-mini ${classeNota(notaGlobal(s))}" title="Nota média dos atributos">${notaGlobal(s)}</span>`}</div>
+                <div class="staff-mini-name" title="${s.name} · ${s.spec} · exp ${s.exp}%${temAfinidade(s, s.assignedSector) ? ' · especialidade certa para o sector' : ''}${(s.perks || []).map((id) => (PERKS[id] ? ` · ${PERKS[id].emoji} ${PERKS[id].nome}` : '')).join('')}">${s.name}${s.tarefeiro ? '' : ` <span class="nota-mini ${classeNota(notaGlobal(s))}" title="Nota média dos atributos">${notaGlobal(s)}</span>${s.pedido ? ' <span title="Tem um pedido para o diretor">💬</span>' : ''}`}</div>
                 <div class="staff-mini-sub">${s.escala === 'baixa' ? 'Baixa' : s.assignedSector ? `${NOME_SECTOR_CURTO[s.assignedSector]}${deServico(s) ? '' : ' · fora de turno'}` : 'Sem sector'} · fadiga ${fadiga}%${temAfinidade(s, s.assignedSector) ? ' · ★' : ''}</div>
                 <div class="fatigue-bar"><div class="fatigue-fill" style="width:${fadiga}%; background:${corFadiga};"></div></div>
             </div>
