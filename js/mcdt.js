@@ -55,7 +55,10 @@ function processarMCDT() {
         pedido.passosEspera = (pedido.passosEspera || 0) + 1;
         if (!pedido.alertaAtraso && pedido.passosEspera >= MCDT.limiarAtrasoPassos) {
             pedido.alertaAtraso = true;
-            logConsole(`⚠️ MCDT atrasado: ${pedido.exame === 'laboratorio' ? 'Laboratório' : 'Imagiologia'} há ${pedido.passosEspera * 15} minutos na sala ${pedido.sala}.`, 'warning');
+            logConsole(
+                `⚠️ MCDT atrasado: ${pedido.exame === 'laboratorio' ? 'Laboratório' : 'Imagiologia'} há ${pedido.passosEspera * 15} minutos na sala ${pedido.sala}.`,
+                'warning',
+            );
         }
     });
 
