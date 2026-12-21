@@ -45,7 +45,7 @@ test('aceitar um interno: entra na equipa, conta o internato e evolui ao dobro',
 
 test('sem especialista no sector o interno rende 70%', () => {
     const j = carregarJogo();
-    j.correr('processarInternato()');
+    j.correr("state.progressao.desbloqueados.push('internato'); processarInternato()");
     const id = j.state.internato.vagas[0].id;
     j.correr(
         `aceitarInterno(${id}); { const p = state.staff.find((s) => s.id === ${id}); p.assignedSector = 'amarelo'; p.semana = state.staff.find((s) => s.assignedSector === 'amarelo').semana.slice(); }`,
@@ -60,7 +60,7 @@ test('sem especialista no sector o interno rende 70%', () => {
 
 test('no fim do internato fica como especialista ou, desmotivado, sai', () => {
     const j = carregarJogo();
-    j.correr('processarInternato()');
+    j.correr("state.progressao.desbloqueados.push('internato'); processarInternato()");
     const [a, b] = j.state.internato.vagas.map((v) => v.id);
     j.correr(`aceitarInterno(${a}); aceitarInterno(${b})`);
     j.correr(`state.staff.find((s) => s.id === ${b}).moral = 10; state.turnCount = 8 * 14`);
