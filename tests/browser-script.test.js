@@ -18,7 +18,7 @@ test('o teste de browser cobre turno, navegação, mapa, persistência, impress�
         'tab-tactical',
         'relatorio-overlay',
         'salvarJogo()',
-        'carregarJogoSalvo',
+        '#btn-load-game',
         "emulateMedia({ media: 'print' })",
         'setViewportSize({ width: 390, height: 844 })',
     ]) {
