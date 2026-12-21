@@ -54,3 +54,59 @@ test('obras do MCDT custam uma vez e aceleram o fator MCDT', () => {
     assert.equal(j.correr("comprarObra('rxDigital')"), false); // sem saldo
     assert.equal(j.correr("comprarObra('inexistente')"), false);
 });
+
+test('estadoOperacional mantém o contrato de dados em todos os sectores apresentados na planta', () => {
+    const j = carregarJogo();
+    const sectores = j.correr('Object.keys(SECTORS)');
+    assert.deepEqual(Array.from(sectores), ['triagem', 'reanima', 'laranja', 'amarelo', 'verde', 'mcdt']);
+
+    for (const sectorId of sectores) {
+        const op = j.correr(`estadoOperacional('${sectorId}')`);
+        const equipaEsperada = j.correr(`state.staff.filter((p) => p.assignedSector === '${sectorId}').length`);
+        assert.equal(op.sectorId, sectorId);
+        assert.equal(op.equipa.length, equipaEsperada);
+        assert.ok(Number.isFinite(op.atual));
+        assert.ok(Number.isFinite(op.fadigaMedia));
+        assert.ok(Number.isFinite(op.ritmo));
+        assert.ok(Array.isArray(op.alertas));
+        assert.ok([null, 'aviso', 'grave'].includes(op.gravidade));
+        assert.ok(op.alertas.every((alerta) => ['aviso', 'grave'].includes(alerta.gravidade)));
+    }
+});
+
+test('ocupação e capacidade da planta correspondem ao estado agregado do motor', () => {
+    const j = carregarJogo();
+    j.correr(`
+        state.flow.admissao = 3;
+        state.flow.triagem = 4;
+        state.rooms.reanima.current = 1;
+        state.rooms.laranja.current = 2;
+        state.rooms.amarelo.current = 5;
+        state.rooms.verde.current = 7;
+    `);
+
+    assert.equal(j.correr("estadoOperacional('triagem').atual"), 7);
+    for (const sala of ['reanima', 'laranja', 'amarelo', 'verde']) {
+        const op = j.correr(`estadoOperacional('${sala}')`);
+        assert.equal(op.atual, j.state.rooms[sala].current);
+        assert.equal(op.max, j.state.rooms[sala].max);
+        assert.equal(op.ocupacao, op.atual / op.max);
+    }
+    assert.equal(j.correr("estadoOperacional('mcdt').atual"), 0);
+    assert.equal(j.correr("estadoOperacional('mcdt').max"), null);
+});
+
+test('estadoOperacional não altera o estado da simulação ao calcular alertas', () => {
+    const j = carregarJogo();
+    j.correr(`
+        state.staff.forEach((p) => { p.assignedSector = null; });
+        state.rooms.reanima.current = state.rooms.reanima.max;
+    `);
+    const antes = j.correr('JSON.stringify(state)');
+    const op = j.correr("estadoOperacional('reanima')");
+
+    assert.equal(op.gravidade, 'grave');
+    assert.ok(op.alertas.some((alerta) => /Sem medico/.test(alerta.texto)));
+    assert.ok(op.alertas.some((alerta) => alerta.texto === 'Sala cheia'));
+    assert.equal(j.correr('JSON.stringify(state)'), antes);
+});

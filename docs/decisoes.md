@@ -34,3 +34,7 @@ Lista curta para não voltar a discutir. Acrescentar uma linha por decisão nova
   dados e alertas de `estadoOperacional()` (motor, com testes), abrem um painel com as ações de `gestao.js` e aceitam
   profissionais arrastados. Folgas e baixas saem do mapa. Obras `labFast`/`rxDigital` (`OBRAS` em `config.js`) somam
   ao `fatorMCDT`. A animação usa `transform`, para fora do separador e respeita "reduzir movimento".
+- 2026-12-21: PR A da SNS Manager 2.0 mantém `estadoOperacional()` como contrato único entre motor e planta.
+  A planta apresenta valores agregados do motor (ocupação, capacidade, equipa, fadiga, ritmo e alertas);
+  os marcadores animados são apenas representação visual e não constituem registos clínicos individuais.
+  O contrato é verificado em `tests/planta.test.js`, incluindo consistência dos sectores e ausência de mutações.
