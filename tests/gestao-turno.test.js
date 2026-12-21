@@ -6,7 +6,8 @@ const { carregarJogo } = require('../tools/carregar-jogo.js');
 test('mercado, gabinete e escalas ficam bloqueados durante o turno; mapa e alocação continuam disponíveis', () => {
     const j = carregarJogo();
     for (const id of ['mercado', 'gabinete', 'lideranca']) assert.equal(j.correr(`tabBloqueadaDuranteTurno('${id}', true)`), true, id);
-    for (const id of ['tactical', 'simulacao', 'alocacao', 'ranking']) assert.equal(j.correr(`tabBloqueadaDuranteTurno('${id}', true)`), false, id);
+    for (const id of ['tactical', 'simulacao', 'alocacao', 'ranking'])
+        assert.equal(j.correr(`tabBloqueadaDuranteTurno('${id}', true)`), false, id);
     assert.equal(j.correr("tabBloqueadaDuranteTurno('mercado', false)"), false);
 });
 
