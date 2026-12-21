@@ -249,7 +249,7 @@ function gerarCandidato() {
         spec: escolher(papel.specs),
         exp,
         salary,
-        avatarIdx: Math.floor(aleatorio() * 33),
+        avatarIdx: Math.floor(aleatorio() * NUM_AVATARES),
         perks: sortearPerks(role),
     };
 }

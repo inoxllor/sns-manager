@@ -3,6 +3,46 @@
 // LIGA.turnosPorMes turnos: os primeiros ganham financiamento extra e os últimos perdem,
 // através de um modificador de receita (js/gabinete.js modificador('receita')).
 
+// Hospital de HOSPITAIS_SNS pelo id (ou undefined)
+function hospitalPorId(id) {
+    return HOSPITAIS_SNS.find((h) => h.id === id);
+}
+
+// Tabela inicial: o jogador e um rival por cada perfil de LIGA.escadaRivais, escolhidos
+// na mesma região pela dimensão mais parecida; se a região não chegar, completa com os
+// mais parecidos das regiões vizinhas (REGIOES_VIZINHAS). Os maiores ficam com os perfis mais fortes.
+// Determinístico (não gasta aleatorio()), para a mesma escolha dar sempre a mesma liga.
+function montarLiga(idJogador, nomeDiretor = state.directorName) {
+    const jogador = hospitalPorId(idJogador) || hospitalPorId(HOSPITAL_INICIAL);
+    const ordem = (h) => LIGA.dimensoes.indexOf(h.dimensao);
+    const vizinhas = REGIOES_VIZINHAS[jogador.regiao] || [];
+    // 0 = mesma região, 1.. = vizinhas pela ordem da lista, depois as restantes
+    const fora = (h) => (h.regiao === jogador.regiao ? 0 : vizinhas.includes(h.regiao) ? 1 + vizinhas.indexOf(h.regiao) : 99);
+    const distancia = (h) => Math.abs(ordem(h) - ordem(jogador));
+    const rivais = HOSPITAIS_SNS.map((h, i) => ({ h, i }))
+        .filter(({ h }) => h.id !== jogador.id)
+        .sort((a, b) => fora(a.h) - fora(b.h) || distancia(a.h) - distancia(b.h) || a.i - b.i)
+        .slice(0, LIGA.escadaRivais.length)
+        .sort((a, b) => ordem(a.h) - ordem(b.h) || a.i - b.i)
+        .map(({ h }, n) => {
+            const perfil = { ...LIGA.escadaRivais[n] };
+            const diretor = DIRETORES_RIVAIS[n % DIRETORES_RIVAIS.length];
+            return { id: h.id, name: h.nome, director: diretor, turns: 0, v: 0, rep: perfil.rep, pts: 0, perfil };
+        });
+    const linhaJogador = { id: jogador.id, name: jogador.nome, director: nomeDiretor, turns: 0, v: 0, rep: 100, pts: 0, isPlayer: true };
+    return [linhaJogador, ...rivais];
+}
+
+// Novo jogo: muda o hospital do jogador e recomeça a liga com os rivais da região dele
+function escolherHospital(id) {
+    const h = hospitalPorId(id) || hospitalPorId(HOSPITAL_INICIAL);
+    state.hospitalId = h.id;
+    state.hospitalName = h.nome;
+    state.league = montarLiga(h.id);
+    state.liga = { mes: 1, turnoNoMes: 0, resultados: [] };
+    return h;
+}
+
 // Doentes atraídos pela reputação (multiplica a afluência)
 function fatorReputacaoAfluencia(rep = state.reputation) {
     const r = AFLUENCIA.reputacao;
@@ -83,3 +123,6 @@ function processarLiga(ctx) {
     const fimDeMes = state.liga.turnoNoMes >= LIGA.turnosPorMes ? fecharMesLiga() : null;
     return { pontos, eficaz, posicao, fimDeMes };
 }
+
+// Liga do hospital por omissão (o state é criado antes deste ficheiro carregar)
+if (state.league.length === 0) state.league = montarLiga(state.hospitalId);

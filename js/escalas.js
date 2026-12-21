@@ -54,7 +54,7 @@ function contratarTarefeiro(role) {
         spec: 'Tarefeiro',
         exp: Math.round(min + aleatorio() * (max - min)),
         salary: TAREFEIRO.custo[role],
-        avatarIdx: Math.floor(aleatorio() * 33),
+        avatarIdx: Math.floor(aleatorio() * NUM_AVATARES),
         perks: [],
         fatigue: 0,
         assignedSector: null,

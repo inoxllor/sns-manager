@@ -28,6 +28,9 @@ const SECTORS = {
 const SALAS = ['reanima', 'laranja', 'amarelo', 'verde'];
 const ROOM_BASE = { reanima: 2, laranja: 6, amarelo: 12, verde: 20 };
 
+// Número de avatares em pixel art (js/avatares.js): opções no menu e sorteio de novos profissionais
+const NUM_AVATARES = 64;
+
 // --- PARÂMETROS ECONÓMICOS (financiamento do SNS) ---
 const ECONOMIA = {
     financiamentoBase: 1500, // transferência base do SNS por turno
@@ -87,6 +90,19 @@ const LIGA = {
     // Fecho do mês: os primeiros ganham financiamento extra no mês seguinte, os últimos perdem
     premio: { lugares: 2, receita: 1.05 },
     castigo: { lugares: 2, receita: 0.95 },
+    // Dimensões dos hospitais (data/hospitais.js), da maior para a menor. Os rivais da
+    // região mais parecidos em dimensão com o hospital do jogador entram na liga.
+    dimensoes: ['central', 'grande', 'medio'],
+    // Perfis dos 5 rivais, do mais forte ao mais fraco (os maiores hospitais ficam com os
+    // primeiros): reputação típica, oscilação por turno e probabilidade de turno eficaz.
+    // São os da liga fixa anterior, para o equilíbrio não depender do hospital escolhido.
+    escadaRivais: [
+        { rep: 96, variacao: 4, eficacia: 0.85 },
+        { rep: 95, variacao: 4, eficacia: 0.8 },
+        { rep: 90, variacao: 5, eficacia: 0.65 },
+        { rep: 88, variacao: 5, eficacia: 0.6 },
+        { rep: 82, variacao: 6, eficacia: 0.45 },
+    ],
 };
 const INDICADORES = {
     maxHistorico: 60, // turnos guardados em state.historico (30 dias)

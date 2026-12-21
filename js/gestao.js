@@ -18,7 +18,7 @@ function renderizarFormularioAlocacao() {
                 .map(
                     (st) => `
                 <span style="display:inline-flex; align-items:center; gap:6px; background:var(--card-bg); border:1px solid var(--border-highlight); border-radius:20px; padding:3px 8px 3px 4px; font-size:0.72rem;">
-                    <span style="width:20px;height:20px;border-radius:50%;overflow:hidden;display:inline-flex;">${gerarPixelAvatarSVG(st.avatarIdx)}</span>
+                    <span style="width:20px;height:20px;border-radius:50%;overflow:hidden;display:inline-flex;">${gerarPixelAvatarSVG(st.avatarIdx, st.role)}</span>
                     ${st.name.replace(/^(Dra?\.|Enf\.|Tec\.|Aux\.)\s*/, '')} · ${st.exp}%
                     <button onclick="removerAlocacao(${st.id})" title="Retirar" style="background:none;color:var(--accent-rose);border:none;padding:0 2px;font-weight:800;cursor:pointer;">✕</button>
                 </span>`,
@@ -245,7 +245,7 @@ function filtrarMercado() {
         const afinidade = AFINIDADE_ESPECIALIDADE[c.spec]
             ? ` · rende mais em ${AFINIDADE_ESPECIALIDADE[c.spec].map((id) => NOME_SECTOR_CURTO[id]).join(', ')}`
             : '';
-        item.innerHTML = `<div class="pixel-avatar">${gerarPixelAvatarSVG(c.avatarIdx)}</div><div class="staff-info"><div class="staff-header"><span>${c.name}</span><span>€${c.salary}/turno</span></div><div class="staff-stats"><span>${c.role.toUpperCase()} · ${c.spec}</span><span>Experiência: ${c.exp}%${afinidade}</span></div><div class="market-perks"><strong>Perks:</strong> ${perks || 'Sem vantagens'}</div><div class="market-contract">Recrutamento: <strong>€${custo.toLocaleString('pt-PT')}</strong> · Salário/turno: €${c.salary}</div><button class="btn-success" onclick="contratarProfissional(${c.id})" ${state.budget < custo ? 'disabled' : ''}>🤝 Contratar</button></div>`;
+        item.innerHTML = `<div class="pixel-avatar">${gerarPixelAvatarSVG(c.avatarIdx, c.role)}</div><div class="staff-info"><div class="staff-header"><span>${c.name}</span><span>€${c.salary}/turno</span></div><div class="staff-stats"><span>${c.role.toUpperCase()} · ${c.spec}</span><span>Experiência: ${c.exp}%${afinidade}</span></div><div class="market-perks"><strong>Perks:</strong> ${perks || 'Sem vantagens'}</div><div class="market-contract">Recrutamento: <strong>€${custo.toLocaleString('pt-PT')}</strong> · Salário/turno: €${c.salary}</div><button class="btn-success" onclick="contratarProfissional(${c.id})" ${state.budget < custo ? 'disabled' : ''}>🤝 Contratar</button></div>`;
         list.appendChild(item);
     });
     const resumo = document.getElementById('market-summary');

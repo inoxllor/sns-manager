@@ -10,7 +10,7 @@ const RAIZ = path.join(__dirname, '..');
 // Ficheiros do motor, pela ordem em que o sns-manager.html os carrega.
 const FICHEIROS_MOTOR = [
     'data/pessoal.js',
-    'data/liga.js',
+    'data/hospitais.js',
     'data/equipamentos.js',
     'data/eventos.js',
     'data/assuntos.js',

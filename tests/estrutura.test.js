@@ -38,7 +38,7 @@ test('pessoal e candidatos têm papéis válidos', () => {
     const papeis = new Set(j.correr('Object.values(SECTORS).map(s => s.papelReq)'));
     for (const p of [...j.state.staff, ...j.state.market]) {
         assert.ok(papeis.has(p.role), `${p.name}: papel ${p.role}`);
-        assert.ok(p.avatarIdx >= 0 && p.avatarIdx < 33, `${p.name}: avatarIdx`);
+        assert.ok(p.avatarIdx >= 0 && p.avatarIdx < j.correr('NUM_AVATARES'), `${p.name}: avatarIdx`);
     }
 });
 

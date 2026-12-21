@@ -28,6 +28,11 @@ function aplicarCompatibilidade(s) {
         const jogador = (s.league || []).find((h) => h.isPlayer);
         s.liga = { mes: 1, turnoNoMes: jogador ? jogador.turns % LIGA.turnosPorMes : 0, resultados: [] };
     }
+    if (typeof s.hospitalId !== 'string') {
+        // Jogos antigos só guardavam o nome: procura-o na lista, senão fica o hospital por omissão
+        const h = HOSPITAIS_SNS.find((x) => x.nome === s.hospitalName);
+        s.hospitalId = h ? h.id : HOSPITAL_INICIAL;
+    }
     if (Array.isArray(s.league)) {
         // Rivais antigos sem perfil: a reputação que tinham passa a ser a típica
         s.league.forEach((h) => {
