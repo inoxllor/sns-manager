@@ -34,6 +34,15 @@ const HTTP_TEMPORARIO = [429, 500, 502, 503, 504];
 // mas no Gemini passa ao modelo alternativo, que é mais rápido.
 const TEMPO_MAXIMO_PEDIDO = 150000;
 
+function fornecedoresIgnorados(valor) {
+    return (valor || '')
+        .split(',')
+        .map((slug) => slug.trim())
+        .filter(Boolean);
+}
+
+const OPENROUTER_FORNECEDORES_IGNORADOS = fornecedoresIgnorados(process.env.REVISAO_OPENROUTER_IGNORAR);
+
 const FORNECEDORES = [
     {
         id: 'gemini',
@@ -75,12 +84,8 @@ const FORNECEDORES = [
             sort: 'throughput',
             // Não usar o slug de exemplo "provider-slug-problematico".
             // Configurar apenas slugs reais a excluir, separados por vírgulas.
-            ...(process.env.REVISAO_OPENROUTER_IGNORAR
-                ? {
-                      ignore: process.env.REVISAO_OPENROUTER_IGNORAR.split(',')
-                          .map((slug) => slug.trim())
-                          .filter(Boolean),
-                  }
+            ...(OPENROUTER_FORNECEDORES_IGNORADOS.length
+                ? { ignore: OPENROUTER_FORNECEDORES_IGNORADOS }
                 : {}),
         },
         extra: { max_tokens: 6000 },
@@ -366,6 +371,7 @@ module.exports = {
     montarPedido,
     extrairTexto,
     consultar,
+    fornecedoresIgnorados,
     montarComentario,
     rever,
 };
