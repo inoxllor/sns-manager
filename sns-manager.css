@@ -221,6 +221,15 @@ body.theme-retro {
     --pitch-bg: #161238;
 }
 
+/* Retro: aplica a tipografia de jogo a todos os títulos, não apenas ao menu inicial. */
+body.theme-retro h1,
+body.theme-retro h2,
+body.theme-retro h3,
+body.theme-retro .section-head h2 {
+    font-family: var(--font-titulos);
+    letter-spacing: var(--titulos-espacamento);
+}
+
 /* Esmeralda: verde profundo com acento secundário dourado e teal para quebrar a monocromia. */
 body.theme-emerald {
     --bg-color: #022c22;
