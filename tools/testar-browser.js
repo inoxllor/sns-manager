@@ -11,7 +11,9 @@ let chromium;
 try {
     ({ chromium } = require('playwright'));
 } catch {
-    console.error('Playwright não está instalado. Executa: npm install --no-save --package-lock=false playwright && npx playwright install chromium');
+    console.error(
+        'Playwright não está instalado. Executa: npm install --no-save --package-lock=false playwright && npx playwright install chromium',
+    );
     process.exit(2);
 }
 
@@ -61,7 +63,7 @@ async function main() {
     await page.locator('#input-director-name').fill('Direcção Clínica — Teste');
     await page.evaluate(() => iniciarNovoJogo());
     await verificar(!(await page.locator('#main-menu-overlay').isVisible()), 'O menu não fechou após iniciar novo jogo.');
-    await verificar(await page.locator('#hospital-name-display').textContent() !== '', 'O nome do hospital não foi apresentado.');
+    await verificar((await page.locator('#hospital-name-display').textContent()) !== '', 'O nome do hospital não foi apresentado.');
     await captura('01-inicio');
 
     for (let t = 1; t <= turnos; t++) {
@@ -71,12 +73,21 @@ async function main() {
             alterarVelocidade(20);
         });
         verificar(await page.evaluate(() => state.shiftRunning), `O turno ${t} não arrancou.`);
-        verificar(await page.locator("#tab-tactical").evaluate((el) => el.classList.contains('active')), 'O início do turno não abriu o mapa táctico.');
+        verificar(
+            await page.locator('#tab-tactical').evaluate((el) => el.classList.contains('active')),
+            'O início do turno não abriu o mapa táctico.',
+        );
 
         for (const id of ['gabinete', 'lideranca', 'mercado']) {
-            verificar(await page.locator(`.tab-btn[onclick="switchTab('${id}')"]`).isDisabled(), `A área ${id} devia estar bloqueada durante o turno.`);
+            verificar(
+                await page.locator(`.tab-btn[onclick="switchTab('${id}')"]`).isDisabled(),
+                `A área ${id} devia estar bloqueada durante o turno.`,
+            );
         }
-        verificar(!(await page.locator(".tab-btn[onclick=\"switchTab('tactical')\"]").isDisabled()), 'O mapa táctico ficou bloqueado durante o turno.');
+        verificar(
+            !(await page.locator(`.tab-btn[onclick="switchTab('tactical')"]`).isDisabled()),
+            'O mapa táctico ficou bloqueado durante o turno.',
+        );
         await page.evaluate(() => switchTab('gabinete'));
         verificar(await ativo('tactical'), 'Foi possível entrar no Gabinete durante o turno.');
         await page.evaluate(() => switchTab('tactical'));
@@ -92,7 +103,10 @@ async function main() {
             estado = await page.evaluate(() => ({ running: state.shiftRunning, paused: state.pausado }));
         }
         await page.waitForSelector('#relatorio-overlay:not([hidden])', { timeout: 10000 });
-        verificar(await page.locator(".tab-btn[onclick=\"switchTab('gabinete')\"]").isEnabled(), 'A gestão não foi reactivada no fim do turno.');
+        verificar(
+            await page.locator(`.tab-btn[onclick="switchTab('gabinete')"]`).isEnabled(),
+            'A gestão não foi reactivada no fim do turno.',
+        );
         if (t === turnos) await captura('03-relatorio-final');
         console.log(`Turno ${t} concluído: tesouraria €${await page.evaluate(() => state.budget)}`);
         await page.evaluate(() => fecharRelatorio());
@@ -101,7 +115,10 @@ async function main() {
     // Os temas devem manter sincronizados o selector e a descrição contextual.
     await page.locator('#theme-selector-ingame').selectOption('theme-hospital');
     verificar((await page.locator('body').getAttribute('class')) === 'theme-hospital', 'O tema Hospital não foi aplicado.');
-    verificar((await page.locator('#theme-description').textContent()).includes('impressão/partilha'), 'A descrição do tema Hospital não foi actualizada.');
+    verificar(
+        (await page.locator('#theme-description').textContent()).includes('impressão/partilha'),
+        'A descrição do tema Hospital não foi actualizada.',
+    );
     await page.emulateMedia({ media: 'print' });
     verificar(
         await page.locator('.sidebar').evaluate((el) => getComputedStyle(el).display === 'none'),
@@ -143,7 +160,10 @@ async function main() {
         viewport: window.innerWidth,
         nav: document.querySelector('.nav-list'),
     }));
-    verificar(largura.pagina <= largura.viewport, `A página tem overflow horizontal em mobile (${largura.pagina}px > ${largura.viewport}px).`);
+    verificar(
+        largura.pagina <= largura.viewport,
+        `A página tem overflow horizontal em mobile (${largura.pagina}px > ${largura.viewport}px).`,
+    );
     verificar(await page.locator('.nav-list').isVisible(), 'A navegação não está visível em mobile.');
     await captura('06-mobile');
 
