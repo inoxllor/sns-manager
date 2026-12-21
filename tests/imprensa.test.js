@@ -40,7 +40,7 @@ test('a notícia mais importante ganha e a mesma não se repete antes de 6 turno
 
 test('tempos dentro da meta num turno eficaz e 1.º lugar no mês dão boa imprensa', () => {
     const j = carregarJogo();
-    j.correr('state.reputation = 80; state.turnCount = 10');
+    j.correr("state.progressao.desbloqueados.push('imprensa'); state.reputation = 80; state.turnCount = 10");
     const r = j.correr(`processarImprensa(${ctx({ eficaz: true })})`);
     assert.equal(r.noticia.tipo, 'recorde');
     assert.equal(r.noticia.tom, 'boa');
@@ -51,7 +51,7 @@ test('tempos dentro da meta num turno eficaz e 1.º lugar no mês dão boa impre
 
 test('responder na conferência aplica os efeitos; sem resposta conta como "recusou comentar"', () => {
     const j = carregarJogo();
-    j.correr('state.reputation = 80; state.turnCount = 10');
+    j.correr("state.progressao.desbloqueados.push('imprensa'); state.reputation = 80; state.turnCount = 10");
     j.correr(`processarImprensa(${ctx({ mortes: 3 })})`); // reputação 79
     const moral = j.state.staff[0].moral ?? 70;
     const confianca = j.state.tutela.confianca;
