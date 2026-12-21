@@ -1,16 +1,17 @@
 // Teste de fumo da interface no browser (Chromium via Playwright).
 // Uso: node tools/testar-browser.js [--capturas pasta] [--turnos 2]
-// Abre sns-manager.html por file://, inicia um jogo, joga turnos rápidos, percorre os
-// separadores e o mapa, e falha se a consola ou a página tiverem erros.
-// Não corre no CI: precisa do Playwright e do Chromium instalados na máquina.
+// Instalação pontual: npm install --no-save --package-lock=false playwright && npx playwright install chromium
+// Abre sns-manager.html por file:// e valida percursos reais: novo jogo, navegação durante o turno,
+// mapa, bloqueios de gestão, fim de turno, temas, impressão, e persistência após recarregar.
 const path = require('node:path');
 const fs = require('node:fs');
+const assert = require('node:assert/strict');
 
 let chromium;
 try {
     ({ chromium } = require('playwright'));
 } catch {
-    console.error('Playwright não está instalado nesta máquina (npm i -g playwright && npx playwright install chromium).');
+    console.error('Playwright não está instalado. Executa: npm install --no-save --package-lock=false playwright && npx playwright install chromium');
     process.exit(2);
 }
 
@@ -22,11 +23,14 @@ const opcao = (nome, omissao) => {
 const pastaCapturas = opcao('capturas', null);
 const turnos = Number(opcao('turnos', 2));
 const escala = Number(opcao('escala', 1));
+assert.ok(Number.isInteger(turnos) && turnos >= 1 && turnos <= 20, '--turnos deve ser um inteiro entre 1 e 20');
+assert.ok(Number.isFinite(escala) && escala > 0 && escala <= 3, '--escala deve estar entre 0 e 3');
 
 async function main() {
     const browser = await chromium.launch();
     const page = await browser.newPage({ viewport: { width: 1440, height: 900 }, deviceScaleFactor: escala });
     const erros = [];
+    const verificar = (condicao, mensagem) => assert.ok(condicao, mensagem);
     page.on('pageerror', (e) => erros.push(`pageerror: ${e.message}`));
     page.on('console', (m) => {
         if (m.type() === 'error') erros.push(`console: ${m.text()}`);
@@ -39,16 +43,25 @@ async function main() {
     const captura = async (nome) => {
         if (!pastaCapturas) return;
         fs.mkdirSync(pastaCapturas, { recursive: true });
-        await page.screenshot({ path: path.join(pastaCapturas, `${nome}.png`) });
+        await page.screenshot({ path: path.join(pastaCapturas, `${nome}.png`), fullPage: true });
     };
+    const ativo = async (id) => page.locator(`#tab-${id}`).evaluate((el) => el.classList.contains('active'));
 
     const url = `file://${path.resolve(__dirname, '..', 'sns-manager.html')}`;
     await page.goto(url);
     await page.evaluate(() => localStorage.clear());
     await page.reload();
+    verificar(await page.locator('#main-menu-overlay').isVisible(), 'O menu inicial não abriu.');
     await captura('00-menu');
+
+    // A escolha do tema no menu deve sincronizar o tema do jogo e o selector lateral.
+    await page.locator('#select-theme').selectOption('theme-retro');
+    verificar((await page.locator('body').getAttribute('class')) === 'theme-retro', 'O tema Retro não foi aplicado no menu.');
+    await page.locator('#select-theme').selectOption('theme-comando');
+    await page.locator('#input-director-name').fill('Direcção Clínica — Teste');
     await page.evaluate(() => iniciarNovoJogo());
-    await page.waitForTimeout(300);
+    await verificar(!(await page.locator('#main-menu-overlay').isVisible()), 'O menu não fechou após iniciar novo jogo.');
+    await verificar(await page.locator('#hospital-name-display').textContent() !== '', 'O nome do hospital não foi apresentado.');
     await captura('01-inicio');
 
     for (let t = 1; t <= turnos; t++) {
@@ -57,39 +70,88 @@ async function main() {
             iniciarTurno();
             alterarVelocidade(20);
         });
-        await page.waitForTimeout(1500);
-        if (t === 1) {
-            await captura('02-mapa-durante-turno');
-            const salas = await page.$$('.ed-room');
-            // À velocidade do teste o turno pode fechar antes do clique: o relatório tapa então o mapa
-            if (salas.length && !(await page.isVisible('#relatorio-overlay'))) {
-                await salas[0].click();
-                await page.waitForTimeout(200);
-                await captura('03-mapa-sala-selecionada');
-            }
+        verificar(await page.evaluate(() => state.shiftRunning), `O turno ${t} não arrancou.`);
+        verificar(await page.locator("#tab-tactical").evaluate((el) => el.classList.contains('active')), 'O início do turno não abriu o mapa táctico.');
+
+        for (const id of ['gabinete', 'lideranca', 'mercado']) {
+            verificar(await page.locator(`.tab-btn[onclick="switchTab('${id}')"]`).isDisabled(), `A área ${id} devia estar bloqueada durante o turno.`);
         }
-        await page.waitForFunction(() => !state.shiftRunning, null, { timeout: 60000 });
+        verificar(!(await page.locator(".tab-btn[onclick=\"switchTab('tactical')\"]").isDisabled()), 'O mapa táctico ficou bloqueado durante o turno.');
+        await page.evaluate(() => switchTab('gabinete'));
+        verificar(await ativo('tactical'), 'Foi possível entrar no Gabinete durante o turno.');
+        await page.evaluate(() => switchTab('tactical'));
+        await captura(`02-mapa-turno-${t}`);
+
+        // Uma pausa inteligente é válida; o teste retoma-a para conseguir concluir o percurso.
+        let estado = await page.evaluate(() => ({ running: state.shiftRunning, paused: state.pausado }));
+        while (estado.running) {
+            if (estado.paused) await page.evaluate(() => alternarPausa());
+            await page.waitForTimeout(100);
+            estado = await page.evaluate(() => ({ running: state.shiftRunning, paused: state.pausado }));
+        }
+        await page.waitForSelector('#relatorio-overlay:not([hidden])', { timeout: 10000 });
+        verificar(await page.locator(".tab-btn[onclick=\"switchTab('gabinete')\"]").isEnabled(), 'A gestão não foi reactivada no fim do turno.');
+        if (t === turnos) await captura('03-relatorio-final');
         console.log(`Turno ${t} concluído: tesouraria €${await page.evaluate(() => state.budget)}`);
-        // O relatório de fecho de turno abre sozinho e tapa o ecrã até ser fechado
-        await page.waitForSelector('#relatorio-overlay:not([hidden])', { timeout: 5000 });
-        if (t === 2) await captura('04-relatorio-do-turno');
         await page.evaluate(() => fecharRelatorio());
     }
 
-    const separadores = ['simulacao', 'gabinete', 'tactical', 'lideranca', 'mercado', 'alocacao', 'ranking', 'testes'];
-    for (const [i, s] of separadores.entries()) {
+    // Os temas devem manter sincronizados o selector e a descrição contextual.
+    await page.locator('#theme-selector-ingame').selectOption('theme-hospital');
+    verificar((await page.locator('body').getAttribute('class')) === 'theme-hospital', 'O tema Hospital não foi aplicado.');
+    verificar((await page.locator('#theme-description').textContent()).includes('impressão/partilha'), 'A descrição do tema Hospital não foi actualizada.');
+    await page.emulateMedia({ media: 'print' });
+    verificar(
+        await page.locator('.sidebar').evaluate((el) => getComputedStyle(el).display === 'none'),
+        'A navegação lateral não foi removida no modo de impressão Hospital.',
+    );
+    await page.emulateMedia({ media: 'screen' });
+    await captura('04-hospital');
+
+    // A navegação de gestão volta a estar disponível entre turnos.
+    for (const s of ['simulacao', 'gabinete', 'tactical', 'lideranca', 'mercado', 'alocacao', 'ranking', 'testes']) {
         await page.evaluate((id) => switchTab(id), s);
-        await page.waitForTimeout(250);
-        await captura(`${String(10 + i)}-${s}`);
+        verificar(await ativo(s), `Não foi possível abrir o separador ${s} entre turnos.`);
     }
+
+    // A gravação tem de sobreviver a reload, preservando turno, saldo, hospital e tema.
+    await page.evaluate(() => salvarJogo());
+    const esperado = await page.evaluate(() => ({
+        turnCount: state.turnCount,
+        budget: state.budget,
+        hospitalName: state.hospitalName,
+        theme: state.theme,
+    }));
+    await page.reload();
+    await page.locator('#btn-load-game').click();
+    await page.waitForFunction(() => document.getElementById('main-menu-overlay').style.display === 'none');
+    const recuperado = await page.evaluate(() => ({
+        turnCount: state.turnCount,
+        budget: state.budget,
+        hospitalName: state.hospitalName,
+        theme: state.theme,
+    }));
+    assert.deepEqual(recuperado, esperado, 'O jogo carregado não preservou o estado gravado.');
+    await captura('05-jogo-carregado');
+
+    // Em mobile a navegação pode deslocar-se horizontalmente, mas não deve alargar a página.
+    await page.setViewportSize({ width: 390, height: 844 });
+    const largura = await page.evaluate(() => ({
+        pagina: document.documentElement.scrollWidth,
+        viewport: window.innerWidth,
+        nav: document.querySelector('.nav-list'),
+    }));
+    verificar(largura.pagina <= largura.viewport, `A página tem overflow horizontal em mobile (${largura.pagina}px > ${largura.viewport}px).`);
+    verificar(await page.locator('.nav-list').isVisible(), 'A navegação não está visível em mobile.');
+    await captura('06-mobile');
 
     await browser.close();
     if (erros.length) {
-        console.error(`\n${erros.length} erro(s) no browser:`);
+        console.error(`\\n${erros.length} erro(s) no browser:`);
         for (const e of [...new Set(erros)]) console.error(`  - ${e}`);
         process.exit(1);
     }
-    console.log('Sem erros na consola nem na página.');
+    console.log('Percursos críticos concluídos sem erros na consola nem na página.');
 }
 
 main().catch((e) => {
