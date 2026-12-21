@@ -21,6 +21,7 @@ const DIFF = [
 
 const gemini = ia.FORNECEDORES.find((f) => f.id === 'gemini');
 const groq = ia.FORNECEDORES.find((f) => f.id === 'groq');
+const mistral = ia.FORNECEDORES.find((f) => f.id === 'mistral');
 
 test('filtrarDiff tira o package-lock.json e mantém o código', () => {
     const { diff, ignorados } = ia.filtrarDiff(DIFF);
@@ -58,6 +59,17 @@ test('montarPedido usa o formato certo de cada API, com a chave só no cabeçalh
     assert.equal(q.url, 'https://api.groq.com/openai/v1/chat/completions');
     assert.equal(q.headers.Authorization, 'Bearer CHAVE');
     assert.equal(q.body.messages[0].role, 'system');
+});
+
+
+test('Mistral usa o endpoint oficial compatível com OpenAI e o secret próprio', () => {
+    const p = ia.montarPedido(mistral, 'CHAVE', 'sis', 'diff');
+    assert.equal(p.url, 'https://api.mistral.ai/v1/chat/completions');
+    assert.equal(p.headers.Authorization, 'Bearer CHAVE');
+    assert.equal(p.body.model, 'mistral-small-latest');
+    assert.equal(p.body.messages[0].role, 'system');
+    assert.equal(p.body.messages[1].content, 'diff');
+    assert.equal(ia.LIMITE_DIFF.mistral, 80000);
 });
 
 test('extrairTexto lê as respostas dos dois formatos e salta o raciocínio do Gemini', () => {
