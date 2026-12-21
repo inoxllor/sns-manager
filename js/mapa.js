@@ -661,11 +661,13 @@ function renderizarPainelMapa() {
 
     // Os controlos só se redesenham quando mudam, para não fechar uma lista aberta a meio do turno
     const elegiveis = state.staff.filter((s) => s.role === sec.papelReq && !s.assignedSector && s.escala !== 'baixa');
+    const candidatosAcao = state.staff.filter((s) => s.role === sec.papelReq && s.assignedSector !== sectorId && s.escala !== 'baixa' && deServico(s));
     const livres = state.equipment.filter((e) => !e.sector && EQUIP_CATALOG[e.tipo].sectores.includes(sectorId));
     const chave = JSON.stringify([
         sectorId,
         op.equipa.map((p) => p.id),
         elegiveis.map((p) => p.id),
+        candidatosAcao.map((p) => [p.id, p.assignedSector]),
         equipDoSector(sectorId).map((e) => e.id),
         livres.map((e) => e.id),
         Object.keys(OBRAS).map((id) => [state.upgrades[id], state.budget >= OBRAS[id].custo]),
@@ -674,6 +676,9 @@ function renderizarPainelMapa() {
     chavePainelMapa = chave;
     // A lotação conta por hora: alocarNoSector (js/escalas.js) encaixa a escala nas horas com lugar
     let html = op.equipa.map((p) => `<button class="btn-secondary" onclick="removerAlocacao(${p.id})">Retirar ${p.name}</button>`).join('');
+    if (candidatosAcao.length) {
+        html += `<div class="ed-acao-rapida"><strong>Acção rápida</strong>${candidatosAcao.map((p) => `<button class="btn-success" onclick="moverProfissionalParaSector(${p.id}, '${sectorId}')">${p.assignedSector ? 'Mover' : 'Colocar'} ${p.name} (${NOME_ROLE[p.role]})</button>`).join('')}</div>`;
+    }
     if (elegiveis.length) {
         html += `<label class="ed-painel-campo">Adicionar ${sec.papelReq}<select onchange="adicionarAlocacao('${sectorId}', this.value)"><option value="">Escolher…</option>${elegiveis.map((p) => `<option value="${p.id}">${p.name} · exp ${p.exp}% · fadiga ${Math.round(p.fatigue)}%</option>`).join('')}</select></label>`;
     } else html += `<p class="ed-painel-vazio">Sem ${sec.papelReq}s livres (contrata no Mercado).</p>`;
@@ -700,6 +705,21 @@ function renderizarPainelMapa() {
             .join('');
     }
     acoes.innerHTML = html;
+}
+
+function moverProfissionalParaSector(staffId, sectorId) {
+    const resultado = alocarNoSector(staffId, sectorId);
+    if (!resultado.ok) {
+        const motivos = { invalido: 'Profissional ou sector inválido.', papel: 'O profissional não tem o perfil necessário.', baixa: 'O profissional está de baixa.', lotacao: 'A escala não permite esta transferência durante o turno.' };
+        mostrarToast(`⚠️ ${motivos[resultado.motivo] || 'Não foi possível efectuar a transferência.'}`);
+        return false;
+    }
+    const profissional = state.staff.find((p) => p.id === staffId);
+    logConsole(`👥 ${profissional.name} ${resultado.reencaixado ? 'foi reencaixado na escala e' : 'foi'} colocado em ${SECTORS[sectorId].nome}.`, 'success');
+    mostrarToast(`👥 ${profissional.name} colocado em ${SECTORS[sectorId].nome}.`);
+    chavePainelMapa = '';
+    atualizarUI();
+    return true;
 }
 
 function fazerObraMapa(id) {
