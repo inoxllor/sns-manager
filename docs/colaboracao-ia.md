@@ -8,7 +8,7 @@ o GitHub Actions só deixa passar código com testes e Biome sem erros.
 O `opencode.json` na raiz não tem chaves. As chaves ficam no teu computador, de uma destas formas:
 
 - no OpenCode, com o comando `/connect` (guarda a chave fora do repositório); ou
-- em variáveis de ambiente: `GEMINI_API_KEY` (Google AI Studio), `GROQ_API_KEY` e `OPENROUTER_API_KEY`.
+- em variáveis de ambiente: `GEMINI_API_KEY` (Google AI Studio) e `GROQ_API_KEY`.
 
 Nunca escrever chaves em ficheiros do repositório.
 

@@ -1,4 +1,4 @@
-// Revisão automática de PRs por IAs grátis (Gemini, Groq e OpenRouter), corrida pelo GitHub Actions
+// Revisão automática de PRs por Gemini e Groq, corrida pelo GitHub Actions
 // (.github/workflows/revisao-pr.yml). Lê o diff do PR, pede um parecer a cada fornecedor
 // e publica um único comentário no PR, atualizado a cada push.
 //
@@ -19,10 +19,8 @@ const RAIZ = path.join(__dirname, '..');
 const MARCADOR = '<!-- revisao-ia -->';
 
 // Limites de tamanho do diff por fornecedor (em caracteres; ~4 caracteres por token).
-// O Gemini aceita muito contexto e revê o diff inteiro; o Groq grátis tem ~8 mil tokens/minuto
-// no gpt-oss-120b, por isso recebe só o início do diff e dá um parecer rápido.
-// O OpenRouter escolhe um modelo grátis qualquer (contexto variável, ~32 mil tokens no mínimo).
-const LIMITE_DIFF = { gemini: 400000, groq: 18000, openrouter: 80000 };
+// O Gemini aceita muito contexto e revê o diff inteiro; o Groq recebe só o início do diff.
+const LIMITE_DIFF = { gemini: 400000, groq: 18000 };
 
 // Ficheiros que não vale a pena mandar para a IA (gerados ou enormes).
 const IGNORAR = [/^package-lock\.json$/, /^node_modules\//, /\.min\.(js|css)$/];
@@ -33,15 +31,6 @@ const HTTP_TEMPORARIO = [429, 500, 502, 503, 504];
 // Tempo máximo de cada pedido (ms). Um pedido que esgota o tempo (status 0) não se repete,
 // mas no Gemini passa ao modelo alternativo, que é mais rápido.
 const TEMPO_MAXIMO_PEDIDO = 150000;
-
-function fornecedoresIgnorados(valor) {
-    return (valor || '')
-        .split(',')
-        .map((slug) => slug.trim())
-        .filter(Boolean);
-}
-
-const OPENROUTER_FORNECEDORES_IGNORADOS = fornecedoresIgnorados(process.env.REVISAO_OPENROUTER_IGNORAR);
 
 const FORNECEDORES = [
     {
@@ -62,29 +51,6 @@ const FORNECEDORES = [
         url: 'https://api.groq.com/openai/v1/chat/completions',
         modelo: process.env.REVISAO_MODELO_GROQ || 'openai/gpt-oss-120b',
         extra: { reasoning_effort: 'low' },
-        curto: true,
-    },
-    {
-        id: 'openrouter',
-        nome: 'OpenRouter',
-        papel: 'terceira opinião',
-        chave: 'OPENROUTER_API_KEY',
-        url: 'https://openrouter.ai/api/v1/chat/completions',
-        // Router oficial que escolhe automaticamente um modelo gratuito ainda disponível.
-        // Evita slugs estáticos que deixam de ter endpoint :free sem aviso.
-        modelos: (process.env.REVISAO_MODELOS_OPENROUTER || 'openrouter/free')
-            .split(',')
-            .map((modelo) => modelo.trim())
-            .filter(Boolean),
-        modelo: process.env.REVISAO_MODELO_OPENROUTER || 'openrouter/free',
-        provider: {
-            allow_fallbacks: true,
-            sort: 'throughput',
-            // Não usar o slug de exemplo "provider-slug-problematico".
-            // Configurar apenas slugs reais a excluir, separados por vírgulas.
-            ...(OPENROUTER_FORNECEDORES_IGNORADOS.length ? { ignore: OPENROUTER_FORNECEDORES_IGNORADOS } : {}),
-        },
-        extra: { max_tokens: 6000 },
         curto: true,
     },
 ];
@@ -168,7 +134,6 @@ function montarPedido(fornecedor, chave, sistema, conteudo) {
         headers: { Authorization: `Bearer ${chave}`, 'Content-Type': 'application/json' },
         body: {
             model: fornecedor.modelo,
-            ...(fornecedor.id === 'openrouter' ? { models: fornecedor.modelos, provider: fornecedor.provider } : {}),
             messages: [
                 { role: 'system', content: sistema },
                 { role: 'user', content: conteudo },
@@ -238,14 +203,12 @@ async function pedirUmaVez(fornecedor, chave, sistema, conteudo, fetchFn) {
             return { ok: false, status: resp.status, texto: `Pedido falhou (HTTP ${resp.status}): ${detalhe}` };
         }
         const texto = extrairTexto(fornecedor, json);
-        // O router do OpenRouter diz que modelo respondeu de facto.
-        const real = typeof json.model === 'string' && json.model !== fornecedor.modelo ? json.model : '';
         if (!texto) {
             const fim = json?.choices?.[0]?.finish_reason || json?.candidates?.[0]?.finishReason;
-            const pista = [fim && `fim: ${fim}`, real && `modelo: ${real}`].filter(Boolean).join(', ');
+            const pista = fim ? `fim: ${fim}` : '';
             return { ok: false, texto: `A API respondeu, mas sem texto de revisão${pista ? ` (${pista})` : ''}.` };
         }
-        return { ok: true, texto, ...(real ? { modeloReal: real } : {}) };
+        return { ok: true, texto };
     } catch (erro) {
         return { ok: false, status: 0, texto: `Pedido falhou: ${erro.message}` };
     }
@@ -367,7 +330,6 @@ module.exports = {
     montarPedido,
     extrairTexto,
     consultar,
-    fornecedoresIgnorados,
     montarComentario,
     rever,
 };
