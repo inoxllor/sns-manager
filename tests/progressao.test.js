@@ -19,12 +19,14 @@ test('os sistemas desbloqueiam pela ordem definida após turnos seguros consecut
 
 test('uma morte na Reanimação reinicia a sequência sem retirar desbloqueios anteriores', () => {
     const j = carregarJogo();
+    j.correr('state.progressao.turnosSeguros = 2; state.turno.reanimaPerdidos = 0; atualizarProgressaoTurno()');
+    assert.equal(j.correr("sistemaDesbloqueado('moral')"), true);
     j.correr('state.progressao.turnosSeguros = 4; state.turno.reanimaPerdidos = 1; atualizarProgressaoTurno()');
     assert.equal(j.state.progressao.turnosSeguros, 0);
-    assert.equal(j.correr("sistemaDesbloqueado('moral')"), false);
-    j.correr("state.progressao.desbloqueados.push('moral'); state.progressao.turnosSeguros = 4; state.turno.reanimaPerdidos = 0; atualizarProgressaoTurno()");
     assert.equal(j.correr("sistemaDesbloqueado('moral')"), true);
+    j.correr('state.progressao.turnosSeguros = 4; state.turno.reanimaPerdidos = 0; atualizarProgressaoTurno()');
     assert.equal(j.state.progressao.turnosSeguros, 5);
+    assert.equal(j.correr("sistemaDesbloqueado('moral')"), true);
 });
 
 test('sistemas avançados permanecem bloqueados antes dos marcos', () => {
