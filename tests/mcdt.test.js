@@ -31,3 +31,12 @@ test('jogos antigos recebem uma fila MCDT vazia', () => {
     j.correr("{ const antigo = { upgrades: { uicd: false } }; aplicarCompatibilidade(antigo); antigo.mcdt.fila.length }");
     assert.equal(j.correr("{ const antigo = { upgrades: { uicd: false } }; aplicarCompatibilidade(antigo); antigo.mcdt.fila.length }"), 0);
 });
+
+test('o circuito externo conclui o exame e disponibiliza o resultado', () => {
+    const j = carregarJogo({ semente: 14 });
+    j.correr("MCDT.probabilidade.verde = 1; solicitarMCDT('verde')");
+    for (let i = 0; i < 12; i++) j.correr('processarMCDT()');
+    assert.equal(j.correr("aguardamMCDT('verde')"), 0);
+    assert.equal(j.state.mcdt.resultados.verde, 1);
+    assert.equal(j.state.mcdt.concluidos, 1);
+});
