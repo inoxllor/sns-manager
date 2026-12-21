@@ -176,7 +176,7 @@ async function pedirJson(url, opcoes = {}) {
             });
         } catch (erro) {
             if (tentativa === maxTentativas) {
-                throw new Error(`Falha de rede após ${tentativa} tentativas: ${erro.message}`);
+                throw new Error(`Falha de rede após ${tentativa} tentativas.`);
             }
             await esperar(Math.min(1000 * 2 ** (tentativa - 1), 10000));
             continue;
