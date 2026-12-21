@@ -12,6 +12,38 @@ function bonusPerkDe(p, efeito, sectorId) {
         return total + (perkAplicavel(perk, p.role, sectorId) && perk.efeito === efeito ? perk.valor : 0);
     }, 0);
 }
+// --- RECRUTAMENTO (regras de negócio, sem DOM) ---
+// Custo único de recrutamento e integração; o salário continua a ser pago por turno.
+function calcularCustoRecrutamento(p) {
+    if (!p || !Number.isFinite(p.salary) || p.salary < 0 || !Number.isFinite(p.exp) || p.exp < 0) return null;
+    return Math.round(p.salary * 3 + p.exp * 10);
+}
+// Contrata um candidato sem o alocar automaticamente. Devolve um resultado explícito para a interface.
+function contratarDoMercado(id) {
+    const indice = state.market.findIndex((c) => c.id === id);
+    if (indice < 0) return { ok: false, motivo: 'candidato_indisponivel' };
+    const candidato = state.market[indice];
+    const custo = calcularCustoRecrutamento(candidato);
+    if (custo === null) return { ok: false, motivo: 'dados_invalidos' };
+    if (state.budget < custo) return { ok: false, motivo: 'orcamento_insuficiente', custo };
+
+    const perks = (Array.isArray(candidato.perks) ? candidato.perks : []).filter((idPerk) =>
+        perkAplicavel(PERKS[idPerk], candidato.role, null),
+    );
+    const contratado = {
+        ...candidato,
+        perks: [...perks],
+        fatigue: 0,
+        assignedSector: null,
+        escala: 'servico',
+        servicoRecente: [],
+    };
+    state.budget -= custo;
+    state.market.splice(indice, 1);
+    state.staff.push(contratado);
+    return { ok: true, profissional: contratado, custo };
+}
+
 function equipDoSector(sectorId) {
     return state.equipment.filter((e) => e.sector === sectorId);
 }
