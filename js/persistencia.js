@@ -22,6 +22,10 @@ function aplicarCompatibilidade(s) {
     if (!s.turno) s.turno = turnoVazio();
     if (!s.turno.espera) s.turno.espera = turnoVazio().espera;
     if (typeof s.turno.eventosAdversos !== 'number') s.turno.eventosAdversos = 0;
+    if (typeof s.turno.reanimaPerdidos !== 'number') s.turno.reanimaPerdidos = 0;
+    if (!s.progressao || typeof s.progressao !== 'object') s.progressao = { turnosSeguros: 0, desbloqueados: [] };
+    if (typeof s.progressao.turnosSeguros !== 'number') s.progressao.turnosSeguros = 0;
+    if (!Array.isArray(s.progressao.desbloqueados)) s.progressao.desbloqueados = [];
     if (typeof s.turno.pausaInteligenteDisparada !== 'boolean') s.turno.pausaInteligenteDisparada = false;
     if (!s.turno.entradas) s.turno.entradas = turnoVazio().entradas;
     if (!s.turno.espera.cama) s.turno.espera.cama = { minutos: 0, saidas: 0 };
