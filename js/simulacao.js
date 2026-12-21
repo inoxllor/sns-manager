@@ -306,13 +306,11 @@ function processarFadiga(contarHoras = true) {
     });
 }
 
-// Intervalo entre turnos: toda a equipa recupera
-// Quem trabalhou recupera a fração FADIGA.descansoEntreTurnos da fadiga; quem esteve de folga ou de baixa recupera tudo.
-// Trabalhar todos os turnos estabiliza a fadiga perto de 70 no fim do turno (modo padrão).
+// Intervalo entre turnos: o descanso conta-se hora a hora (processarFadiga, FADIGA.recuperacaoSemSector);
+// só quem está de baixa recupera tudo.
 function descansoEntreTurnos() {
     state.staff.forEach((s) => {
-        const resta = s.trabalhou === false ? 0 : 1 - FADIGA.descansoEntreTurnos;
-        s.fatigue = Math.round(s.fatigue * resta * 10) / 10;
+        if (s.escala === 'baixa') s.fatigue = 0;
     });
 }
 

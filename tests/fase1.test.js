@@ -3,13 +3,30 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const { carregarJogo } = require('../tools/carregar-jogo.js');
 
-test('quem não está alocado descansa e toda a equipa recupera entre turnos', () => {
+test('quem não está no turno descansa hora a hora; entre turnos só a baixa recupera tudo', () => {
     const j = carregarJogo();
     j.correr('state.staff.forEach(s => { s.fatigue = 80; }); state.staff[0].assignedSector = null; processarFadiga()');
-    assert.equal(j.state.staff[0].fatigue, 78.5);
+    assert.equal(j.state.staff[0].fatigue, 79.7); // 80 − 0,35
+    assert.equal(j.state.staff[1].fatigue, 81); // de serviço (turno de segunda de dia)
+    j.correr("state.staff[2].escala = 'baixa'; descansoEntreTurnos()");
     assert.equal(j.state.staff[1].fatigue, 81);
-    j.correr('descansoEntreTurnos()');
-    assert.equal(j.state.staff[1].fatigue, 24.3); // 81 × 30% (fase 3: quem trabalhou recupera 70%)
+    assert.equal(j.state.staff[2].fatigue, 0);
+});
+
+test('com as escalas semanais a fadiga acumula: semana densa de 48 h passa o limiar de baixa, espaçada não', () => {
+    const maxFadiga = (semana) => {
+        const j = carregarJogo({ semente: 1 });
+        const id = j.correr("state.staff.find((s) => s.assignedSector === 'amarelo').id");
+        j.correr(`ESCALA.baixaRiscoPorPonto = 0; state.staff.find((s) => s.id === ${id}).semana = ${JSON.stringify(semana)}`);
+        let max = 0;
+        for (let t = 0; t < 28; t++) {
+            j.simularTurnoCompleto();
+            max = Math.max(max, j.correr(`state.staff.find((s) => s.id === ${id}).fatigue`));
+        }
+        return max;
+    };
+    assert.ok(maxFadiga(['D', '', 'D', '', 'D', '', '']) < 75);
+    assert.ok(maxFadiga(['D', 'N', '', 'D', 'N', '', '']) > 75);
 });
 
 test('fadiga alta baixa o ritmo da sala', () => {

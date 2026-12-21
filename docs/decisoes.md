@@ -87,3 +87,8 @@ Lista curta para não voltar a discutir. Acrescentar uma linha por decisão nova
   turno e ~1 morte por turno (triagem entope com um enfermeiro por hora); a contratar até 28 pessoas +€1 556 por
   turno (antes do custo de recrutamento, ~€730 por turno nos primeiros 42) e 0,26 mortes. A fadiga quase não pesa
   com turnos espaçados (média ~9%); ligar a fadiga à semana fica para decisão futura.
+- 2026-12-21: Fadiga com as escalas semanais (RG: "Optimiza"). O descanso conta-se hora a hora fora do turno
+  (`FADIGA.recuperacaoSemSector` 0,35 por passo: 12 h de folga tiram 17; um turno de 12 h dá 48) e já não há
+  recuperação entre turnos (só a baixa repõe tudo). A escala gerada (≤ 40 h, espaçada) fica abaixo do limiar de
+  baixa (máx. ~58); semanas densas de 48 h ou o sprint intensivo chegam a 100 e dão baixas. 5 sementes × 42 turnos:
+  fadiga média 9 → 21; sem gestão −€1 188 → −€1 453 por turno; a contratar até 28 +€1 556 → +€1 710.

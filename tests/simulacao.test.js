@@ -70,7 +70,7 @@ test('perks de fadiga reduzem 20% a fadiga ganha em serviço, mas não o descans
     j.correr(
         "{ const m = state.staff.find((s) => s.perks.includes('resiliencia')); m.assignedSector = null; m.fatigue = 10; processarFadiga(); }",
     );
-    assert.equal(medico.fatigue, 8.5);
+    assert.equal(medico.fatigue, 9.7); // 10 − 0,35 (descanso igual com ou sem perk)
 });
 
 test('reputação fica sempre entre 0 e 100', () => {
