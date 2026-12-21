@@ -35,6 +35,7 @@ function aplicarCompatibilidade(s) {
     if (!s.mcdt || typeof s.mcdt !== 'object')
         s.mcdt = {
             proximoId: 1,
+            avaliados: 0,
             fila: [],
             emCurso: [],
             aguardam: { reanima: 0, laranja: 0, amarelo: 0, verde: 0 },
@@ -44,6 +45,7 @@ function aplicarCompatibilidade(s) {
     if (!Array.isArray(s.mcdt.fila)) s.mcdt.fila = [];
     if (!Array.isArray(s.mcdt.emCurso)) s.mcdt.emCurso = [];
     if (typeof s.mcdt.proximoId !== 'number') s.mcdt.proximoId = 1;
+    if (typeof s.mcdt.avaliados !== 'number') s.mcdt.avaliados = 0;
     if (typeof s.mcdt.concluidos !== 'number') s.mcdt.concluidos = 0;
     ['reanima', 'laranja', 'amarelo', 'verde'].forEach((sala) => {
         if (!s.mcdt.aguardam || typeof s.mcdt.aguardam[sala] !== 'number') s.mcdt.aguardam = { ...(s.mcdt.aguardam || {}), [sala]: 0 };
