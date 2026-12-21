@@ -55,7 +55,8 @@ const DATASETS = {
             'nome_da_valencia',
         ],
         camposContagem: [],
-        chaveDuplicado: (r) => [r.entidade_grupo_hospitalar, r.unidade_hospitalar, r.nome_do_servico_de_urgencia, r.nome_da_valencia].join('|'),
+        chaveDuplicado: (r) =>
+            [r.entidade_grupo_hospitalar, r.unidade_hospitalar, r.nome_do_servico_de_urgencia, r.nome_da_valencia].join('|'),
     },
 };
 
