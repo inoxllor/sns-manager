@@ -16,9 +16,7 @@ function normalizarPreferenciasVisuais(valor) {
 
 function lerPreferenciasVisuais() {
     try {
-        return normalizarPreferenciasVisuais(
-            JSON.parse(localStorage.getItem('sns_preferencias_visuais') || '{}'),
-        );
+        return normalizarPreferenciasVisuais(JSON.parse(localStorage.getItem('sns_preferencias_visuais') || '{}'));
     } catch (e) {
         return { ...PREFERENCIAS_VISUAIS_BASE };
     }
@@ -38,10 +36,7 @@ function aplicarPreferenciasVisuais() {
     if (typeof document === 'undefined') return;
 
     document.body.classList.toggle('preferencia-alto-contraste', preferenciasVisuais.altoContraste);
-    document.body.classList.toggle(
-        'preferencia-movimento-reduzido',
-        preferenciasVisuais.movimentoReduzido,
-    );
+    document.body.classList.toggle('preferencia-movimento-reduzido', preferenciasVisuais.movimentoReduzido);
     document.body.classList.toggle('preferencia-modo-compacto', preferenciasVisuais.modoCompacto);
 
     [
@@ -94,8 +89,7 @@ function reporPreferencias() {
 
 function definirTamanhoLetra(valor) {
     tamanhoLetra = NIVEIS_TAMANHO_LETRA.reduce(
-        (anterior, atual) =>
-            Math.abs(atual - valor) < Math.abs(anterior - valor) ? atual : anterior,
+        (anterior, atual) => (Math.abs(atual - valor) < Math.abs(anterior - valor) ? atual : anterior),
         NIVEIS_TAMANHO_LETRA[0],
     );
 
@@ -117,11 +111,7 @@ function definirTamanhoLetra(valor) {
 
 function ajustarTamanhoLetra(passo) {
     const indice = NIVEIS_TAMANHO_LETRA.indexOf(tamanhoLetra);
-    definirTamanhoLetra(
-        NIVEIS_TAMANHO_LETRA[
-            Math.max(0, Math.min(NIVEIS_TAMANHO_LETRA.length - 1, indice + passo))
-        ],
-    );
+    definirTamanhoLetra(NIVEIS_TAMANHO_LETRA[Math.max(0, Math.min(NIVEIS_TAMANHO_LETRA.length - 1, indice + passo))]);
 }
 
 if (typeof window !== 'undefined') {
