@@ -661,7 +661,9 @@ function renderizarPainelMapa() {
 
     // Os controlos só se redesenham quando mudam, para não fechar uma lista aberta a meio do turno
     const elegiveis = state.staff.filter((s) => s.role === sec.papelReq && !s.assignedSector && s.escala !== 'baixa');
-    const candidatosAcao = state.staff.filter((s) => s.role === sec.papelReq && s.assignedSector !== sectorId && s.escala !== 'baixa' && deServico(s));
+    const candidatosAcao = state.staff.filter(
+        (s) => s.role === sec.papelReq && s.assignedSector !== sectorId && s.escala !== 'baixa' && deServico(s),
+    );
     const livres = state.equipment.filter((e) => !e.sector && EQUIP_CATALOG[e.tipo].sectores.includes(sectorId));
     const chave = JSON.stringify([
         sectorId,
@@ -710,12 +712,20 @@ function renderizarPainelMapa() {
 function moverProfissionalParaSector(staffId, sectorId) {
     const resultado = alocarNoSector(staffId, sectorId);
     if (!resultado.ok) {
-        const motivos = { invalido: 'Profissional ou sector inválido.', papel: 'O profissional não tem o perfil necessário.', baixa: 'O profissional está de baixa.', lotacao: 'A escala não permite esta transferência durante o turno.' };
+        const motivos = {
+            invalido: 'Profissional ou sector inválido.',
+            papel: 'O profissional não tem o perfil necessário.',
+            baixa: 'O profissional está de baixa.',
+            lotacao: 'A escala não permite esta transferência durante o turno.',
+        };
         mostrarToast(`⚠️ ${motivos[resultado.motivo] || 'Não foi possível efectuar a transferência.'}`);
         return false;
     }
     const profissional = state.staff.find((p) => p.id === staffId);
-    logConsole(`👥 ${profissional.name} ${resultado.reencaixado ? 'foi reencaixado na escala e' : 'foi'} colocado em ${SECTORS[sectorId].nome}.`, 'success');
+    logConsole(
+        `👥 ${profissional.name} ${resultado.reencaixado ? 'foi reencaixado na escala e' : 'foi'} colocado em ${SECTORS[sectorId].nome}.`,
+        'success',
+    );
     mostrarToast(`👥 ${profissional.name} colocado em ${SECTORS[sectorId].nome}.`);
     chavePainelMapa = '';
     atualizarUI();
