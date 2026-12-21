@@ -44,6 +44,10 @@ function aplicarCompatibilidade(s) {
         };
     if (!Array.isArray(s.mcdt.fila)) s.mcdt.fila = [];
     if (!Array.isArray(s.mcdt.emCurso)) s.mcdt.emCurso = [];
+    [...s.mcdt.fila, ...s.mcdt.emCurso].forEach((pedido) => {
+        if (typeof pedido.passosEspera !== 'number') pedido.passosEspera = 0;
+        if (typeof pedido.alertaAtraso !== 'boolean') pedido.alertaAtraso = false;
+    });
     if (typeof s.mcdt.proximoId !== 'number') s.mcdt.proximoId = 1;
     if (typeof s.mcdt.avaliados !== 'number') s.mcdt.avaliados = 0;
     if (typeof s.mcdt.concluidos !== 'number') s.mcdt.concluidos = 0;
