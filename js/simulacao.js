@@ -446,12 +446,21 @@ function fecharTurno() {
         tempoLaranja: tempos.laranja,
         fimDeMes: liga.fimDeMes,
     });
+    // --- IMPRENSA (js/imprensa.js): notícia do turno e conferência de imprensa ---
+    const imprensa = processarImprensa({
+        mortes: state.turno.criticosPerdidos,
+        tempos,
+        eficaz: liga.eficaz,
+        liga,
+        saidas: [...moral.saidas, ...contratos.saidas],
+    });
 
     const relatorio = {
         horaInicio,
         tempos,
         liga,
         tutela,
+        imprensa,
         fadigaFimTurno,
         eventosAdversos: state.turno.eventosAdversos,
         custoEventos,

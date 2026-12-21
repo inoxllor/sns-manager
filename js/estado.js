@@ -83,4 +83,6 @@ const state = {
     tutela: null,
     // Internato médico (js/internos.js): internos à espera de colocação e turno do próximo concurso
     internato: { vagas: [], proximoConcurso: 0, seq: 100000 },
+    // Imprensa (js/imprensa.js): notícias recentes, conferência por responder, último turno de cada tipo
+    imprensa: { noticias: [], conferencia: null, ultimoTipo: {} },
 };

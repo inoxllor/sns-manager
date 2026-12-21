@@ -1127,3 +1127,10 @@ body.theme-contraste .ed-room { background: #000000; }
 .negociacao label { display: flex; align-items: center; gap: 6px; }
 .negociacao select, .negociacao input { width: auto; padding: 4px 8px; font-size: 0.8rem; margin: 0; }
 .negociacao input { width: 80px; }
+
+/* --- IMPRENSA (js/tutela-ui.js) --- */
+.imprensa-lista { list-style: none; padding: 0; margin: 6px 0; font-size: 0.85rem; }
+.imprensa-lista li { padding: 4px 0; border-bottom: 1px solid rgba(127, 127, 127, 0.15); }
+.imprensa-lista li.obj-mau { color: var(--crit); }
+.imprensa-lista li.obj-ok { color: var(--ok); }
+.imprensa-lista small { color: var(--text-muted); margin-right: 4px; }

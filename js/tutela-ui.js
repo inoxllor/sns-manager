@@ -1,5 +1,5 @@
-// --- TUTELA (interface): objetivos da época no gabinete, fim de época no relatório, despedimento ---
-// O motor está em js/tutela.js.
+// --- TUTELA E IMPRENSA (interface do gabinete): objetivos da época, fim de época no relatório, despedimento,
+// notícias e conferências de imprensa. Os motores estão em js/tutela.js e js/imprensa.js.
 
 function formatarObjetivo(unidade, v) {
     if (v === null || v === undefined) return '—';
@@ -46,4 +46,50 @@ function htmlEpocaRelatorio(f) {
         <p>Prémio €${f.premio.toLocaleString('pt-PT')} · confiança ${f.variacaoConfianca >= 0 ? '+' : '−'}${Math.abs(f.variacaoConfianca)} → ${f.confianca}%</p>
         ${acao}
     </div>`;
+}
+
+// --- IMPRENSA ---
+function descreverEfeitosImprensa(ef) {
+    const partes = [];
+    const sinal = (v) => `${v > 0 ? '+' : '−'}${Math.abs(v)}`;
+    if (ef.reputacao) partes.push(`reputação ${sinal(ef.reputacao)}`);
+    if (ef.confianca) partes.push(`tutela ${sinal(ef.confianca)}`);
+    if (ef.moral) partes.push(`moral da equipa ${sinal(ef.moral)}`);
+    return partes.join(' · ') || 'sem efeitos';
+}
+
+function renderizarImprensa() {
+    const el = document.getElementById('gabinete-imprensa');
+    if (!el) return;
+    const im = state.imprensa;
+    let html = '';
+    if (im.conferencia) {
+        const c = im.conferencia;
+        const respostas = NOTICIAS[c.tipo].respostas
+            .map(
+                (r, i) =>
+                    `<button class="btn-secondary" onclick="responderImprensaUI(${i})">${r.texto}<small>${descreverEfeitosImprensa(r.efeitos)}</small></button>`,
+            )
+            .join('');
+        html += `<div class="gabinete-assunto conferencia">
+            <h4>🎤 Conferência de imprensa</h4>
+            <div class="gabinete-meta">responde em ${Math.max(0, c.prazo - state.turnCount)} turno(s); sem resposta: ${descreverEfeitosImprensa(SEM_COMENTARIOS)}</div>
+            <p>${c.pergunta}</p>
+            <div class="gabinete-opcoes">${respostas}</div>
+        </div>`;
+    }
+    html += im.noticias.length
+        ? `<ul class="imprensa-lista">${im.noticias
+              .slice(0, 6)
+              .map((n) => `<li class="${n.tom === 'boa' ? 'obj-ok' : 'obj-mau'}"><small>T${n.turno}</small> ${n.titulo}</li>`)
+              .join('')}</ul>`
+        : '<p class="gabinete-vazio">Sem notícias sobre o hospital. Tempos dentro da meta trazem boa imprensa; mortes e esperas longas trazem má.</p>';
+    el.innerHTML = html;
+}
+
+function responderImprensaUI(indice) {
+    const r = responderImprensa(indice);
+    if (!r.ok) return;
+    mostrarToast(`🎤 Resposta dada: ${descreverEfeitosImprensa(r.efeitos)}`);
+    atualizarUI();
 }
