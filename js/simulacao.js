@@ -20,7 +20,18 @@ function turnoVazio() {
         espera[k] = { minutos: 0, saidas: 0 };
     });
     const entradas = Object.fromEntries(SALAS.map((k) => [k, 0]));
-    return { altas: 0, internados: 0, criticosPerdidos: 0, eventosAdversos: 0, receita: 0, custos: 0, chegadas: 0, espera, entradas };
+    return {
+        altas: 0,
+        internados: 0,
+        criticosPerdidos: 0,
+        eventosAdversos: 0,
+        receita: 0,
+        custos: 0,
+        chegadas: 0,
+        pausaInteligenteDisparada: false,
+        espera,
+        entradas,
+    };
 }
 
 // Tempo médio (minutos) desde a entrada na fila até sair, neste turno: lei de Little
