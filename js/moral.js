@@ -95,7 +95,7 @@ function processarMoral(ctx) {
             logConsole(`😠 ${p.name} ficou sem resposta ao pedido e está mais desmotivado(a).`, 'warn');
             p.pedido = null;
         }
-        if (!p.pedido && p.moral < MORAL.pedidoLimiar && state.turnCount >= (p.proximoPedido || 0)) {
+        if (sistemaDesbloqueado('moral') && !p.pedido && p.moral < MORAL.pedidoLimiar && state.turnCount >= (p.proximoPedido || 0)) {
             const tipo = tipoPedido(p);
             p.pedido = { tipo, chegada: state.turnCount, prazo: state.turnCount + MORAL.pedidoPrazo };
             if (tipo === 'sector') p.pedido.sector = sectorDesejado(p);
@@ -171,6 +171,7 @@ function turnosAteConversa(p) {
     return Math.max(0, p.ultimaConversa + MORAL.conversaIntervalo - state.turnCount);
 }
 function elogiarProfissional(staffId) {
+    if (!sistemaDesbloqueado('moral')) return { ok: false, motivo: 'bloqueado' };
     const p = state.staff.find((s) => s.id === staffId);
     if (!p || p.tarefeiro) return { ok: false, motivo: 'invalido' };
     if (turnosAteConversa(p) > 0) return { ok: false, motivo: 'recente' };
