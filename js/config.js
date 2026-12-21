@@ -38,7 +38,7 @@ const ECONOMIA = {
     receitaPorInternamento: 300, // encaminhados para internamento
     bonusReputacao: 60, // € por ponto de reputação acima de 70
     penalizacaoReputacao: 90, // € por ponto abaixo de 70
-    multaCriticoPerdido: 800, // penalização por doente crítico sem vaga
+    multaCriticoPerdido: 800, // multa por morte (sem médico na Reanimação ou espera muito acima da meta: RISCO_CLINICO)
     custoEstrutura: 16700, // custos fixos de funcionamento por turno (energia, limpeza, segurança, manutenção)
     custoPorDoente: 60, // consumíveis e MCDT por doente atendido (alta ou internamento)
     // cuidados, refeições e vigilância de quem espera cama na urgência (~43 h por turno sem gestão ≈ €350;
@@ -89,7 +89,7 @@ const LIGA = {
     turnosPorMes: 14, // a tabela fecha e recomeça a cada 14 turnos (7 dias)
     pontosEficaz: 3, // bónus por turno eficaz (reputação ≥ repEficaz, sem críticos perdidos, Laranja dentro da meta)
     repEficaz: 80,
-    penalCritico: 2, // pontos perdidos por cada doente crítico sem vaga
+    penalCritico: 2, // pontos perdidos por cada morte
     // Fecho do mês: os primeiros ganham financiamento extra no mês seguinte, os últimos perdem
     premio: { lugares: 2, receita: 1.05 },
     castigo: { lugares: 2, receita: 0.95 },
@@ -123,6 +123,18 @@ const FARMACIA = {
 // --- TEMPOS MÉDIOS POR COR (minutos desde a triagem até sair da sala) ---
 // Metas do jogo para pintar o painel: verde se dentro, laranja até ao dobro, vermelho acima.
 const TEMPO_META = { triagem: 15, reanima: 45, laranja: 60, amarelo: 120, verde: 180 };
+
+// --- RISCO CLÍNICO: mortes quando a espera prevista passa a meta ---
+// Espera prevista = doentes em tratamento ÷ ritmo da sala (fila da triagem ÷ capacidade de triagem).
+// Risco por doente e por passo de 15 min = base × excesso, com excesso = espera/meta − 1 (0 dentro da meta).
+// Vermelhos e Laranjas morrem mais; Amarelos e Verdes raramente (pedido do RG, 2026-12-21).
+// A Reanimação sem médico continua com a regra própria em processarAtendimento().
+const RISCO_CLINICO = {
+    basePorPasso: { triagem: 0.0003, reanima: 0.01, laranja: 0.0015, amarelo: 0.0002, verde: 0.00005 },
+    excessoMax: 4, // a espera acima de 5× a meta já não aumenta mais o risco
+    ritmoMinimo: 0.25, // evita dividir por zero quando a sala quase não atende
+    reputacao: 1.5, // reputação perdida por morte
+};
 
 // --- MERCADO DE CONTRATAÇÃO ---
 const MERCADO = {

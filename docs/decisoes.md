@@ -62,3 +62,9 @@ Lista curta para não voltar a discutir. Acrescentar uma linha por decisão nova
   `config.js`, pesos por cenário) e recordes no `localStorage` (`sns_recordes`, 5 por cenário), fora do jogo gravado.
   Depois o jogo continua em carreira livre. "Novo jogo" passa a recomeçar do zero se já se jogou algum turno.
   Limitação: a semente não é gravada, por isso um cenário carregado a meio deixa de ser reprodutível.
+- 2026-12-21: Risco clínico (pedido do RG: "podem haver mortes nos verdes e nos amarelos, mas mais raras"). Em cada
+  passo, a espera prevista de cada sala (doentes em tratamento ÷ ritmo) e da fila por triar (÷ capacidade de triagem)
+  compara-se com `TEMPO_META`; acima da meta cada doente corre um risco = base da cor × excesso (`RISCO_CLINICO` em
+  `config.js`; Reanimação > Laranja > Amarelo > Verde). Só se sorteia com excesso, para não mudar a sequência aleatória
+  quando tudo corre bem. As mortes usam o contador existente (`criticosPerdidos`: multa, reputação, liga, turno
+  eficaz); a regra da Reanimação sem médico mantém-se. Sem gestão (5 sementes × 42 turnos): 0,21 mortes por turno.
