@@ -193,6 +193,7 @@
         </div>
 
         <div class="sidebar-footer">
+            <button class="btn-secondary preferences-open" type="button" onclick="abrirPreferencias()" aria-haspopup="dialog">⚙️ Preferências</button>
             <div class="font-size-control" role="group" aria-label="Tamanho do texto">
                 <span class="sidebar-label" id="font-size-label">Tamanho do texto</span>
                 <div class="font-size-buttons">
@@ -692,6 +693,16 @@ var(--border-highlight); border-radius:10px; padding:15px; display:flex; flex-di
 </div>
 
 <!-- Ordem importa: dados, depois regras e motor, depois interface. Ver AGENTS.md. -->
+<div id="preferences-overlay" class="preferences-overlay" role="dialog" aria-modal="true" aria-labelledby="preferences-title" hidden>
+    <section class="menu-card preferences-card">
+        <header class="preferences-header"><div><h1 id="preferences-title">Preferências e acessibilidade</h1><p>Guardadas neste browser, sem alterar a partida.</p></div><button class="btn-secondary" type="button" onclick="fecharPreferencias()" aria-label="Fechar preferências">✕</button></header>
+        <section class="preferences-section"><h2>Leitura</h2><p>Ajusta o tamanho do texto.</p><div class="preferences-inline"><button class="btn-secondary" type="button" onclick="ajustarTamanhoLetra(-1)">A− Diminuir</button><strong id="preferences-font-value" aria-live="polite">100%</strong><button class="btn-secondary" type="button" onclick="ajustarTamanhoLetra(1)">A+ Aumentar</button></div></section>
+        <section class="preferences-section"><h2>Contraste</h2><label class="preferences-toggle"><input id="pref-high-contrast" type="checkbox" onchange="atualizarPreferenciaVisual('altoContraste', this.checked)"> Ativar contraste reforçado</label><p>Reforça contornos e legibilidade sem substituir o tema.</p></section>
+        <section class="preferences-section"><h2>Movimento</h2><label class="preferences-toggle"><input id="pref-reduced-motion" type="checkbox" onchange="atualizarPreferenciaVisual('movimentoReduzido', this.checked)"> Reduzir animações e transições</label><p>Não altera a velocidade da simulação.</p></section>
+        <section class="preferences-section"><h2>Densidade</h2><label class="preferences-toggle"><input id="pref-compact-layout" type="checkbox" onchange="atualizarPreferenciaVisual('modoCompacto', this.checked)"> Usar interface compacta</label><p>Reduz espaçamentos para mostrar mais informação.</p></section>
+        <footer class="preferences-actions"><button class="btn-secondary" type="button" onclick="reporPreferencias()">Repor predefinições</button><button class="btn-success" type="button" onclick="fecharPreferencias()">Concluir</button></footer>
+    </section>
+</div>
 <script src="data/pessoal.js"></script>
 <script src="data/hospitais.js"></script>
 <script src="data/equipamentos.js"></script>
@@ -726,32 +737,7 @@ var(--border-highlight); border-radius:10px; padding:15px; display:flex; flex-di
 <script src="js/turno.js"></script>
 <script src="js/mapa.js"></script>
 <script src="js/main.js"></script>
-<script>
-    // Preferência de acessibilidade independente do estado da partida.
-    (function () {
-        const niveis = [90, 100, 110, 125, 140];
-        let tamanho = 100;
-        try {
-            const guardado = Number(localStorage.getItem('sns_tamanho_letra'));
-            if (niveis.includes(guardado)) tamanho = guardado;
-        } catch (e) {}
-        window.definirTamanhoLetra = function (valor) {
-            tamanho = niveis.reduce((anterior, atual) =>
-                Math.abs(atual - valor) < Math.abs(anterior - valor) ? atual : anterior, niveis[0]);
-            document.documentElement.style.fontSize = tamanho + '%';
-            const indicador = document.getElementById('font-size-value');
-            if (indicador) indicador.textContent = tamanho + '%';
-            const reset = document.getElementById('font-size-reset');
-            if (reset) reset.setAttribute('aria-pressed', String(tamanho === 100));
-            try { localStorage.setItem('sns_tamanho_letra', String(tamanho)); } catch (e) {}
-        };
-        window.ajustarTamanhoLetra = function (passo) {
-            const indice = niveis.indexOf(tamanho);
-            window.definirTamanhoLetra(niveis[Math.max(0, Math.min(niveis.length - 1, indice + passo))]);
-        };
-        window.definirTamanhoLetra(tamanho);
-    })();
-</script>
+<script src="js/preferencias.js"></script>
 </body>
 </html>
 
