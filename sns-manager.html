@@ -549,6 +549,12 @@ var(--border-highlight); border-radius:10px; padding:15px; display:flex; flex-di
             <p id="previsao-escala" class="previsao-turno"></p>
             <p id="risco-baixa-escala" class="previsao-turno"></p>
             <div class="presets-escala">
+                <button class="btn-success btn-mini" onclick="gerarEscalaUI('completo')">Gerar escala completa</button>
+                <button class="btn-secondary btn-mini" onclick="gerarEscalaUI('minimo')">Gerar escala mínima</button>
+                <span class="preset-desc">Ou clica num dia da tabela para mudar o turno (· = folga).</span>
+            </div>
+            <div id="escala-cobertura" style="overflow-x:auto; margin-bottom:10px;"></div>
+            <div class="presets-escala">
                 <label>Preset de escala<select id="preset-escala" onchange="renderizarEscala()"></select></label>
                 <button class="btn-success btn-mini" onclick="aplicarPresetUI()">Aplicar à semana</button>
                 <button id="btn-apagar-preset" class="btn-secondary btn-mini" onclick="apagarPresetUI()">Apagar</button>
