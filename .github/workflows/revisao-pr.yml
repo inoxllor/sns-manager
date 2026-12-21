@@ -1,6 +1,6 @@
 name: Revisão IA
 
-# Revisão automática de cada PR por IAs grátis (Gemini, Groq e OpenRouter). Só deixa conselhos num
+# Revisão automática de cada PR por IA (Gemini, Mistral, Groq e OpenRouter). Só deixa conselhos num
 # comentário do PR: não bloqueia o merge, não altera código e não é um check obrigatório.
 # O código está em tools/revisao-ia.js.
 on:
@@ -40,6 +40,7 @@ jobs:
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
+          MISTRAL_API_KEY: ${{ secrets.MISTRAL_API_KEY }}
           OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
         run: node tools/revisao-ia.js --testar-ligacao
       - name: Rever o PR e comentar
