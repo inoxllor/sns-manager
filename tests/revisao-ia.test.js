@@ -203,4 +203,3 @@ test('se o Gemini esgotar o tempo, tenta o modelo alternativo sem repetir o mesm
     assert.equal(r.modelo, gemini.alternativo);
     assert.equal(urls.length, 2);
 });
-
