@@ -56,3 +56,9 @@ Lista curta para não voltar a discutir. Acrescentar uma linha por decisão nova
   baixa e quem entrou depois de guardado fica de serviço. Risco de baixa previsto (`riscoBaixaPrevisto()`, fadiga
   projetada para o fim do turno com a regra de `fecharEscalaDoTurno`) no separador de escalas e aviso único uma hora
   antes do fim do turno. Sem efeito na simulação sem gestão.
+- 2026-12-21: Cenários oficiais (`data/cenarios.js`, `js/cenarios.js`): gripe sazonal, acidente rodoviário, auditoria
+  da tutela e greve médica. Escolhem-se no menu; começam um jogo do zero com semente fixa e modificadores durante o
+  cenário (`origem: 'cenario'`); surtos entram num turno e minuto marcados. No fim: pontuação (`CENARIO_PONTOS` em
+  `config.js`, pesos por cenário) e recordes no `localStorage` (`sns_recordes`, 5 por cenário), fora do jogo gravado.
+  Depois o jogo continua em carreira livre. "Novo jogo" passa a recomeçar do zero se já se jogou algum turno.
+  Limitação: a semente não é gravada, por isso um cenário carregado a meio deixa de ser reprodutível.

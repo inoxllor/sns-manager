@@ -37,6 +37,7 @@ const NOME_MODIFICADOR = {
     fadiga: 'fadiga',
     salarios: 'salários',
     receita: 'receita SNS',
+    internamento: 'camas de internamento',
 };
 
 // Texto curto dos efeitos de uma opção, para o ecrã (ex.: "−€25 000 · ritmo Verde +30% (3 turnos)")

@@ -74,4 +74,6 @@ const state = {
     escalaAuto: false,
     // Presets de escala guardados pelo jogador (guardarPresetEscala em js/escalas.js)
     presetsEscala: [],
+    // Cenário oficial em curso ou acabado (js/cenarios.js); null em carreira livre
+    cenario: null,
 };

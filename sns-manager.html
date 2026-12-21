@@ -38,6 +38,11 @@
                 <option value="theme-emerald">Esmeralda Clínico (Soberano)</option>
             </select>
 
+            <label style="font-size:0.8rem; font-weight:700; color:var(--text-muted);" for="select-modo">MODO DE JOGO:</label>
+            <select id="select-modo" onchange="renderizarModoJogo()">
+                <option value="carreira">Carreira livre (sem fim)</option>
+            </select>
+            <div id="modo-desc" class="modo-desc"></div>
             <button class="btn-success" onclick="iniciarNovoJogo()">▶️ Iniciar Novo Jogo</button>
             <button class="btn-secondary" id="btn-load-game" onclick="carregarJogoSalvo()">📂 Carregar Jogo Salvo</button>
             <a class="btn-cafe" target="_blank" rel="noopener noreferrer">☕ Buy Me a Coffee</a>
@@ -99,6 +104,11 @@
             <div>
                 <div style="font-weight:800; color:var(--accent-cyan);">🛏️ Internamento</div>
                 Quem fica internado a partir dos Laranjas, Amarelos ou Verdes <strong>espera por cama na própria sala</strong>, a ocupar uma maca. As enfermarias libertam camas sobretudo de dia (11h–19h), por isso à noite as macas enchem. Um diagnóstico mais rápido (MCDT) decide mais depressa; a obra <strong>UICD</strong> (no painel das salas, no mapa tático) dá mais camas; camas de observação dão mais macas.
+            </div>
+
+            <div>
+                <div style="font-weight:800; color:var(--accent-cyan);">🏁 Cenários</div>
+                No menu inicial podes escolher um cenário oficial (gripe sazonal, acidente rodoviário, auditoria, greve): dura um número fixo de turnos, é igual para todos (mesma sorte) e acaba com uma pontuação que entra nos recordes deste browser.
             </div>
 
             <div>
@@ -197,6 +207,7 @@
                     <span id="t-val" class="clock-time">00:00 / 12:00</span>
                     <span class="clock-label">Turno de <span id="turno-tipo">dia</span></span>
                 </div>
+                <div id="cenario-badge" class="cenario-badge" hidden></div>
                 <div class="clock-progress"><div id="shift-progress-fill" class="clock-progress-fill"></div></div>
             </div>
             <div class="speed-group" role="group" aria-label="Velocidade da simulação">
@@ -638,6 +649,7 @@ var(--border-highlight); border-radius:10px; padding:15px; display:flex; flex-di
 <script src="data/equipamentos.js"></script>
 <script src="data/eventos.js"></script>
 <script src="data/assuntos.js"></script>
+<script src="data/cenarios.js"></script>
 <script src="js/config.js"></script>
 <script src="js/estado.js"></script>
 <script src="js/rng.js"></script>
@@ -646,6 +658,7 @@ var(--border-highlight); border-radius:10px; padding:15px; display:flex; flex-di
 <script src="js/escalas.js"></script>
 <script src="js/liga.js"></script>
 <script src="js/indicadores.js"></script>
+<script src="js/cenarios.js"></script>
 <script src="js/simulacao.js"></script>
 <script src="js/persistencia.js"></script>
 <script src="js/avatares.js"></script>

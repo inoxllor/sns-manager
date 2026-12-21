@@ -195,6 +195,7 @@ function atualizarUI() {
     });
     renderizarAlertas(avisos);
     const gargalo = atualizarGargalo();
+    atualizarCenarioBadge();
     atualizarPrimeirosPassos();
     if (!avisos.length) {
         adviceBox.textContent = `✅ Sem alertas. Recurso mais carregado: ${gargalo}`;
@@ -417,6 +418,17 @@ function setRelatorioAuto(v) {
 // Chamado por concluirTurno() (js/turno.js) com o relatório de fecharTurno()
 function mostrarRelatorioTurno(r) {
     ultimoRelatorio = r;
+    // Fim de cenário: entra nos recordes do browser e o relatório abre sempre
+    if (r.cenario?.terminado && r.cenario.posicao === undefined) {
+        r.cenario.posicao = registarRecorde(r.cenario.id, {
+            pontos: r.cenario.pontuacao.total,
+            diretor: state.directorName,
+            hospital: state.hospitalName,
+            data: new Date().toLocaleDateString('pt-PT'),
+        });
+        abrirRelatorio();
+        return;
+    }
     const btn = document.getElementById('btn-ultimo-relatorio');
     if (btn) btn.hidden = false;
     if (relatorioAuto()) abrirRelatorio();
@@ -428,7 +440,8 @@ function abrirRelatorio() {
     document.getElementById('chk-relatorio-auto').checked = relatorioAuto();
     const ov = document.getElementById('relatorio-overlay');
     ov.hidden = false;
-    ov.querySelector('.btn-success').focus();
+    ov.querySelector('.btn-success').focus({ preventScroll: true });
+    ov.querySelector('.relatorio-card').scrollTop = 0;
 }
 
 function fecharRelatorio() {
@@ -514,7 +527,9 @@ function htmlRelatorio(r, cmp) {
     if (r.assuntosNovos) avisos.push(`📨 ${r.assuntosNovos} assunto(s) novo(s) no Gabinete.`);
 
     const turnoTipo = r.horaInicio === AFLUENCIA.inicioTurnoDia ? 'dia' : 'noite';
+    const htmlCenario = r.cenario ? htmlCenarioRelatorio(r.cenario) : '';
     return `
+        ${htmlCenario}
         <p class="rel-sub">Turno ${ind.turno} (${turnoTipo}) · ${ind.chegadas} chegadas · ${ind.altas} altas · ${ind.internados} internamentos</p>
         <div class="rel-grelha">
             <table class="rel-tabela"><caption>Receitas</caption>${receitas}<tr class="rel-total"><td>Total</td><td class="rel-num">${euros(r.receitaTotal)}</td></tr></table>
@@ -525,4 +540,41 @@ function htmlRelatorio(r, cmp) {
             <tr><th></th><th>Este turno</th><th>Anterior</th><th>Variação</th></tr>${comparacao}
         </table>
         ${avisos.length ? `<ul class="rel-avisos">${avisos.map((a) => `<li>${a}</li>`).join('')}</ul>` : ''}`;
+}
+
+// Bloco do cenário no relatório: progresso ou, no fim, a pontuação com as parcelas e o lugar nos recordes
+const NOME_PARCELA = {
+    altas: 'Altas',
+    internados: 'Internamentos',
+    reputacao: 'Reputação final',
+    saldo: 'Saldo acumulado',
+    mortes: 'Críticos perdidos',
+    erros: 'Eventos adversos',
+    baixas: 'Baixas por exaustão',
+    atraso: 'Atrasos nos Laranjas',
+};
+function htmlCenarioRelatorio(c) {
+    if (!c.terminado) return `<p class="rel-cenario">${c.emoji} Cenário ${c.nome}: turno ${c.jogados} de ${c.turnos}</p>`;
+    const parcelas = Object.entries(c.pontuacao.parcelas)
+        .filter(([, v]) => v !== 0)
+        .map(
+            ([k, v]) =>
+                `<tr><td>${NOME_PARCELA[k] || k}</td><td class="rel-num ${v >= 0 ? 'rel-bom' : 'rel-mau'}">${v > 0 ? '+' : ''}${v}</td></tr>`,
+        )
+        .join('');
+    const lugar = c.posicao ? `${c.posicao}º lugar nos recordes deste browser` : 'fora dos 5 melhores deste browser';
+    return `<div class="rel-cenario-fim">
+        <h2>${c.emoji} Cenário ${c.nome} concluído: ${c.pontuacao.total} pontos</h2>
+        <p>${lugar}. O jogo continua em carreira livre.</p>
+        <table class="rel-tabela">${parcelas}</table>
+    </div>`;
+}
+
+// Cabeçalho: cenário em curso
+function atualizarCenarioBadge() {
+    const el = document.getElementById('cenario-badge');
+    if (!el) return;
+    const c = cenarioAtivo();
+    el.hidden = !c;
+    if (c) el.textContent = `${c.emoji} ${c.nome} · turno ${state.cenario.jogados + 1} de ${c.turnos}`;
 }
