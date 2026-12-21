@@ -34,6 +34,15 @@ const HTTP_TEMPORARIO = [429, 500, 502, 503, 504];
 // mas no Gemini passa ao modelo alternativo, que é mais rápido.
 const TEMPO_MAXIMO_PEDIDO = 150000;
 
+function fornecedoresIgnorados(valor) {
+    return (valor || '')
+        .split(',')
+        .map((slug) => slug.trim())
+        .filter(Boolean);
+}
+
+const OPENROUTER_FORNECEDORES_IGNORADOS = fornecedoresIgnorados(process.env.REVISAO_OPENROUTER_IGNORAR);
+
 const FORNECEDORES = [
     {
         id: 'gemini',
@@ -61,11 +70,21 @@ const FORNECEDORES = [
         papel: 'terceira opinião',
         chave: 'OPENROUTER_API_KEY',
         url: 'https://openrouter.ai/api/v1/chat/completions',
-        // Router da OpenRouter que escolhe um modelo ":free" disponível (os grátis mudam muito);
-        // troca-se por um modelo fixo com REVISAO_MODELO_OPENROUTER.
+        // Router oficial que escolhe automaticamente um modelo gratuito ainda disponível.
+        // Evita slugs estáticos que deixam de ter endpoint :free sem aviso.
+        modelos: (process.env.REVISAO_MODELOS_OPENROUTER || 'openrouter/free')
+            .split(',')
+            .map((modelo) => modelo.trim())
+            .filter(Boolean),
         modelo: process.env.REVISAO_MODELO_OPENROUTER || 'openrouter/free',
-        // Muitos modelos grátis "pensam" antes de responder e gastavam os 1500 tokens sem texto final.
-        extra: { max_tokens: 6000, reasoning: { effort: 'low' } },
+        provider: {
+            allow_fallbacks: true,
+            sort: 'throughput',
+            // Não usar o slug de exemplo "provider-slug-problematico".
+            // Configurar apenas slugs reais a excluir, separados por vírgulas.
+            ...(OPENROUTER_FORNECEDORES_IGNORADOS.length ? { ignore: OPENROUTER_FORNECEDORES_IGNORADOS } : {}),
+        },
+        extra: { max_tokens: 6000 },
         curto: true,
     },
 ];
@@ -149,6 +168,7 @@ function montarPedido(fornecedor, chave, sistema, conteudo) {
         headers: { Authorization: `Bearer ${chave}`, 'Content-Type': 'application/json' },
         body: {
             model: fornecedor.modelo,
+            ...(fornecedor.id === 'openrouter' ? { models: fornecedor.modelos, provider: fornecedor.provider } : {}),
             messages: [
                 { role: 'system', content: sistema },
                 { role: 'user', content: conteudo },
@@ -347,6 +367,7 @@ module.exports = {
     montarPedido,
     extrairTexto,
     consultar,
+    fornecedoresIgnorados,
     montarComentario,
     rever,
 };

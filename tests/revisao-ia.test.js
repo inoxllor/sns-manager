@@ -190,7 +190,10 @@ test('o OpenRouter usa a API compatível com OpenAI, sem opções próprias do G
     const p = ia.montarPedido(openrouter, 'CHAVE', 'sis', 'diff');
     assert.equal(p.url, 'https://openrouter.ai/api/v1/chat/completions');
     assert.equal(p.body.model, 'openrouter/free');
+    assert.deepEqual(p.body.models, ['openrouter/free']);
+    assert.deepEqual(p.body.provider, { allow_fallbacks: true, sort: 'throughput' });
     assert.equal(p.body.reasoning_effort, undefined);
+    assert.equal(p.body.extra_body, undefined);
     assert.equal(ia.montarPedido(groq, 'C', 's', 'd').body.reasoning_effort, 'low');
 
     const antes = process.env.OPENROUTER_API_KEY;
@@ -202,6 +205,11 @@ test('o OpenRouter usa a API compatível com OpenAI, sem opções próprias do G
     else process.env.OPENROUTER_API_KEY = antes;
     assert.equal(r.ok, true);
     assert.equal(r.modelo, 'openrouter/free → qualquer/modelo:free');
+});
+
+test('fornecedores ignorados do OpenRouter removem espaços e entradas vazias', () => {
+    assert.deepEqual(ia.fornecedoresIgnorados('provider-a, provider-b ,,  '), ['provider-a', 'provider-b']);
+    assert.deepEqual(ia.fornecedoresIgnorados(' , , '), []);
 });
 
 test('sem texto na resposta, o aviso diz porquê (finish_reason e modelo)', async () => {
