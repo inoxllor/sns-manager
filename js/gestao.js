@@ -212,6 +212,7 @@ function atribuirChefe(tipo, id) {
 function mudarEstrategiaEscala(grupo, valor) {
     if (grupo === 'medicos') state.strategyDoctors = valor;
     if (grupo === 'enfermeiros') state.strategyNurses = valor;
+    renderizarEscala(); // o risco de baixa previsto depende da estratégia
     mostrarToast(`🕒 Estratégia de descanso para ${grupo} alterada.`);
 }
 
@@ -355,6 +356,37 @@ function renderizarEscala() {
     document.getElementById('escala-auto').checked = state.escalaAuto;
     document.getElementById('escala-custo').innerText =
         `Salários previstos: €${custoPrevistoTurno().toLocaleString('pt-PT')}${bloqueado ? ' · turno em curso: escala bloqueada' : ''}`;
+    // Estratégias (os presets também as mudam)
+    const selMed = document.getElementById('escala-medicos');
+    if (selMed) selMed.value = state.strategyDoctors;
+    const selEnf = document.getElementById('escala-enfermeiros');
+    if (selEnf) selEnf.value = state.strategyNurses;
+
+    // Presets: os fixos e os guardados pelo jogador
+    const sel = document.getElementById('preset-escala');
+    const escolhido = sel.value;
+    const presets = listaPresetsEscala();
+    const opcoes = presets.map((p) => `<option value="${p.id}">${p.fixo ? '' : '★ '}${p.nome}</option>`).join('');
+    if (sel.dataset.opcoes !== opcoes) {
+        // Só redesenha quando a lista muda, para não fechar o seletor aberto a meio do turno
+        sel.innerHTML = opcoes;
+        sel.dataset.opcoes = opcoes;
+        if (presets.some((p) => p.id === escolhido)) sel.value = escolhido;
+    }
+    const atual = presets.find((p) => p.id === sel.value);
+    setTxt('preset-desc', atual ? atual.desc : '');
+    document.getElementById('btn-apagar-preset').hidden = !atual || atual.fixo;
+
+    // Risco de baixa no fim do próximo turno (ou deste, se estiver a decorrer)
+    const risco = riscoBaixaPrevisto();
+    const riscoPorId = Object.fromEntries(risco.map((r) => [r.id, r]));
+    setTxt(
+        'risco-baixa-escala',
+        risco.length
+            ? `🤒 Risco de baixa no fim do ${bloqueado ? '' : 'próximo '}turno: ${risco.map((r) => `${r.nome} ${Math.round(r.risco * 100)}%`).join(' · ')}. Uma folga ou turnos rotativos baixam o risco.`
+            : `✅ Ninguém em risco de baixa no fim do ${bloqueado ? '' : 'próximo '}turno.`,
+    );
+
     tabela.innerHTML = state.staff
         .map((p) => {
             const est = estadoEscala(p);
@@ -370,7 +402,7 @@ function renderizarEscala() {
             const estado = p.tarefeiro
                 ? '🧳 Tarefeiro (1 turno)'
                 : `${NOME_ESTADO_ESCALA[est]}${est === 'baixa' ? ` (${p.baixaTurnos} t.)` : ''}`;
-            return `<tr><td>${p.name}<br><small>${p.role} · €${p.salary}/turno</small></td><td>${estado}</td><td>${NOME_SECTOR_CURTO[p.assignedSector] || '—'}</td><td>${Math.round(p.fatigue)}%</td><td>${p.tarefeiro ? '—' : `${recentes}/${ESCALA.janela}${extra ? ' · <strong style="color:var(--accent-rose);">horas extra</strong>' : ''}`}</td><td>${acao}</td></tr>`;
+            return `<tr><td>${p.name}<br><small>${p.role} · €${p.salary}/turno</small></td><td>${estado}</td><td>${NOME_SECTOR_CURTO[p.assignedSector] || '—'}</td><td>${Math.round(p.fatigue)}%${riscoPorId[p.id] ? `<br><small style="color:var(--accent-rose);">→ ${riscoPorId[p.id].fadiga}% no fim · baixa ${Math.round(riscoPorId[p.id].risco * 100)}%</small>` : ''}</td><td>${p.tarefeiro ? '—' : `${recentes}/${ESCALA.janela}${extra ? ' · <strong style="color:var(--accent-rose);">horas extra</strong>' : ''}`}</td><td>${acao}</td></tr>`;
         })
         .join('');
     document.getElementById('escala-tarefeiros').innerHTML = Object.entries(TAREFEIRO.custo)
@@ -379,6 +411,45 @@ function renderizarEscala() {
                 `<button class="btn-warning" onclick="contratarTarefeiroUI('${papel}')" ${bloqueado ? 'disabled' : ''}>🧳 Tarefeiro ${papel} (€${custo}/turno)</button>`,
         )
         .join('');
+}
+
+function aplicarPresetUI() {
+    const id = document.getElementById('preset-escala').value;
+    const r = aplicarPresetEscala(id);
+    if (!r) {
+        mostrarToast('⚠️ A escala só muda entre turnos.');
+        return;
+    }
+    const nome = listaPresetsEscala().find((p) => p.id === id)?.nome;
+    mostrarToast(`🗓️ ${nome}: ${r.deServico} de serviço, ${r.folga} de folga`);
+    renderizarEscala();
+    atualizarUI();
+}
+
+function guardarPresetUI() {
+    const campo = document.getElementById('preset-nome');
+    const p = guardarPresetEscala(campo.value);
+    if (!p) {
+        mostrarToast(
+            state.shiftRunning
+                ? '⚠️ Guarda a escala entre turnos.'
+                : !campo.value.trim()
+                  ? '⚠️ Dá um nome ao preset.'
+                  : `⚠️ Já tens ${PRESETS_MAX} presets: apaga um primeiro.`,
+        );
+        return;
+    }
+    campo.value = '';
+    document.getElementById('preset-escala').value = p.id;
+    mostrarToast(`💾 Preset "${p.nome}" guardado`);
+    renderizarEscala();
+}
+
+function apagarPresetUI() {
+    if (apagarPresetEscala(document.getElementById('preset-escala').value)) {
+        mostrarToast('🗑️ Preset apagado');
+        renderizarEscala();
+    }
 }
 
 function mudarEscala(id, novo) {

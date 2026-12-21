@@ -533,6 +533,17 @@ var(--border-highlight); border-radius:10px; padding:15px; display:flex; flex-di
                 Quem acaba o turno com fadiga acima de 75% pode entrar de baixa. A escala só muda entre turnos.
             </p>
             <p id="previsao-escala" class="previsao-turno"></p>
+            <p id="risco-baixa-escala" class="previsao-turno"></p>
+            <div class="presets-escala">
+                <label>Preset de escala<select id="preset-escala" onchange="renderizarEscala()"></select></label>
+                <button class="btn-success btn-mini" onclick="aplicarPresetUI()">Aplicar ao próximo turno</button>
+                <button id="btn-apagar-preset" class="btn-secondary btn-mini" onclick="apagarPresetUI()">Apagar</button>
+                <span id="preset-desc" class="preset-desc"></span>
+            </div>
+            <div class="presets-escala">
+                <input id="preset-nome" type="text" maxlength="30" placeholder="Nome (ex.: Fim de semana)" aria-label="Nome do preset">
+                <button class="btn-secondary btn-mini" onclick="guardarPresetUI()">Guardar a escala atual</button>
+            </div>
             <label style="display:flex; gap:8px; align-items:center; font-size:0.8rem; margin-bottom:10px;">
                 <input type="checkbox" id="escala-auto" onchange="alternarEscalaAuto(this.checked)">
                 Escala automática: folga a quem chega cansado, sem deixar sectores vazios

@@ -185,3 +185,128 @@ function custoPrevistoTurno() {
             .reduce((t, p) => t + p.salary * (!p.tarefeiro && emHorasExtra(p) ? ESCALA.fatorHorasExtra : 1) * fSal, 0),
     );
 }
+
+// --- RISCO DE BAIXA PREVISTO ---
+// Fadiga no fim do turno se o profissional ficar no sector até ao fim (sem contar a prorrogação).
+// Entre turnos conta o turno inteiro. Quem não tem sector descansa.
+function fadigaPrevistaFimTurno(p) {
+    const passos = (state.shiftRunning ? state.shiftDuration - state.shiftMinutes : state.shiftDuration) / 15;
+    if (!deServico(p) || !p.assignedSector) return Math.max(0, p.fatigue - FADIGA.recuperacaoSemSector * passos);
+    const reducao = Math.min(1, bonusPerkDe(p, 'fadiga', p.assignedSector));
+    const porPasso = (FADIGA.porPasso[estrategiaDe(p)] || FADIGA.porPasso.padrao) * (1 - reducao) * modificador('fadiga');
+    return Math.min(100, p.fatigue + porPasso * passos);
+}
+
+// Quem acaba o turno com risco de baixa, do maior risco para o menor: [{ id, nome, sector, fadiga, risco }]
+// risco = probabilidade de entrar de baixa no fecho (a mesma regra de fecharEscalaDoTurno).
+function riscoBaixaPrevisto() {
+    return state.staff
+        .filter((p) => deServico(p) && !p.tarefeiro && p.assignedSector)
+        .map((p) => {
+            const fadiga = Math.round(fadigaPrevistaFimTurno(p));
+            const risco = Math.min(1, Math.max(0, (fadiga - ESCALA.baixaLimiar) * ESCALA.baixaRiscoPorPonto));
+            return { id: p.id, nome: p.name, sector: p.assignedSector, fadiga, risco: Math.round(risco * 100) / 100 };
+        })
+        .filter((r) => r.risco > 0)
+        .sort((a, b) => b.risco - a.risco);
+}
+
+// Aviso único a AVISO_BAIXA_MINUTOS do fim do turno (chamado em cada passo)
+function avisarRiscoBaixa() {
+    if (state.turno.avisouBaixa || state.shiftMinutes < state.shiftDuration - AVISO_BAIXA_MINUTOS) return null;
+    state.turno.avisouBaixa = true;
+    const lista = riscoBaixaPrevisto();
+    if (!lista.length) return lista;
+    const nomes = lista
+        .slice(0, 3)
+        .map((r) => `${r.nome} (${Math.round(r.risco * 100)}%)`)
+        .join(', ');
+    logConsole(
+        `🤒 Risco de baixa no fecho: ${nomes}${lista.length > 3 ? ` e mais ${lista.length - 3}` : ''}. Tirar do sector na última hora deixa descansar.`,
+        'warn',
+    );
+    mostrarToast(`🤒 ${lista.length} profissional(is) em risco de baixa no fim do turno`);
+    return lista;
+}
+
+// --- PRESETS DE ESCALA ---
+// Lista para a interface: os fixos (PRESETS_ESCALA) e os guardados pelo jogador
+function listaPresetsEscala() {
+    return [
+        ...Object.entries(PRESETS_ESCALA).map(([id, p]) => ({ id, nome: p.nome, desc: p.desc, fixo: true })),
+        ...state.presetsEscala.map((p) => ({
+            id: p.id,
+            nome: p.nome,
+            desc: `${p.servico.length} de serviço · guardado por ti`,
+            fixo: false,
+        })),
+    ];
+}
+
+// Guarda a escala atual (quem está de serviço, sectores e estratégias). O mesmo nome substitui.
+// Devolve o preset ou null (nome vazio, turno a decorrer ou limite atingido).
+function guardarPresetEscala(nome) {
+    const n = String(nome || '')
+        .trim()
+        .slice(0, 30);
+    if (!n || state.shiftRunning) return null;
+    const existente = state.presetsEscala.findIndex((p) => p.nome === n);
+    if (existente === -1 && state.presetsEscala.length >= PRESETS_MAX) return null;
+    const quadro = state.staff.filter((p) => !p.tarefeiro && estadoEscala(p) !== 'baixa');
+    const preset = {
+        id: existente === -1 ? `u${Date.now().toString(36)}${state.presetsEscala.length}` : state.presetsEscala[existente].id,
+        nome: n,
+        medicos: state.strategyDoctors,
+        enfermeiros: state.strategyNurses,
+        quadro: quadro.map((p) => p.id), // quem existia ao guardar (os novos ficam de serviço)
+        servico: quadro.filter(deServico).map((p) => p.id),
+        sectores: Object.fromEntries(quadro.filter((p) => p.assignedSector).map((p) => [p.id, p.assignedSector])),
+    };
+    if (existente === -1) state.presetsEscala.push(preset);
+    else state.presetsEscala[existente] = preset;
+    return preset;
+}
+
+function apagarPresetEscala(id) {
+    const antes = state.presetsEscala.length;
+    state.presetsEscala = state.presetsEscala.filter((p) => p.id !== id);
+    return state.presetsEscala.length < antes;
+}
+
+// Aplica um preset ao próximo turno (só entre turnos). Quem está de baixa fica de baixa; quem
+// entrou depois de guardado o preset fica de serviço. Devolve { deServico, folga } ou null.
+function aplicarPresetEscala(id) {
+    if (state.shiftRunning) return null;
+    const fixo = PRESETS_ESCALA[id];
+    const guardado = state.presetsEscala.find((p) => p.id === id);
+    if (!fixo && !guardado) return null;
+    const preset = fixo || guardado;
+    state.strategyDoctors = preset.medicos;
+    state.strategyNurses = preset.enfermeiros;
+    const quadro = state.staff.filter((p) => !p.tarefeiro && estadoEscala(p) !== 'baixa');
+
+    if (guardado) {
+        const conhecidos = new Set(guardado.quadro || guardado.servico);
+        for (const p of quadro) {
+            const servico = !conhecidos.has(p.id) || guardado.servico.includes(p.id);
+            definirEscala(p.id, servico ? 'servico' : 'folga');
+        }
+        // Primeiro libertar, depois ocupar, para as trocas de sector caberem nos lugares
+        for (const p of quadro.filter((q) => deServico(q) && guardado.sectores[q.id])) p.assignedSector = null;
+        for (const p of quadro.filter((q) => deServico(q) && guardado.sectores[q.id])) {
+            const sec = guardado.sectores[p.id];
+            if (SECTORS[sec]?.papelReq === p.role && pessoalDoSector(sec).length < SECTORS[sec].slots) p.assignedSector = sec;
+        }
+    } else {
+        for (const p of quadro) definirEscala(p.id, 'servico');
+        if (fixo.folgaMaxima) {
+            const minimo = sectoresPorPapel();
+            for (const p of [...quadro].sort((a, b) => b.fatigue - a.fatigue)) {
+                const mesmos = state.staff.filter((s) => s.role === p.role && deServico(s)).length;
+                if (mesmos - 1 >= (minimo[p.role] || 0)) definirEscala(p.id, 'folga');
+            }
+        }
+    }
+    alocarLivres();
+    return { deServico: state.staff.filter(deServico).length, folga: quadro.filter((p) => estadoEscala(p) === 'folga').length };
+}

@@ -72,4 +72,6 @@ const state = {
 
     // Escalas (js/escalas.js): true = folgas e alocação automáticas no início de cada turno
     escalaAuto: false,
+    // Presets de escala guardados pelo jogador (guardarPresetEscala em js/escalas.js)
+    presetsEscala: [],
 };

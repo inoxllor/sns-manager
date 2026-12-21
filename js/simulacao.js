@@ -64,6 +64,7 @@ function passoSimulacao() {
     processarInternamento();
     acumularEspera();
     processarFadiga();
+    avisarRiscoBaixa();
 }
 
 // Cada doente que está numa fila soma 15 minutos de espera nesse passo
