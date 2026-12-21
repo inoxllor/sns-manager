@@ -25,6 +25,7 @@ const FICHEIROS_MOTOR = [
     'js/mercado.js',
     'js/internos.js',
     'js/regras.js',
+    'js/mcdt.js',
     'js/gabinete.js',
     'js/escalas.js',
     'js/liga.js',
