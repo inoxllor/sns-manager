@@ -1134,3 +1134,13 @@ body.theme-contraste .ed-room { background: #000000; }
 .imprensa-lista li.obj-mau { color: var(--crit); }
 .imprensa-lista li.obj-ok { color: var(--ok); }
 .imprensa-lista small { color: var(--text-muted); margin-right: 4px; }
+
+/* --- ACESSIBILIDADE: escala tipográfica global --- */
+.font-size-control { display: flex; flex-direction: column; gap: 6px; margin: 10px 0; }
+.font-size-buttons { display: flex; align-items: center; gap: 6px; }
+.font-size-buttons button { min-width: 38px; min-height: 36px; padding: 6px 9px; font-weight: 800; }
+.font-size-value { min-width: 3.5em; color: var(--text-muted); font-size: 0.75rem; text-align: right; font-variant-numeric: tabular-nums; }
+.font-size-buttons button:focus-visible { outline: 3px solid var(--accent-cyan); outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce) {
+    body { transition: none; }
+}
