@@ -279,6 +279,12 @@ function minutosAteEncher(sectorId) {
     return Math.ceil((room.max - room.current) / liquido) * 15;
 }
 
+const TABS_META_GESTAO = ['gabinete', 'lideranca', 'mercado'];
+
+function tabBloqueadaDuranteTurno(tabId, turnoAtivo = state.shiftRunning) {
+    return turnoAtivo && TABS_META_GESTAO.includes(tabId);
+}
+
 function sistemaDesbloqueado(id) {
     return Array.isArray(state.progressao?.desbloqueados) && state.progressao.desbloqueados.includes(id);
 }

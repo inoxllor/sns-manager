@@ -11,6 +11,10 @@ function mudarTema(tema) {
 }
 
 function switchTab(tabId) {
+    if (tabBloqueadaDuranteTurno(tabId)) {
+        mostrarToast('⏱️ Esta área de gestão abre entre turnos. Durante o turno, usa o mapa, a alocação e as acções operacionais.');
+        return;
+    }
     document.querySelectorAll('.tab-btn').forEach((btn) => btn.classList.remove('active'));
     document.querySelectorAll('.tab-content').forEach((c) => c.classList.remove('active'));
 
@@ -34,6 +38,18 @@ function switchTab(tabId) {
     if (tabId === 'tactical') inicializarMapa();
 }
 
+function atualizarDisponibilidadeGestao() {
+    document.querySelectorAll('.tab-btn').forEach((btn) => {
+        const onclick = btn.getAttribute('onclick') || '';
+        const tabId = onclick.match(/switchTab\('([^']+)'\)/)?.[1];
+        const bloqueado = tabId ? tabBloqueadaDuranteTurno(tabId) : false;
+        btn.disabled = bloqueado;
+        btn.setAttribute('aria-disabled', String(bloqueado));
+        if (bloqueado) btn.title = 'Disponível entre turnos';
+        else if (btn.title === 'Disponível entre turnos') btn.removeAttribute('title');
+    });
+}
+
 function mostrarToast(msg) {
     const container = document.getElementById('toast-container');
     const toast = document.createElement('div');
@@ -55,6 +71,7 @@ function logConsole(msg, tipo = '') {
 
 // --- ATUALIZAÇÃO DA INTERFACE (UI) ---
 function atualizarUI() {
+    atualizarDisponibilidadeGestao();
     document.getElementById('director-name-display').innerText = state.directorName;
     document.getElementById('hospital-name-display').innerText = state.hospitalName;
     document.getElementById('director-avatar-display').innerHTML = gerarPixelAvatarSVG(state.selectedAvatar);
