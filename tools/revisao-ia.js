@@ -53,7 +53,6 @@ const FORNECEDORES = [
         extra: { reasoning_effort: 'low' },
         curto: true,
     },
-
 ];
 
 /** Tira do diff os ficheiros em IGNORAR. Devolve { diff, ignorados }. */
