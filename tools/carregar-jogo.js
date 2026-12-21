@@ -34,6 +34,7 @@ const FICHEIROS_MOTOR = [
     'js/imprensa.js',
     'js/simulacao.js',
     'js/persistencia.js',
+    'js/preferencias.js',
 ];
 
 /**
