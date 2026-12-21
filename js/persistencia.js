@@ -7,11 +7,13 @@ function aplicarCompatibilidade(s) {
     if (Array.isArray(s.staff)) {
         s.staff.forEach((p) => {
             if (!Array.isArray(p.perks)) p.perks = [];
+            garantirAtributos(p); // atributos de 1 a 20 (js/profissionais.js)
         });
     }
     if (Array.isArray(s.market)) {
         s.market.forEach((p) => {
             if (!Array.isArray(p.perks)) p.perks = [];
+            garantirAtributos(p);
         });
     }
     if (typeof s.equipSeq !== 'number') s.equipSeq = 1000;

@@ -244,7 +244,7 @@ function filtrarMercado() {
         const afinidade = AFINIDADE_ESPECIALIDADE[c.spec]
             ? ` · rende mais em ${AFINIDADE_ESPECIALIDADE[c.spec].map((id) => NOME_SECTOR_CURTO[id]).join(', ')}`
             : '';
-        item.innerHTML = `<div class="pixel-avatar">${gerarPixelAvatarSVG(c.avatarIdx, c.role)}</div><div class="staff-info"><div class="staff-header"><span>${c.name}</span><span>€${c.salary}/turno</span></div><div class="staff-stats"><span>${c.role.toUpperCase()} · ${c.spec}</span><span>Experiência: ${c.exp}%${afinidade}</span></div><div class="market-perks"><strong>Perks:</strong> ${perks || 'Sem vantagens'}</div><div class="market-contract">Recrutamento: <strong>€${custo.toLocaleString('pt-PT')}</strong> · Salário/turno: €${c.salary}</div><button class="btn-success" onclick="contratarProfissional(${c.id})" ${state.budget < custo ? 'disabled' : ''}>🤝 Contratar</button></div>`;
+        item.innerHTML = `<div class="pixel-avatar">${gerarPixelAvatarSVG(c.avatarIdx, c.role)}</div><div class="staff-info"><div class="staff-header"><span>${c.name}</span><span>€${c.salary}/turno</span></div><div class="staff-stats"><span>${c.role.toUpperCase()} · ${c.spec}</span><span>Experiência: ${c.exp}%${afinidade}</span></div><div class="market-perks"><strong>Perks:</strong> ${perks || 'Sem vantagens'}</div><div class="market-atributos">${htmlAtributos(c, false)}</div><div class="market-contract">Recrutamento: <strong>€${custo.toLocaleString('pt-PT')}</strong> · Salário/turno: €${c.salary}</div><button class="btn-success" onclick="contratarProfissional(${c.id})" ${state.budget < custo ? 'disabled' : ''}>🤝 Contratar</button></div>`;
         list.appendChild(item);
     });
     const resumo = document.getElementById('market-summary');

@@ -92,3 +92,11 @@ Lista curta para não voltar a discutir. Acrescentar uma linha por decisão nova
   recuperação entre turnos (só a baixa repõe tudo). A escala gerada (≤ 40 h, espaçada) fica abaixo do limiar de
   baixa (máx. ~58); semanas densas de 48 h ou o sprint intensivo chegam a 100 e dão baixas. 5 sementes × 42 turnos:
   fadiga média 9 → 21; sem gestão −€1 188 → −€1 453 por turno; a contratar até 28 +€1 556 → +€1 710.
+- 2026-12-21: Atributos dos profissionais (ideia 1 dos jogos de gestão de futebol, RG aprovou). Cada profissional tem
+  técnica, rapidez, trabalho em equipa e resistência de 1 a 20 e um potencial (soma máxima). A referência 12 rende 1.0:
+  técnica multiplica a qualidade (ritmo e erros), rapidez o rendimento, a média de equipa o ritmo do sector (com 2 ou mais
+  pessoas) e a resistência a fadiga ganha em serviço (`ATRIBUTOS` em `config.js`, `js/profissionais.js`). Quem não tem
+  atributos (candidatos gerados, jogos antigos) recebe-os da experiência, do papel e de um hash do id, sem gastar
+  `aleatorio()`; tarefeiros ficam na referência. A cada 60 h de serviço ganha-se 1 ponto no atributo mais fraco, até ao
+  potencial, e 1 de experiência. Formação paga (+1, uma vez por semana). Ficha em janela ao clicar num profissional.
+  Equilíbrio (5 sementes × 42 turnos): sem gestão −€1 517 → −€1 502 por turno; a contratar até 28 pessoas +€1 549 → +€1 552.

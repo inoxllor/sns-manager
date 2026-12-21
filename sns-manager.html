@@ -144,6 +144,16 @@
     </div>
 </div>
 
+<!-- FICHA DO PROFISSIONAL (js/ficha.js): atributos, evolução e formação -->
+<div id="ficha-overlay" class="relatorio-overlay" role="dialog" aria-modal="true" aria-labelledby="ficha-titulo" hidden onclick="if (event.target === this) fecharFicha()">
+    <div class="menu-card relatorio-card ficha-card">
+        <div class="relatorio-topo ficha-topo">
+            <button class="btn-secondary btn-mini ficha-fechar" onclick="fecharFicha()">✕ Fechar</button>
+        </div>
+        <div id="ficha-conteudo"></div>
+    </div>
+</div>
+
 <div class="app">
     <!-- MENU LATERAL (substitui os separadores no topo) -->
     <nav class="sidebar" aria-label="Navegação principal">
@@ -666,6 +676,7 @@ var(--border-highlight); border-radius:10px; padding:15px; display:flex; flex-di
 <script src="js/config.js"></script>
 <script src="js/estado.js"></script>
 <script src="js/rng.js"></script>
+<script src="js/profissionais.js"></script>
 <script src="js/regras.js"></script>
 <script src="js/gabinete.js"></script>
 <script src="js/escalas.js"></script>
@@ -678,6 +689,7 @@ var(--border-highlight); border-radius:10px; padding:15px; display:flex; flex-di
 <script src="js/ui.js"></script>
 <script src="js/graficos.js"></script>
 <script src="js/gestao.js"></script>
+<script src="js/ficha.js"></script>
 <script src="js/turno.js"></script>
 <script src="js/mapa.js"></script>
 <script src="js/main.js"></script>

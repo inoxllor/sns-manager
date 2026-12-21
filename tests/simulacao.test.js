@@ -50,7 +50,7 @@ test('reanimação sem médico acaba por perder doentes críticos', () => {
 test('fadiga sobe 1 por passo no modo padrão, 0.6 no rotativo e 1.6 no intensivo', () => {
     const j = carregarJogo();
     j.correr(
-        "state.staff.forEach((s) => { s.perks = []; }); state.strategyDoctors = 'rotativo'; state.strategyNurses = 'intensivo'; processarFadiga()",
+        "state.staff.forEach((s) => { s.perks = []; delete s.atributos; }); state.strategyDoctors = 'rotativo'; state.strategyNurses = 'intensivo'; processarFadiga()",
     );
     const medico = j.state.staff.find((s) => s.role === 'medico');
     const enf = j.state.staff.find((s) => s.role === 'enfermeiro');
@@ -63,7 +63,7 @@ test('fadiga sobe 1 por passo no modo padrão, 0.6 no rotativo e 1.6 no intensiv
 test('perks de fadiga reduzem 20% a fadiga ganha em serviço, mas não o descanso', () => {
     const j = carregarJogo();
     j.correr(
-        "state.staff.forEach((s) => { s.perks = []; }); state.staff.find((s) => s.role === 'medico' && s.assignedSector).perks = ['resiliencia']; processarFadiga()",
+        "state.staff.forEach((s) => { s.perks = []; delete s.atributos; }); state.staff.find((s) => s.role === 'medico' && s.assignedSector).perks = ['resiliencia']; processarFadiga()",
     );
     const medico = j.state.staff.find((s) => s.role === 'medico' && s.assignedSector);
     assert.equal(medico.fatigue, 0.8);

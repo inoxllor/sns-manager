@@ -132,10 +132,19 @@ function atualizarUI() {
         const corFadiga = s.fatigue > 70 ? 'var(--heat-critical)' : s.fatigue > 40 ? 'var(--heat-mid)' : 'var(--heat-low)';
         const div = document.createElement('div');
         div.className = 'staff-mini';
+        if (!s.tarefeiro) {
+            // Clicar abre a ficha (atributos, evolução, formação: js/ficha.js)
+            div.classList.add('clicavel');
+            div.tabIndex = 0;
+            div.onclick = () => abrirFicha(s.id);
+            div.onkeydown = (e) => {
+                if (e.key === 'Enter') abrirFicha(s.id);
+            };
+        }
         div.innerHTML = `
             <div class="pixel-avatar">${gerarPixelAvatarSVG(s.avatarIdx, s.role)}</div>
             <div class="staff-mini-info">
-                <div class="staff-mini-name" title="${s.name} · ${s.spec} · exp ${s.exp}%${temAfinidade(s, s.assignedSector) ? ' · especialidade certa para o sector' : ''}${(s.perks || []).map((id) => (PERKS[id] ? ` · ${PERKS[id].emoji} ${PERKS[id].nome}` : '')).join('')}">${s.name}</div>
+                <div class="staff-mini-name" title="${s.name} · ${s.spec} · exp ${s.exp}%${temAfinidade(s, s.assignedSector) ? ' · especialidade certa para o sector' : ''}${(s.perks || []).map((id) => (PERKS[id] ? ` · ${PERKS[id].emoji} ${PERKS[id].nome}` : '')).join('')}">${s.name}${s.tarefeiro ? '' : ` <span class="nota-mini ${classeNota(notaGlobal(s))}" title="Nota média dos atributos">${notaGlobal(s)}</span>`}</div>
                 <div class="staff-mini-sub">${s.escala === 'baixa' ? 'Baixa' : s.assignedSector ? `${NOME_SECTOR_CURTO[s.assignedSector]}${deServico(s) ? '' : ' · fora de turno'}` : 'Sem sector'} · fadiga ${fadiga}%${temAfinidade(s, s.assignedSector) ? ' · ★' : ''}</div>
                 <div class="fatigue-bar"><div class="fatigue-fill" style="width:${fadiga}%; background:${corFadiga};"></div></div>
             </div>

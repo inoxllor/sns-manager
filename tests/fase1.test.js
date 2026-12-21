@@ -5,7 +5,7 @@ const { carregarJogo } = require('../tools/carregar-jogo.js');
 
 test('quem não está no turno descansa hora a hora; entre turnos só a baixa recupera tudo', () => {
     const j = carregarJogo();
-    j.correr('state.staff.forEach(s => { s.fatigue = 80; }); state.staff[0].assignedSector = null; processarFadiga()');
+    j.correr('state.staff.forEach(s => { s.fatigue = 80; delete s.atributos; }); state.staff[0].assignedSector = null; processarFadiga()');
     assert.equal(j.state.staff[0].fatigue, 79.7); // 80 − 0,35
     assert.equal(j.state.staff[1].fatigue, 81); // de serviço (turno de segunda de dia)
     j.correr("state.staff[2].escala = 'baixa'; descansoEntreTurnos()");

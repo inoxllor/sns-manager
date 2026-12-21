@@ -179,6 +179,7 @@ window.onload = () => {
     prepararFerramentasTeste();
     document.addEventListener('keydown', (e) => {
         if (e.key === 'Escape' && !document.getElementById('relatorio-overlay').hidden) fecharRelatorio();
+        if (e.key === 'Escape' && !document.getElementById('ficha-overlay').hidden) fecharFicha();
     });
     atualizarUI();
 };

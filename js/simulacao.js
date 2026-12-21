@@ -300,7 +300,8 @@ function processarFadiga(contarHoras = true) {
         if (presente && s.assignedSector) {
             // Perks de fadiga reduzem em percentagem a fadiga ganha em serviço (nunca abaixo de 0)
             const reducao = Math.min(1, bonusPerkDe(s, 'fadiga', s.assignedSector));
-            delta = (FADIGA.porPasso[estrategiaDe(s)] || FADIGA.porPasso.padrao) * (1 - reducao) * modificador('fadiga');
+            delta =
+                (FADIGA.porPasso[estrategiaDe(s)] || FADIGA.porPasso.padrao) * (1 - reducao) * modificador('fadiga') * fatorResistencia(s);
         }
         s.fatigue = Math.round(Math.min(100, Math.max(0, s.fatigue + delta)) * 10) / 10;
     });
@@ -336,7 +337,7 @@ function gerarCandidato() {
     const exp = Math.round(papel.exp[0] + aleatorio() * (papel.exp[1] - papel.exp[0]));
     const t = (exp - papel.exp[0]) / (papel.exp[1] - papel.exp[0]);
     const salary = Math.round((papel.salario[0] + t * (papel.salario[1] - papel.salario[0])) / 5) * 5;
-    return {
+    return garantirAtributos({
         id: state.pessoaSeq++,
         name: `${feminino ? papel.prefixoF : papel.prefixoM} ${nome}`,
         role,
@@ -345,7 +346,7 @@ function gerarCandidato() {
         salary,
         avatarIdx: Math.floor(aleatorio() * NUM_AVATARES),
         perks: sortearPerks(role),
-    };
+    });
 }
 // Até MERCADO.maxPerks perks diferentes, só dos que servem a este papel
 function sortearPerks(role) {
@@ -398,6 +399,8 @@ function fecharTurno() {
     const receitaTotal = receitaBase + receitaAltas + receitaInt + bonusRep;
 
     // --- CUSTOS ---
+    // As horas de serviço fazem evoluir os atributos (js/profissionais.js), antes de a escala as pôr a zero
+    const evolucoes = evoluirProfissionais();
     // Salários de quem esteve de serviço (horas extra e tarefeiros incluídos); baixas novas
     const escala = fecharEscalaDoTurno();
     const totalSalarios = escala.salarios;
@@ -436,6 +439,7 @@ function fecharTurno() {
         eventosAdversos: state.turno.eventosAdversos,
         custoEventos,
         novosCandidatos,
+        evolucoes,
         assuntosNovos: gabinete.novos,
         assuntosExpirados: gabinete.expirados,
         receitaBase,

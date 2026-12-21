@@ -2,7 +2,8 @@
 // Todo o estado do jogo vive aqui (é o que se grava). Os dados iniciais vêm de data/*.js.
 // Ao acrescentar um campo novo, dar-lhe também um valor por omissão em
 // aplicarCompatibilidade() (js/persistencia.js), para os jogos gravados antigos.
-const copiar = (lista) => lista.map((o) => ({ ...o }));
+// Cópia profunda: os atributos de cada profissional mudam durante o jogo e não podem tocar nos dados iniciais
+const copiar = (lista) => JSON.parse(JSON.stringify(lista));
 
 const state = {
     directorName: 'Dr. Henrique Vasconcelos',
