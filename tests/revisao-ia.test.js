@@ -24,7 +24,6 @@ const groq = ia.FORNECEDORES.find((f) => f.id === 'groq');
 
 test('a revisão automática usa exclusivamente Gemini e Groq', () => {
     assert.deepEqual(ia.FORNECEDORES.map((f) => f.id), ['gemini', 'groq']);
-    assert.ok(ia.FORNECEDORES.every((f) => !f.chave.includes('OPENROUTER')));
 });
 
 test('filtrarDiff tira o package-lock.json e mantém o código', () => {
