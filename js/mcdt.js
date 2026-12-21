@@ -26,9 +26,9 @@ function solicitarMCDT(sala) {
     // Sequência determinística: não consome aleatoriedade clínica global nem altera outros eventos.
     const sequencia = estado.avaliados++;
     const chave = state.turnCount * 7919 + state.shiftMinutes * 31 + sequencia * 17 + SALAS_MCDT.indexOf(sala) * 101;
-    const sorteio = (chave * 37) % 10000 / 10000;
+    const sorteio = chave * 37 % 10000 / 10000;
     if (sorteio >= cfg) return false;
-    const exame = (chave * 13) % 100 < 55 ? 'laboratorio' : 'imagem';
+    const exame = chave * 13 % 100 < 55 ? 'laboratorio' : 'imagem';
     estado.fila.push({
         id: estado.proximoId++,
         sala,
