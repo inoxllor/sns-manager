@@ -8,6 +8,9 @@ function iniciarTurno() {
         return;
     }
     prepararTurno();
+    atualizarDisponibilidadeGestao();
+    const tabAtiva = document.querySelector('.tab-content.active')?.id.replace('tab-', '');
+    if (tabBloqueadaDuranteTurno(tabAtiva)) switchTab('tactical');
     document.getElementById('btn-start').disabled = true;
     logConsole('▶️ Turno de 12 horas iniciado. Entrada de urgências ativa.', 'success');
     if (!state.pausado) state.timerId = setInterval(tickSimulacao, state.speed);
