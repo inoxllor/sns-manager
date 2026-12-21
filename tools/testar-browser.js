@@ -84,7 +84,9 @@ async function main() {
 
         // Uma pausa inteligente é válida; o teste retoma-a para conseguir concluir o percurso.
         let estado = await page.evaluate(() => ({ running: state.shiftRunning, paused: state.pausado }));
+        const limite = Date.now() + 60000;
         while (estado.running) {
+            if (Date.now() > limite) throw new Error(`O turno ${t} não terminou dentro de 60 segundos.`);
             if (estado.paused) await page.evaluate(() => alternarPausa());
             await page.waitForTimeout(100);
             estado = await page.evaluate(() => ({ running: state.shiftRunning, paused: state.pausado }));
