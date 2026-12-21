@@ -204,7 +204,14 @@ test('o OpenRouter usa a API compatível com OpenAI, sem opções próprias do G
     if (antes === undefined) delete process.env.OPENROUTER_API_KEY;
     else process.env.OPENROUTER_API_KEY = antes;
     assert.equal(r.ok, true);
-    assert.equal(r.modelo, 'openrouter/free → qualquer/modelo:free');
+    assert.equal(r.modelo, 'meta-llama/llama-3.3-70b-instruct:free → qualquer/modelo:free');
+});
+
+test('fornecedores ignorados do OpenRouter removem espaços e entradas vazias', () => {
+    assert.deepEqual(ia.fornecedoresIgnorados('provider-a, provider-b ,,  '), ['provider-a', 'provider-b']);
+    assert.deepEqual(ia.fornecedoresIgnorados(' , , '), []);
+    const openrouter = ia.FORNECEDORES.find((f) => f.id === 'openrouter');
+    assert.equal(openrouter.provider.ignore, undefined);
 });
 
 test('sem texto na resposta, o aviso diz porquê (finish_reason e modelo)', async () => {
