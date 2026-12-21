@@ -115,6 +115,10 @@ function atualizarUI() {
     );
     // Posição na liga no cabeçalho (antes só mudava ao abrir o separador Liga)
     setTxt('ranking-pos-val', `${posicaoJogador()}º`);
+    setTxt(
+        'liga-meta-val',
+        `Top ${LIGA.premio.lugares} para prémio · últimos ${LIGA.castigo.lugares} com corte`,
+    );
     atualizarPrevisao();
     if (document.getElementById('tab-ranking')?.classList.contains('active')) {
         renderizarRanking();
