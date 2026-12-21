@@ -22,6 +22,11 @@ const DIFF = [
 const gemini = ia.FORNECEDORES.find((f) => f.id === 'gemini');
 const groq = ia.FORNECEDORES.find((f) => f.id === 'groq');
 
+test('a revisão automática usa exclusivamente Gemini e Groq', () => {
+    assert.deepEqual(ia.FORNECEDORES.map((f) => f.id), ['gemini', 'groq']);
+    assert.ok(ia.FORNECEDORES.every((f) => !f.chave.includes('OPENROUTER')));
+});
+
 test('filtrarDiff tira o package-lock.json e mantém o código', () => {
     const { diff, ignorados } = ia.filtrarDiff(DIFF);
     assert.deepEqual(ignorados, ['package-lock.json']);
@@ -185,43 +190,3 @@ test('se o Gemini esgotar o tempo, tenta o modelo alternativo sem repetir o mesm
     assert.equal(urls.length, 2);
 });
 
-test('o OpenRouter usa a API compatível com OpenAI, sem opções próprias do Groq, e mostra o modelo escolhido', async () => {
-    const openrouter = ia.FORNECEDORES.find((f) => f.id === 'openrouter');
-    const p = ia.montarPedido(openrouter, 'CHAVE', 'sis', 'diff');
-    assert.equal(p.url, 'https://openrouter.ai/api/v1/chat/completions');
-    assert.equal(p.body.model, 'openrouter/free');
-    assert.deepEqual(p.body.models, ['openrouter/free']);
-    assert.deepEqual(p.body.provider, { allow_fallbacks: true, sort: 'throughput' });
-    assert.equal(p.body.reasoning_effort, undefined);
-    assert.equal(p.body.extra_body, undefined);
-    assert.equal(ia.montarPedido(groq, 'C', 's', 'd').body.reasoning_effort, 'low');
-
-    const antes = process.env.OPENROUTER_API_KEY;
-    process.env.OPENROUTER_API_KEY = 'teste';
-    const r = await ia.consultar(openrouter, 's', 'c', async () =>
-        respostaHttp(200, { model: 'qualquer/modelo:free', choices: [{ message: { content: 'ok' } }] }),
-    );
-    if (antes === undefined) delete process.env.OPENROUTER_API_KEY;
-    else process.env.OPENROUTER_API_KEY = antes;
-    assert.equal(r.ok, true);
-    assert.equal(r.modelo, 'openrouter/free → qualquer/modelo:free');
-});
-
-test('fornecedores ignorados do OpenRouter removem espaços e entradas vazias', () => {
-    assert.deepEqual(ia.fornecedoresIgnorados('provider-a, provider-b ,,  '), ['provider-a', 'provider-b']);
-    assert.deepEqual(ia.fornecedoresIgnorados(' , , '), []);
-});
-
-test('sem texto na resposta, o aviso diz porquê (finish_reason e modelo)', async () => {
-    const openrouter = ia.FORNECEDORES.find((f) => f.id === 'openrouter');
-    assert.equal(ia.montarPedido(openrouter, 'C', 's', 'd').body.max_tokens, 6000);
-    const antes = process.env.OPENROUTER_API_KEY;
-    process.env.OPENROUTER_API_KEY = 'teste';
-    const r = await ia.consultar(openrouter, 's', 'c', async () =>
-        respostaHttp(200, { model: 'x/y:free', choices: [{ finish_reason: 'length', message: { content: '' } }] }),
-    );
-    if (antes === undefined) delete process.env.OPENROUTER_API_KEY;
-    else process.env.OPENROUTER_API_KEY = antes;
-    assert.equal(r.ok, false);
-    assert.match(r.texto, /fim: length, modelo: x\/y:free/);
-});
