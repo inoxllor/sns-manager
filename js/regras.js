@@ -282,12 +282,20 @@ function minutosAteEncher(sectorId) {
 function diagnosticoPausaInteligente() {
     const reanimacao = state.rooms.reanima;
     if (reanimacao.current >= reanimacao.max && reanimacao.max > 0) {
-        return { zona: 'reanima', motivo: 'Reanimação atingiu 100% de ocupação.', acao: 'Libertar capacidade na Reanimação ou reforçar a equipa médica.' };
+        return {
+            zona: 'reanima',
+            motivo: 'Reanimação atingiu 100% de ocupação.',
+            acao: 'Libertar capacidade na Reanimação ou reforçar a equipa médica.',
+        };
     }
     const filaTriagem = state.flow.admissao + state.flow.triagem;
     const limiarTriagem = Math.max(8, capacidadeTriagem() * 2);
     if (filaTriagem >= limiarTriagem) {
-        return { zona: 'triagem', motivo: `Fila de triagem atingiu ${filaTriagem} doentes (limiar ${limiarTriagem}).`, acao: 'Reforçar a triagem com um enfermeiro disponível.' };
+        return {
+            zona: 'triagem',
+            motivo: `Fila de triagem atingiu ${filaTriagem} doentes (limiar ${limiarTriagem}).`,
+            acao: 'Reforçar a triagem com um enfermeiro disponível.',
+        };
     }
     return null;
 }
