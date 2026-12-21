@@ -62,10 +62,10 @@ const FORNECEDORES = [
         chave: 'OPENROUTER_API_KEY',
         url: 'https://openrouter.ai/api/v1/chat/completions',
         // Lista ordenada de modelos gratuitos: OpenRouter tenta o seguinte se o primeiro falhar.
-        modelos: (process.env.REVISAO_MODELOS_OPENROUTER || [
-            'meta-llama/llama-3.3-70b-instruct:free',
-            'google/gemini-2.0-flash-exp:free',
-        ].join(','))
+        modelos: (
+            process.env.REVISAO_MODELOS_OPENROUTER ||
+            ['meta-llama/llama-3.3-70b-instruct:free', 'google/gemini-2.0-flash-exp:free'].join(',')
+        )
             .split(',')
             .map((modelo) => modelo.trim())
             .filter(Boolean),
@@ -76,7 +76,11 @@ const FORNECEDORES = [
             // Não usar o slug de exemplo "provider-slug-problematico".
             // Configurar apenas slugs reais a excluir, separados por vírgulas.
             ...(process.env.REVISAO_OPENROUTER_IGNORAR
-                ? { ignore: process.env.REVISAO_OPENROUTER_IGNORAR.split(',').map((slug) => slug.trim()).filter(Boolean) }
+                ? {
+                      ignore: process.env.REVISAO_OPENROUTER_IGNORAR.split(',')
+                          .map((slug) => slug.trim())
+                          .filter(Boolean),
+                  }
                 : {}),
         },
         extra: { max_tokens: 6000 },
