@@ -27,9 +27,10 @@ function contratarDoMercado(id) {
     if (custo === null) return { ok: false, motivo: 'dados_invalidos' };
     if (state.budget < custo) return { ok: false, motivo: 'orcamento_insuficiente', custo };
 
-    const perks = (Array.isArray(candidato.perks) ? candidato.perks : []).filter((idPerk) =>
-        perkAplicavel(PERKS[idPerk], candidato.role, null),
-    );
+    const perks = (Array.isArray(candidato.perks) ? candidato.perks : []).filter((idPerk) => {
+        const perk = PERKS[idPerk];
+        return perk && Array.isArray(perk.papeis) && perk.papeis.includes(candidato.role);
+    });
     const contratado = {
         ...candidato,
         perks: [...perks],
