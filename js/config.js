@@ -412,8 +412,8 @@ const GARGALO = {
 
 // Obras compráveis no MCDT (mapa tático). mcdt: soma ao fatorMCDT, que acelera o desfecho em todas as salas.
 const OBRAS = {
-    labFast: { nome: 'Laboratório rápido', custo: 60000, mcdt: 0.25, desc: 'Análises em metade do tempo' },
-    rxDigital: { nome: 'Radiologia digital', custo: 45000, mcdt: 0.2, desc: 'Raio-X sem revelação, relatório imediato' },
+    labFast: { nome: 'Laboratório rápido', custo: 60000, mcdt: 0.25, desc: '+25% no fator de diagnóstico do hospital' },
+    rxDigital: { nome: 'Radiologia digital', custo: 45000, mcdt: 0.2, desc: '+20% no fator de diagnóstico do hospital' },
     // vagas: camas de internamento a mais por hora, a qualquer hora (0,3 × 24 h ≈ 7 camas por dia)
     uicd: {
         nome: 'Unidade de internamento de curta duração',
