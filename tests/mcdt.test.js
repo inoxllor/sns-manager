@@ -34,9 +34,9 @@ test('jogos antigos recebem uma fila MCDT vazia', () => {
 
 test('um pedido em espera gera um único alerta após 60 minutos', () => {
     const j = carregarJogo({ semente: 15 });
-    j.correr("MCDT.probabilidade.verde = 1; solicitarMCDT('verde')");
-    // Exame prolongado para manter o pedido em processamento durante o teste.
+    // Configura a duração antes de criar o pedido, que copia este valor.
     j.correr('MCDT.passos.laboratorio = 20; MCDT.passos.imagem = 20; MCDT.limiarAtrasoPassos = 4');
+    j.correr("MCDT.probabilidade.verde = 1; solicitarMCDT('verde')");
     for (let i = 0; i < 5; i++) j.correr('processarMCDT()');
     assert.equal(j.logs.filter((l) => l.msg.includes('MCDT atrasado')).length, 1);
     const pedido = j.state.mcdt.emCurso[0];
