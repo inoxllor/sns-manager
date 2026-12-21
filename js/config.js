@@ -69,6 +69,40 @@ const EXPERIENCIA = {
     bonusEspecialidade: 1.15, // especialidade com afinidade ao sector (data/pessoal.js)
 };
 
+// --- ATRIBUTOS DOS PROFISSIONAIS (1 a 20, como nos jogos de gestão de futebol; js/profissionais.js) ---
+// A referência rende 1.0; cada ponto acima ou abaixo vale o peso indicado.
+const ATRIBUTOS = {
+    lista: ['tecnica', 'rapidez', 'equipa', 'resistencia'],
+    nomes: { tecnica: 'Técnica', rapidez: 'Rapidez', equipa: 'Trabalho em equipa', resistencia: 'Resistência' },
+    descricao: {
+        tecnica: 'qualidade clínica: ritmo e menos erros',
+        rapidez: 'doentes vistos por hora',
+        equipa: 'melhora o ritmo de todo o sector',
+        resistencia: 'cansa-se menos em serviço',
+    },
+    min: 1,
+    max: 20,
+    referencia: 12,
+    // Técnica 16 → +8% de qualidade; rapidez 16 → +8% de ritmo; média de equipa 16 → +4% no sector;
+    // resistência 16 → -12% de fadiga ganha em serviço
+    peso: { tecnica: 0.02, rapidez: 0.02, equipa: 0.01, resistencia: 0.03 },
+    // Candidatos e equipa sem atributos: base = referência + (experiência - 75) / 10, mais o perfil do papel e
+    // uma variação de -3 a +3 tirada de um hash do id (não gasta números aleatórios)
+    expReferencia: 75,
+    perfilPapel: {
+        medico: { tecnica: 1, rapidez: 0, equipa: 0, resistencia: -1 },
+        enfermeiro: { tecnica: 0, rapidez: 0, equipa: 1, resistencia: 0 },
+        tecnico: { tecnica: 1, rapidez: 1, equipa: -1, resistencia: 0 },
+        auxiliar: { tecnica: -1, rapidez: 0, equipa: 0, resistencia: 1 },
+    },
+    // Evolução: horas de serviço para ganhar um ponto (5 turnos de 12 h, cerca de 1,5 semanas), até ao potencial (soma dos 4)
+    horasPorPonto: 60,
+    margemPotencial: [2, 10], // pontos que ainda pode ganhar além da soma inicial (pelo hash do id)
+    expPorPonto: 1, // experiência (0 a 100) ganha com cada ponto
+};
+// Formação paga: +1 num atributo, mesmo acima do potencial, no máximo uma vez por semana por profissional
+const FORMACAO = { custoBase: 600, custoPorPonto: 90, intervaloTurnos: 14 };
+
 // --- ERROS CLÍNICOS (eventos adversos) ---
 const ERROS = {
     // Probabilidade base por doente tratado com uma equipa de qualidade 1.0.

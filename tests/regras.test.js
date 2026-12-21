@@ -3,8 +3,9 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const { carregarJogo } = require('../tools/carregar-jogo.js');
 
+// Sem perks e com atributos de referência (rendimento neutro, js/profissionais.js)
 function removerPerks(jogo) {
-    jogo.correr('state.staff.forEach((s) => { s.perks = []; })');
+    jogo.correr('state.staff.forEach((s) => { s.perks = []; delete s.atributos; })');
 }
 
 test('sector sem pessoal tem ritmo 0', () => {
@@ -66,7 +67,7 @@ test('fatorMCDT cresce com técnicos e equipamento', () => {
 test('perks MCDT só contam para técnicos atribuídos a MCDT', () => {
     const j = carregarJogo();
     j.correr(
-        "{ const t = state.staff.find(s => s.role === 'tecnico'); t.exp = 80; t.spec = 'Sem especialidade'; t.perks = ['diagnostico_preciso']; }",
+        "{ const t = state.staff.find(s => s.role === 'tecnico'); t.exp = 80; t.spec = 'Sem especialidade'; t.perks = ['diagnostico_preciso']; delete t.atributos; }",
     );
     assert.ok(Math.abs(j.fatorMCDT() - 1.3) < 1e-9);
     j.correr("state.staff.find(s => s.role === 'tecnico').assignedSector = 'verde'");

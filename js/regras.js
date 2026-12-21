@@ -72,15 +72,15 @@ function fatorExperiencia(p) {
 function temAfinidade(p, sectorId) {
     return (AFINIDADE_ESPECIALIDADE[p.spec] || []).includes(sectorId);
 }
-// Qualidade clínica (experiência × especialidade × fadiga): pesa no ritmo e nos erros
+// Qualidade clínica (experiência × técnica × especialidade × fadiga): pesa no ritmo e nos erros
 function qualidadeProfissional(p, sectorId) {
     const esp = temAfinidade(p, sectorId) ? EXPERIENCIA.bonusEspecialidade : 1;
-    return fatorExperiencia(p) * esp * fatorFadiga(p);
+    return fatorExperiencia(p) * fatorAtributo(p, 'tecnica') * esp * fatorFadiga(p);
 }
-// Rendimento = qualidade × efeito da estratégia de escala × perks de ritmo (percentuais)
+// Rendimento = qualidade × rapidez × efeito da estratégia de escala × perks de ritmo (percentuais)
 function rendimentoProfissional(p, sectorId) {
     const perks = 1 + bonusPerkDe(p, 'ritmo', sectorId);
-    return qualidadeProfissional(p, sectorId) * (FADIGA.ritmoEstrategia[estrategiaDe(p)] || 1) * perks;
+    return qualidadeProfissional(p, sectorId) * fatorAtributo(p, 'rapidez') * (FADIGA.ritmoEstrategia[estrategiaDe(p)] || 1) * perks;
 }
 // Qualidade média da equipa de um sector (0 sem pessoal)
 function qualidadeSector(sectorId) {
@@ -97,6 +97,7 @@ function ritmoAtendimento(sectorId) {
     equipa.forEach((p) => {
         ritmo += rendimentoProfissional(p, sectorId);
     });
+    ritmo *= fatorEquipaSector(equipa); // trabalho em equipa (js/profissionais.js)
     equipDoSector(sectorId).forEach((e) => {
         ritmo += EQUIP_CATALOG[e.tipo].throughput || 0;
     });

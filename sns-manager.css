@@ -1078,3 +1078,32 @@ body.theme-contraste .clock-progress { background: #333333; }
 body.theme-contraste .graf-grelha { stroke: #555555; }
 body.theme-contraste .tri-dot { box-shadow: 0 0 0 1px #ffffff; }
 body.theme-contraste .ed-room { background: #000000; }
+
+/* --- FICHA DO PROFISSIONAL (js/ficha.js) --- */
+.ficha-card { max-width: 560px; }
+.ficha-topo { justify-content: flex-end; }
+.ficha-cabecalho { display: flex; align-items: center; gap: 14px; margin-bottom: 8px; }
+.ficha-cabecalho h1 { margin: 0; font-size: 1.3rem; text-align: left; }
+.ficha-avatar { width: 56px; height: 56px; flex: none; }
+.ficha-sub { font-size: 0.82rem; color: var(--text-muted); }
+.ficha-nota-global { margin-left: auto; font-size: 1.8rem; font-weight: 700; min-width: 2.2em; text-align: center; border-radius: 8px; border: 2px solid currentColor; padding: 2px 6px; }
+.ficha-card h2 { font-size: 0.9rem; margin: 14px 0 6px; text-transform: uppercase; letter-spacing: 0.05em; color: var(--text-muted); }
+.ficha-atributo, .ficha-linha { display: flex; align-items: center; gap: 8px; margin: 4px 0; font-size: 0.88rem; }
+.ficha-atr-nome { width: 150px; flex: none; }
+.ficha-barra { flex: 1; height: 8px; background: rgba(127, 127, 127, 0.25); border-radius: 4px; overflow: hidden; display: block; min-width: 60px; }
+.ficha-barra > span { display: block; height: 100%; background: var(--accent-cyan); }
+.ficha-nota { width: 2em; text-align: right; font-weight: 700; }
+.ficha-linha > span:first-child { width: 150px; flex: none; }
+.ficha-legenda { font-size: 0.78rem; color: var(--text-muted); margin: 4px 0; }
+.ficha-perks { display: flex; flex-wrap: wrap; gap: 6px; }
+.ficha-perk { font-size: 0.8rem; padding: 2px 8px; border-radius: 10px; background: rgba(127, 127, 127, 0.18); }
+.nota-alta { color: var(--ok); }
+.nota-media { color: var(--warn); }
+.nota-baixa { color: var(--crit); }
+.nota-mini { font-size: 0.72rem; font-weight: 700; margin-left: 4px; }
+.staff-mini.clicavel { cursor: pointer; }
+.staff-mini.clicavel:hover, .staff-mini.clicavel:focus-visible { outline: 1px solid var(--accent-cyan); }
+.market-atributos { margin: 6px 0; }
+.market-atributos .ficha-atributo { margin: 1px 0; font-size: 0.8rem; }
+.market-atributos .ficha-barra { height: 5px; }
+.market-atributos .ficha-atr-nome { width: 130px; }

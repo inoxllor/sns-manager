@@ -17,6 +17,7 @@ Este ficheiro é a regra comum para Claude, Copilot, OpenCode, Codex, Jules e An
 | `js/estado.js` | objeto `state` (todo o estado do jogo, é o que se grava) |
 | `js/rng.js` | `aleatorio()`, `definirSemente(n)` |
 | `js/regras.js` | `pessoalDoSector`, `equipDoSector`, `ritmoAtendimento`, `fatorMCDT`, `recalcularCapacidades` |
+| `js/profissionais.js` | atributos 1 a 20 dos profissionais (`ATRIBUTOS` em config), evolução com as horas de serviço, formação |
 | `js/gabinete.js` | gabinete do diretor: `gerarAssuntos`, `decidirAssunto`, `modificador` (assuntos em `data/assuntos.js`) |
 | `js/cenarios.js` | cenários: `iniciarCenario`, `processarCenario`, `avancarCenario`, `pontuacaoCenario` |
 | `js/escalas.js` | escalas semanais (`p.semana`, `HORARIO` em config): presença por hora, `gerarEscala`, `encaixarNaEscala`, `alocarNoSector`, salário à hora, horas extra, tarefeiros (automáticos) e baixas |
@@ -25,6 +26,7 @@ Este ficheiro é a regra comum para Claude, Copilot, OpenCode, Codex, Jules e An
 | `js/turno.js` | temporizador do browser: `iniciarTurno`, `tickSimulacao`, `concluirTurno` |
 | `js/avatares.js` | avatares em pixel art (traços por hash do índice, roupa por papel) |
 | `js/ui.js` | `atualizarUI`, `switchTab`, `logConsole`, `mostrarToast`, ranking |
+| `js/ficha.js` | ficha do profissional (janela): atributos, evolução, formação |
 | `js/gestao.js` | ações do jogador: alocação, equipamentos, liderança, mercado, farmácia |
 | `js/mapa.js` | mapa tático animado com planta: salas com alertas, painel de gestão, arrastar profissionais (700 linhas: evitar ler se a tarefa não é o mapa) |
 | `js/main.js` | menu, ajuda, ferramentas de teste no jogo, `window.onload` |
