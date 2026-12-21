@@ -58,7 +58,14 @@ const state = {
 
     upgrades: { labFast: false, rxDigital: false, uicd: false, pharmaStock: 100 },
     // Pedidos MCDT agregados por sala (sem identidade clínica individual).
-    mcdt: { proximoId: 1, fila: [], emCurso: [], aguardam: { reanima: 0, laranja: 0, amarelo: 0, verde: 0 }, resultados: { reanima: 0, laranja: 0, amarelo: 0, verde: 0 }, concluidos: 0 },
+    mcdt: {
+        proximoId: 1,
+        fila: [],
+        emCurso: [],
+        aguardam: { reanima: 0, laranja: 0, amarelo: 0, verde: 0 },
+        resultados: { reanima: 0, laranja: 0, amarelo: 0, verde: 0 },
+        concluidos: 0,
+    },
     // Doentes com decisão de internamento à espera de cama, por sala (ocupam macas; js/simulacao.js)
     internamento: { aguardam: { laranja: 0, amarelo: 0, verde: 0 } },
 
