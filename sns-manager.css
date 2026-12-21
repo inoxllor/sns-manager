@@ -518,7 +518,13 @@ var(--border-color); border-radius: 10px;
         .brand-hospital { font-weight: 700; font-size: 0.92rem; line-height: 1.25; }
         .brand-director { font-size: 0.78rem; color: var(--text-muted); margin-top: 2px; }
         .nav-list { display: flex; flex-direction: column; gap: 4px; }
-        .tab-btn {
+        .tab-btn:disabled {
+    opacity: 0.42;
+    cursor: not-allowed;
+    filter: grayscale(0.35);
+}
+
+.tab-btn {
             display: flex; align-items: center; gap: 10px; width: 100%; min-height: 44px; padding: 10px 12px;
             background: none; border: none; border-radius: 8px; color: var(--text-muted);
             font-size: 0.88rem; font-weight: 500; text-align: left; cursor: pointer;
