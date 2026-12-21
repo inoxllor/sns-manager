@@ -22,3 +22,21 @@ test('Retro usa tipografia pixel, cantos retos e bordas reforçadas nos títulos
     assert.match(css, /body\.theme-retro\s*\{[\s\S]*?--border-w: 3px/);
     assert.match(css, /body\.theme-retro h1,[\s\S]*?font-family: var\(--font-titulos\)/);
 });
+
+test('Cyberpunk é o tema predefinido e mantém preto, cyan e verde néon', () => {
+    const estado = fs.readFileSync(path.join(__dirname, '..', 'js/estado.js'), 'utf8');
+    assert.match(estado, /theme: 'theme-cyberpunk'/);
+    assert.match(css, /body\.theme-cyberpunk\s*\{[\s\S]*?--bg-color: #05050a/);
+    assert.match(css, /--accent-cyan: #00f0ff/);
+    assert.match(css, /--accent-emerald: #39ff14/);
+});
+test('os quatro temas adicionais definem superfícies, texto e estados de prioridade', () => {
+    for (const tema of ['azul-profundo', 'grafite', 'areia', 'menta']) {
+        const bloco = css.match(new RegExp('body\\.theme-' + tema + ' \\{[\\s\\S]*?\\n\\}'));
+        assert.ok(bloco, 'falta o tema ' + tema);
+        assert.match(bloco[0], /--bg-color:/);
+        assert.match(bloco[0], /--panel-bg:/);
+        assert.match(bloco[0], /--text-main:/);
+        assert.match(bloco[0], /--heat-critical:/);
+    }
+});
