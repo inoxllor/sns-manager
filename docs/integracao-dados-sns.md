@@ -62,6 +62,36 @@ Swagger: https://transparencia.sns.gov.pt/api/v2/swagger.json
 - O dataset apresentava 6.601 registos. O mês n-2 é provisório e pode ser atualizado. O importador deve conservar a data de recolha e não tratar o mês provisório como definitivo.
 - Os nomes técnicos dos campos devem ser confirmados no endpoint de metadados/schema na primeira extração automatizada; as colunas acima são os rótulos confirmados na vista de dados.
 
+### 2.2.1 Esquema técnico confirmado para atividade por tipo
+
+A vista de exportação/API apresenta os nomes técnicos:
+- `tempo` (YYYY-MM)
+- `periodoformat2`
+- `regiao`
+- `instituicao`
+- `localizacao_geografica`
+- `urgencias_geral`
+- `urgencias_pediatricas`
+- `urgencia_obstetricia`
+- `urgencia_psiquiatrica`
+- `total_urgencias`
+
+A amostra pública de setembro de 2026 inclui, por exemplo, a ULS de Castelo Branco com 36.624 atendimentos gerais, 10.886 pediátricos, 2.585 obstétricos e 360 psiquiátricos, total 50.455. Isto confirma que os valores publicados são contagens mensais agregadas à instituição. Os campos em falta aparecem vazios na exportação; devem ser tratados como desconhecidos/não reportados, nunca convertidos automaticamente em zero. A soma dos componentes pode ser comparada com `total_urgencias` como controlo de qualidade.
+
+### 2.3.1 Problemas de qualidade observados na vista pública
+
+A inspeção das linhas públicas encontrou incoerências que impedem usar diretamente cada linha como uma relação validada serviço↔unidade:
+- Há registos em que `unidade_hospitalar` aponta para um estabelecimento, mas `nome_do_servico_de_urgencia` identifica o serviço de outro hospital (por exemplo, linhas com unidade de Évora e serviço de urgência de Beja; ou unidade de Elvas e serviço SUB de São Pedro do Sul).
+- Algumas coordenadas apresentadas não parecem corresponder à localidade/morada do estabelecimento na mesma linha (por exemplo, registo de Portalegre com coordenadas de outra zona do país).
+- As 1.077 linhas representam valências e não estabelecimentos; há repetição deliberada da unidade e da localização para cada valência.
+
+Consequências:
+1. Não usar `nome_do_servico_de_urgencia` para inferir o hospital a partir da unidade, nem vice-versa.
+2. Não copiar coordenadas antes de verificar a coerência com morada/localidade e de deduplicar por estabelecimento.
+3. Guardar os campos originais e sinalizar cada inconsistência; nunca corrigir silenciosamente com base em heurísticas.
+4. Para o cadastro geográfico, exigir pelo menos consistência de localidade + código postal + coordenadas. Para tipologia/valências, exigir coerência entre entidade, unidade e serviço.
+5. O mapeamento para o jogo deve manter estados distintos: `validado`, `validado-parcial`, `conflito-na-fonte`, `sem-correspondencia`.
+
 ### 2.3 Caracterização das Valências de Urgência
 
 - ID: `caracterizacao-das-valencias-de-urgencia`
