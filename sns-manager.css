@@ -1167,3 +1167,55 @@ body.preferencia-modo-compacto .tab-content,body.preferencia-modo-compacto .card
 body.preferencia-modo-compacto .card { padding:12px; }
 body.preferencia-modo-compacto .grid-2,body.preferencia-modo-compacto .grid-3 { gap:10px; }
 @media(max-width:640px){.preferences-overlay{padding:8px;align-items:flex-start}.preferences-card{padding:16px}.preferences-actions>button{flex:1 1 100%}}
+
+/* --- Fluxo horizontal compacto no topo do mapa táctico --- */
+.ed-flow-strip {
+    display: flex;
+    align-items: stretch;
+    gap: 7px;
+    overflow-x: auto;
+    padding: 2px 2px 10px;
+    margin: 4px 0 12px;
+    scrollbar-width: thin;
+}
+.ed-flow-stage {
+    display: flex;
+    flex: 1 0 104px;
+    min-width: 104px;
+    min-height: 76px;
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: center;
+    gap: 3px;
+    padding: 9px 11px;
+    color: var(--text-main);
+    background: var(--bg-color);
+    border: 1px solid var(--border-color);
+    border-radius: 9px;
+    text-align: left;
+    font: inherit;
+}
+button.ed-flow-stage { cursor: pointer; }
+button.ed-flow-stage:hover, button.ed-flow-stage:focus-visible {
+    border-color: var(--accent-cyan);
+    outline-offset: 2px;
+}
+.ed-flow-stage strong {
+    font-family: var(--font-mono);
+    font-size: 1.15rem;
+    line-height: 1.1;
+    color: var(--text-main);
+    font-variant-numeric: tabular-nums;
+}
+.ed-flow-stage small { color: var(--text-muted); font-size: .65rem; }
+.ed-flow-label { font-size: .7rem; font-weight: 800; white-space: nowrap; }
+.ed-flow-arrow { align-self: center; color: var(--text-muted); font-size: 1rem; flex: 0 0 auto; }
+.ed-flow-stage.priority-reanima { border-top: 3px solid #ef4444; }
+.ed-flow-stage.priority-laranja { border-top: 3px solid #f97316; }
+.ed-flow-stage.priority-amarelo { border-top: 3px solid #eab308; }
+.ed-flow-stage.priority-verde { border-top: 3px solid #22c55e; }
+.ed-flow-outcome { border-style: dashed; }
+@media (max-width: 700px) {
+    .ed-flow-stage { flex-basis: 96px; min-width: 96px; min-height: 70px; padding: 8px; }
+    .ed-flow-label { font-size: .65rem; }
+}

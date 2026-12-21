@@ -359,6 +359,18 @@
                 <span id="ed-clock" class="ed-clock">⏱️ 00:00 / 12:00</span>
             </div>
             <div class="ed-progress"><div id="ed-progress-fill" class="ed-progress-fill"></div></div>
+            <div class="ed-flow-strip" aria-label="Fluxo de doentes em tempo real">
+                <div class="ed-flow-stage"><span class="ed-flow-label">Entrada</span><strong id="flow-stage-admissao">0</strong><small>admissão</small></div>
+                <span class="ed-flow-arrow" aria-hidden="true">→</span>
+                <button class="ed-flow-stage" type="button" onclick="selecionarZona('triagem')"><span class="ed-flow-label">Triagem</span><strong id="flow-stage-triagem">0</strong><small>em espera</small></button>
+                <span class="ed-flow-arrow" aria-hidden="true">→</span>
+                <button class="ed-flow-stage priority-reanima" type="button" onclick="selecionarZona('reanima')"><span class="ed-flow-label">🔴 Reanimação</span><strong id="flow-stage-reanima">0</strong><small>críticos</small></button>
+                <button class="ed-flow-stage priority-laranja" type="button" onclick="selecionarZona('laranja')"><span class="ed-flow-label">🟠 Laranja</span><strong id="flow-stage-laranja">0</strong><small>muito urgentes</small></button>
+                <button class="ed-flow-stage priority-amarelo" type="button" onclick="selecionarZona('amarelo')"><span class="ed-flow-label">🟡 Amarelo</span><strong id="flow-stage-amarelo">0</strong><small>urgentes</small></button>
+                <button class="ed-flow-stage priority-verde" type="button" onclick="selecionarZona('verde')"><span class="ed-flow-label">🟢 Verde</span><strong id="flow-stage-verde">0</strong><small>pouco urgentes</small></button>
+                <span class="ed-flow-arrow" aria-hidden="true">→</span>
+                <div class="ed-flow-stage ed-flow-outcome"><span class="ed-flow-label">Alta / Cama</span><strong><span id="flow-stage-altas">0</span> / <span id="flow-stage-camas">0</span></strong><small>altas / internados</small></div>
+            </div>
             <div class="ed-planta">
                 <div id="ed-map" class="ed-map"></div>
                 <aside id="ed-painel" class="ed-painel" tabindex="-1" aria-live="polite">

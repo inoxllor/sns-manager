@@ -178,6 +178,15 @@ function atualizarUI() {
     setTxt('flow-urgencia', state.rooms.reanima.current + state.rooms.laranja.current + state.rooms.amarelo.current);
     setTxt('flow-altas', state.flow.altas);
     setTxt('flow-internados', state.flow.internados);
+    // Fluxo horizontal junto ao mapa: contagens sincronizadas com o motor.
+    setTxt('flow-stage-admissao', state.flow.admissao);
+    setTxt('flow-stage-triagem', state.flow.triagem);
+    setTxt('flow-stage-reanima', state.rooms.reanima.current);
+    setTxt('flow-stage-laranja', state.rooms.laranja.current);
+    setTxt('flow-stage-amarelo', state.rooms.amarelo.current);
+    setTxt('flow-stage-verde', state.rooms.verde.current);
+    setTxt('flow-stage-altas', state.flow.altas);
+    setTxt('flow-stage-camas', state.flow.internados);
     setTxt('sub-triagem', `${pessoalDoSector('triagem').length} enfermeiro(s) de triagem`);
     setTxt(
         'flow-ecg',
