@@ -70,23 +70,19 @@ const FORNECEDORES = [
         papel: 'terceira opinião',
         chave: 'OPENROUTER_API_KEY',
         url: 'https://openrouter.ai/api/v1/chat/completions',
-        // Lista ordenada de modelos gratuitos: OpenRouter tenta o seguinte se o primeiro falhar.
-        modelos: (
-            process.env.REVISAO_MODELOS_OPENROUTER ||
-            ['meta-llama/llama-3.3-70b-instruct:free', 'google/gemini-2.0-flash-exp:free'].join(',')
-        )
+        // Router oficial que escolhe automaticamente um modelo gratuito ainda disponível.
+        // Evita slugs estáticos que deixam de ter endpoint :free sem aviso.
+        modelos: (process.env.REVISAO_MODELOS_OPENROUTER || 'openrouter/free')
             .split(',')
             .map((modelo) => modelo.trim())
             .filter(Boolean),
-        modelo: process.env.REVISAO_MODELO_OPENROUTER || 'meta-llama/llama-3.3-70b-instruct:free',
+        modelo: process.env.REVISAO_MODELO_OPENROUTER || 'openrouter/free',
         provider: {
             allow_fallbacks: true,
             sort: 'throughput',
             // Não usar o slug de exemplo "provider-slug-problematico".
             // Configurar apenas slugs reais a excluir, separados por vírgulas.
-            ...(OPENROUTER_FORNECEDORES_IGNORADOS.length
-                ? { ignore: OPENROUTER_FORNECEDORES_IGNORADOS }
-                : {}),
+            ...(OPENROUTER_FORNECEDORES_IGNORADOS.length ? { ignore: OPENROUTER_FORNECEDORES_IGNORADOS } : {}),
         },
         extra: { max_tokens: 6000 },
         curto: true,
