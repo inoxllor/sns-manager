@@ -16,7 +16,7 @@
 
 ## 2. Transparência SNS — datasets prioritários
 
-Base API documentada: `https://transparencia.sns.gov.pt/api/explore/v2.0`. A documentação OpenAPI v2.0 confirma endpoints de catálogo, metadados, registos e exportação. A API suporta paginação; em consultas sem agregação, o limite máximo por pedido é 100 registos e a janela de offset é limitada a 10.000. Para extrações completas deve preferir-se o endpoint `exports`, em vez de percorrer páginas indefinidamente.
+Base API documentada: `https://transparencia.sns.gov.pt/api/explore/v2.0`. A documentação OpenAPI v2.0 confirma endpoints de catálogo, metadados, registos e exportação. O Swagger declara um esquema de API key (parâmetro `apikey`); o exemplo de cURL gerado pelo portal apresenta o cabeçalho `Authorization: Apikey ...`. A necessidade e o modo de autenticação devem ser testados no importador, sem colocar a chave no browser nem no repositório. A API suporta paginação; em consultas sem agregação, o limite máximo por pedido é 100 registos e a janela de offset é limitada a 10.000. Para extrações completas deve preferir-se o endpoint `exports`, em vez de percorrer páginas indefinidamente.
 
 Swagger: https://transparencia.sns.gov.pt/api/v2/swagger.json
 
