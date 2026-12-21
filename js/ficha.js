@@ -164,9 +164,11 @@ function htmlAtributosCandidato(c) {
         })
         .join('');
     const margem = Math.max(0, (c.potencial || 0) - somaAtributos(c));
-    const potencial = c.observado
-        ? `Potencial: ${margem >= 7 ? '★★★' : margem >= 3 ? '★★' : margem > 0 ? '★' : '—'} (${margem} ponto(s) por ganhar)`
-        : `<button class="btn-secondary btn-mini" onclick="observarUI(${c.id})" ${state.budget < OLHEIROS.custo ? 'disabled' : ''}>🔍 Mandar observar (€${OLHEIROS.custo})</button> revela os atributos e o potencial`;
+    const potencial = !sistemaDesbloqueado('olheiros')
+        ? `🔒 Olheiros desbloqueiam após ${PROGRESSAO.desbloqueios.olheiros} turnos consecutivos sem mortes na Reanimação (${state.progressao.turnosSeguros}/${PROGRESSAO.desbloqueios.olheiros}).`
+        : c.observado
+          ? `Potencial: ${margem >= 7 ? '★★★' : margem >= 3 ? '★★' : margem > 0 ? '★' : '—'} (${margem} ponto(s) por ganhar)`
+          : `<button class="btn-secondary btn-mini" onclick="observarUI(${c.id})" ${state.budget < OLHEIROS.custo ? 'disabled' : ''}>🔍 Mandar observar (€${OLHEIROS.custo})</button> revela os atributos e o potencial`;
     return `${linhas}<div class="ficha-legenda">${potencial}</div>`;
 }
 
@@ -250,6 +252,14 @@ function renderizarInternato() {
     if (!lista) return;
     const t = state.internato;
     const falta = Math.max(0, t.proximoConcurso - state.turnCount);
+    if (!sistemaDesbloqueado('internato')) {
+        setTxt(
+            'internato-resumo',
+            `Desbloqueia após ${PROGRESSAO.desbloqueios.internato} turnos seguros (${state.progressao.turnosSeguros}/${PROGRESSAO.desbloqueios.internato})`,
+        );
+        lista.innerHTML = '<p class="gabinete-vazio">🔒 Mantém a Reanimação sem mortes para abrir o internato médico.</p>';
+        return;
+    }
     setTxt('internato-resumo', `Próximo concurso daqui a ${falta} turno(s) · internato de ${INTERNATO.semanas} semanas`);
     lista.innerHTML = t.vagas.length
         ? t.vagas

@@ -3,15 +3,19 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const { carregarJogo } = require('../tools/carregar-jogo.js');
 
-test('o primeiro concurso abre no fim do primeiro turno e repete-se a cada semana', () => {
+test('o primeiro concurso abre ao desbloquear o internato e repete-se a cada semana', () => {
     const j = carregarJogo({ semente: 1 });
-    assert.equal(j.state.internato.vagas.length, 0);
-    const r = j.simularTurnoCompleto();
-    assert.equal(r.internato.novos, 2);
+    j.correr('state.progressao.turnosSeguros = 7; state.turnCount = 1; atualizarProgressaoTurno()');
+    assert.equal(j.correr("sistemaDesbloqueado('internato')"), true);
+    assert.equal(j.correr('processarInternato()'), 2);
     assert.equal(j.state.internato.vagas.length, 2);
     assert.equal(j.state.internato.proximoConcurso, 15);
-    for (let t = 1; t < 14; t++) assert.equal(j.simularTurnoCompleto().internato.novos, 0);
-    assert.equal(j.simularTurnoCompleto().internato.novos, 2);
+    for (let t = 2; t < 15; t++) {
+        j.correr(`state.turnCount = ${t}`);
+        assert.equal(j.correr('processarInternato()'), 0);
+    }
+    j.correr('state.turnCount = 15');
+    assert.equal(j.correr('processarInternato()'), 2);
 });
 
 test('internos são médicos baratos, fracos e com muito potencial, e não gastam números aleatórios', () => {
@@ -30,7 +34,7 @@ test('internos são médicos baratos, fracos e com muito potencial, e não gasta
 
 test('aceitar um interno: entra na equipa, conta o internato e evolui ao dobro', () => {
     const j = carregarJogo();
-    j.correr('processarInternato()');
+    j.correr("state.progressao.desbloqueados.push('internato'); processarInternato()");
     const id = j.state.internato.vagas[0].id;
     const orc = j.state.budget;
     assert.equal(j.correr(`aceitarInterno(${id}).ok`), true);
@@ -45,7 +49,7 @@ test('aceitar um interno: entra na equipa, conta o internato e evolui ao dobro',
 
 test('sem especialista no sector o interno rende 70%', () => {
     const j = carregarJogo();
-    j.correr('processarInternato()');
+    j.correr("state.progressao.desbloqueados.push('internato'); processarInternato()");
     const id = j.state.internato.vagas[0].id;
     j.correr(
         `aceitarInterno(${id}); { const p = state.staff.find((s) => s.id === ${id}); p.assignedSector = 'amarelo'; p.semana = state.staff.find((s) => s.assignedSector === 'amarelo').semana.slice(); }`,
@@ -60,7 +64,7 @@ test('sem especialista no sector o interno rende 70%', () => {
 
 test('no fim do internato fica como especialista ou, desmotivado, sai', () => {
     const j = carregarJogo();
-    j.correr('processarInternato()');
+    j.correr("state.progressao.desbloqueados.push('internato'); processarInternato()");
     const [a, b] = j.state.internato.vagas.map((v) => v.id);
     j.correr(`aceitarInterno(${a}); aceitarInterno(${b})`);
     j.correr(`state.staff.find((s) => s.id === ${b}).moral = 10; state.turnCount = 8 * 14`);

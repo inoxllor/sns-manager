@@ -129,3 +129,5 @@ Lista curta para não voltar a discutir. Acrescentar uma linha por decisão nova
   Uma notícia má abre uma conferência de imprensa (2 turnos): 3 respostas com efeitos na reputação, na confiança da
   tutela e na moral da equipa; sem resposta, "recusou comentar" (reputação −2, tutela −1). Equilíbrio (20 sementes ×
   42 turnos): sem gestão −€1 596 → −€1 362; a contratar até 28 +€1 387 → +€1 312.
+
+- 2026-12-21: Fase 3 (desbloqueios progressivos): gestão da moral aos 3 turnos consecutivos sem mortes na Reanimação, olheiros aos 5, internato aos 8 e imprensa aos 10. Uma morte na Reanimação reinicia a sequência; desbloqueios já conquistados são permanentes. A moral base continua a afetar o rendimento desde o início, mas pedidos e conversas só aparecem após desbloquear a gestão da moral. A Liga e os objetivos da tutela mantêm-se ativos desde o início.

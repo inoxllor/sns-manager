@@ -14,6 +14,7 @@ function intervaloAtributo(c, nome) {
     return [limitarAtributo(centro - largura), limitarAtributo(centro + largura)];
 }
 function observarCandidato(id) {
+    if (!sistemaDesbloqueado('olheiros')) return { ok: false, motivo: 'bloqueado' };
     const c = state.market.find((m) => m.id === id);
     if (!c) return { ok: false, motivo: 'candidato_indisponivel' };
     if (c.observado) return { ok: false, motivo: 'ja_observado' };

@@ -279,6 +279,31 @@ function minutosAteEncher(sectorId) {
     return Math.ceil((room.max - room.current) / liquido) * 15;
 }
 
+function sistemaDesbloqueado(id) {
+    return Array.isArray(state.progressao?.desbloqueados) && state.progressao.desbloqueados.includes(id);
+}
+
+// Atualiza a progressão no fecho do turno. Uma morte reinicia a sequência, sem retirar desbloqueios conquistados.
+function atualizarProgressaoTurno() {
+    if (!state.progressao || typeof state.progressao !== 'object') state.progressao = { turnosSeguros: 0, desbloqueados: [] };
+    if (!Array.isArray(state.progressao.desbloqueados)) state.progressao.desbloqueados = [];
+    if (typeof state.progressao.turnosSeguros !== 'number') state.progressao.turnosSeguros = 0;
+    state.progressao.turnosSeguros = (state.turno.reanimaPerdidos || 0) > 0 ? 0 : state.progressao.turnosSeguros + 1;
+    Object.entries(PROGRESSAO.desbloqueios).forEach(([id, limiar]) => {
+        if (state.progressao.turnosSeguros >= limiar && !sistemaDesbloqueado(id)) {
+            state.progressao.desbloqueados.push(id);
+            const nomes = {
+                moral: 'Gestão da moral e conversas individuais',
+                olheiros: 'Olheiros e relatórios de recrutamento',
+                internato: 'Internato médico',
+                imprensa: 'Imprensa e comunicação pública',
+            };
+            logConsole(`🔓 Novo sistema desbloqueado: ${nomes[id]}.`, 'success');
+        }
+    });
+    return { turnosSeguros: state.progressao.turnosSeguros, desbloqueados: [...state.progressao.desbloqueados] };
+}
+
 function diagnosticoPausaInteligente() {
     const reanimacao = state.rooms.reanima;
     if (reanimacao.current >= reanimacao.max && reanimacao.max > 0) {

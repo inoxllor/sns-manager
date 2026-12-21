@@ -24,6 +24,7 @@ function turnoVazio() {
         altas: 0,
         internados: 0,
         criticosPerdidos: 0,
+        reanimaPerdidos: 0,
         eventosAdversos: 0,
         receita: 0,
         custos: 0,
@@ -220,6 +221,7 @@ function processarAtendimento() {
     // Risco clínico: reanimação com doentes mas sem médico atribuído
     if (pessoalDoSector('reanima').length === 0 && state.rooms.reanima.current > 0 && aleatorio() < 0.25) {
         state.turno.criticosPerdidos++;
+        state.turno.reanimaPerdidos = (state.turno.reanimaPerdidos || 0) + 1;
         state.reputation = Math.max(0, state.reputation - 1.5);
         state.rooms.reanima.current--;
         state.turno.espera.reanima.saidas++;
@@ -266,6 +268,7 @@ function processarRiscoClinico() {
 }
 function registarMortes(n, onde) {
     state.turno.criticosPerdidos += n;
+    if (onde.includes('Reanimação')) state.turno.reanimaPerdidos = (state.turno.reanimaPerdidos || 0) + n;
     state.reputation = Math.max(0, state.reputation - RISCO_CLINICO.reputacao * n);
     logConsole(`❌ ${n === 1 ? 'Um doente morreu' : `${n} doentes morreram`} ${onde}.`, 'alert');
 }
@@ -400,6 +403,7 @@ function fecharTurno() {
     state.shiftRunning = false;
     state.shiftMinutes = 0;
     state.turnCount++;
+    const progressao = atualizarProgressaoTurno();
 
     const rep = state.reputation;
 
@@ -480,6 +484,7 @@ function fecharTurno() {
         moral,
         contratos,
         internato,
+        progressao,
         assuntosNovos: gabinete.novos,
         assuntosExpirados: gabinete.expirados,
         receitaBase,
