@@ -30,7 +30,7 @@ test('internos são médicos baratos, fracos e com muito potencial, e não gasta
 
 test('aceitar um interno: entra na equipa, conta o internato e evolui ao dobro', () => {
     const j = carregarJogo();
-    j.correr('processarInternato()');
+    j.correr("state.progressao.desbloqueados.push('internato'); processarInternato()");
     const id = j.state.internato.vagas[0].id;
     const orc = j.state.budget;
     assert.equal(j.correr(`aceitarInterno(${id}).ok`), true);
