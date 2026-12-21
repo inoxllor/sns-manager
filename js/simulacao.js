@@ -71,6 +71,7 @@ function passoSimulacao() {
     if (!tempoEsgotado) {
         state.shiftMinutes += 15; // Avança de 15 em 15 minutos simulados
         processarEntradaDoentes();
+        processarMCDT();
         processarCenario();
         eventosAleatorios();
     }
@@ -163,6 +164,7 @@ function processarEntradaDoentes() {
             if (state.rooms[sala].current < state.rooms[sala].max) {
                 state.rooms[sala].current++;
                 if (state.turno.entradas) state.turno.entradas[sala]++;
+                solicitarMCDT(sala);
                 colocado = true;
                 break;
             }
@@ -180,7 +182,7 @@ function processarAtendimento() {
     const semStock = state.upgrades.pharmaStock <= 0;
     SALAS.forEach((sala) => {
         const room = state.rooms[sala];
-        const emTratamento = room.current - aguardamCama(sala); // quem espera cama já tem decisão
+        const emTratamento = room.current - aguardamCama(sala) - aguardamMCDT(sala); // quem aguarda diagnóstico ainda não inicia tratamento
         if (emTratamento <= 0) return;
 
         let ritmo = ritmoAtendimento(sala);
@@ -209,7 +211,9 @@ function processarAtendimento() {
             room.current--;
             state.turno.espera[sala].saidas++;
             consumirFarmacia(sala);
-            if (aleatorio() < pErro) registarEventoAdverso(sala);
+            const resultadoDisponivel = consumirResultadoMCDT(sala);
+            const riscoErro = resultadoDisponivel ? pErro * MCDT.reducaoErroComResultado : pErro;
+            if (aleatorio() < riscoErro) registarEventoAdverso(sala);
             const pInt = sala === 'reanima' ? 0.45 : sala === 'laranja' ? 0.22 : sala === 'amarelo' ? 0.08 : 0.01;
             if (aleatorio() < pInt) {
                 if (sala === 'reanima') {
@@ -254,7 +258,7 @@ function processarRiscoClinico() {
     const base = RISCO_CLINICO.basePorPasso;
     SALAS.forEach((sala) => {
         const room = state.rooms[sala];
-        const emTratamento = room.current - aguardamCama(sala);
+        const emTratamento = room.current - aguardamCama(sala) - aguardamMCDT(sala);
         if (emTratamento <= 0) return;
         if (sala === 'reanima' && pessoalDoSector('reanima').length === 0) return; // regra própria
         const espera = (emTratamento / Math.max(ritmoAtendimento(sala), RISCO_CLINICO.ritmoMinimo)) * 15;
