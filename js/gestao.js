@@ -216,9 +216,6 @@ function mudarEstrategiaEscala(grupo, valor) {
 }
 
 // --- MERCADO & RECURSOS HUMANOS ---
-function calcularCustoRecrutamento(p) {
-    return p.salary * 3 + Math.round(p.exp * 10);
-}
 function filtrarMercado() {
     const papel = document.getElementById('market-role-filter')?.value || 'todos';
     const ordem = document.getElementById('market-sort')?.value || 'equilibrado';
@@ -255,19 +252,16 @@ function renderizarMercado() {
     filtrarMercado();
 }
 function contratarProfissional(id) {
-    const idx = state.market.findIndex((m) => m.id === id);
-    if (idx === -1) return;
-    const p = state.market[idx];
-    const custo = calcularCustoRecrutamento(p);
-    if (state.budget < custo) {
-        mostrarToast('⚠️ Saldo insuficiente para recrutamento e integração!');
+    const resultado = contratarDoMercado(id);
+    if (!resultado.ok) {
+        if (resultado.motivo === 'orcamento_insuficiente') mostrarToast('⚠️ Saldo insuficiente para recrutamento e integração!');
+        else if (resultado.motivo === 'candidato_indisponivel') mostrarToast('⚠️ Este candidato já não está disponível.');
+        else mostrarToast('⚠️ Os dados deste candidato são inválidos.');
         return;
     }
-    state.budget -= custo;
-    state.market.splice(idx, 1);
-    state.staff.push({ ...p, perks: [...(p.perks || [])], fatigue: 0, assignedSector: null, escala: 'servico', servicoRecente: [] });
-    mostrarToast(`🤝 ${p.name} contratado(a). Integração: €${custo.toLocaleString('pt-PT')}`);
-    logConsole(`🤝 Novo profissional: ${p.name} (${p.role}), ${(p.perks || []).length} perk(s).`, 'success');
+    const { profissional, custo } = resultado;
+    mostrarToast(`🤝 ${profissional.name} contratado(a). Integração: €${custo.toLocaleString('pt-PT')}`);
+    logConsole(`🤝 Novo profissional: ${profissional.name} (${profissional.role}), ${profissional.perks.length} perk(s).`, 'success');
     renderizarMercado();
     atualizarUI();
 }

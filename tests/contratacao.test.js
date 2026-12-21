@@ -51,3 +51,66 @@ test('compatibilidade adiciona perks vazios a jogos antigos', () => {
     assert.deepEqual(migrado.staff[0].perks, []);
     assert.deepEqual(migrado.market[0].perks, []);
 });
+
+test('custo de recrutamento inclui integração e valida os dados do candidato', () => {
+    const jogo = carregarJogo();
+    assert.equal(jogo.correr('calcularCustoRecrutamento({ salary: 200, exp: 80 })'), 1400);
+    assert.equal(jogo.correr('calcularCustoRecrutamento({ salary: -1, exp: 80 })'), null);
+    assert.equal(jogo.correr('calcularCustoRecrutamento({ salary: 200, exp: Number.NaN })'), null);
+});
+
+test('contratar remove o candidato, desconta o custo e prepara-o para a escala', () => {
+    const jogo = carregarJogo();
+    const candidato = jogo.state.market[0];
+    const custo = jogo.correr('calcularCustoRecrutamento(state.market[0])');
+    const saldo = jogo.state.budget;
+    const resultado = jogo.correr('contratarDoMercado(101)');
+    assert.equal(resultado.ok, true);
+    assert.equal(jogo.state.budget, saldo - custo);
+    assert.equal(
+        jogo.state.market.some((p) => p.id === 101),
+        false,
+    );
+    const contratado = jogo.state.staff.find((p) => p.id === 101);
+    assert.ok(contratado);
+    assert.equal(contratado.assignedSector, null);
+    assert.equal(contratado.fatigue, 0);
+    assert.equal(contratado.escala, 'servico');
+    assert.deepEqual(Array.from(contratado.perks), Array.from(candidato.perks));
+    assert.deepEqual(Array.from(contratado.servicoRecente), []);
+});
+
+test('contratação sem orçamento ou com candidato inexistente não altera o estado', () => {
+    const jogo = carregarJogo();
+    const saldo = jogo.state.budget;
+    jogo.correr('state.budget = 0');
+    const semSaldo = jogo.correr('contratarDoMercado(101)');
+    assert.equal(semSaldo.ok, false);
+    assert.equal(semSaldo.motivo, 'orcamento_insuficiente');
+    assert.equal(
+        jogo.state.market.some((p) => p.id === 101),
+        true,
+    );
+    assert.equal(
+        jogo.state.staff.some((p) => p.id === 101),
+        false,
+    );
+    const inexistente = jogo.correr('contratarDoMercado(99999)');
+    assert.equal(inexistente.ok, false);
+    assert.equal(inexistente.motivo, 'candidato_indisponivel');
+    assert.equal(jogo.state.budget, 0);
+    assert.ok(saldo >= 0);
+});
+
+test('contratação descarta perks desconhecidos ou incompatíveis com a profissão', () => {
+    const jogo = carregarJogo();
+    jogo.correr("state.market[0].perks = ['decisao_rapida', 'triagem_manchester', 'perk_inexistente']");
+    const resultado = jogo.correr('contratarDoMercado(101)');
+    assert.equal(resultado.ok, true);
+    assert.deepEqual(Array.from(resultado.profissional.perks), ['decisao_rapida']);
+    jogo.correr(
+        "state.market[0] = { id: 777, name: 'Auxiliar de teste', role: 'auxiliar', exp: 70, salary: 90, perks: ['logistica_agil'] }",
+    );
+    const auxiliar = jogo.correr('contratarDoMercado(777)');
+    assert.deepEqual(Array.from(auxiliar.profissional.perks), ['logistica_agil']); // mantém perk condicionado ao sector
+});
