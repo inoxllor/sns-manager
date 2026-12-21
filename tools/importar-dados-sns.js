@@ -55,13 +55,7 @@ const DATASETS = {
             'nome_da_valencia',
         ],
         camposContagem: [],
-        chaveDuplicado: (r) =>
-            [
-                r.entidade_grupo_hospitalar,
-                r.unidade_hospitalar,
-                r.nome_do_servico_de_urgencia,
-                r.nome_da_valencia,
-            ].join('|'),
+        chaveDuplicado: (r) => [r.entidade_grupo_hospitalar, r.unidade_hospitalar, r.nome_do_servico_de_urgencia, r.nome_da_valencia].join('|'),
     },
 };
 
@@ -174,7 +168,7 @@ async function pedirJson(url, opcoes = {}) {
                 headers: { Accept: 'application/json' },
                 signal: AbortSignal.timeout(timeoutMs),
             });
-        } catch (erro) {
+        } catch {
             if (tentativa === maxTentativas) {
                 throw new Error(`Falha de rede após ${tentativa} tentativas.`);
             }
@@ -196,9 +190,10 @@ async function pedirJson(url, opcoes = {}) {
         }
 
         const retryAfter = Number(resposta.headers?.get?.('retry-after'));
-        const espera = Number.isFinite(retryAfter) && retryAfter > 0
-            ? Math.min(retryAfter * 1000, 30000)
-            : Math.min(1000 * 2 ** (tentativa - 1), 10000);
+        const espera =
+            Number.isFinite(retryAfter) && retryAfter > 0
+                ? Math.min(retryAfter * 1000, 30000)
+                : Math.min(1000 * 2 ** (tentativa - 1), 10000);
         await esperar(espera);
     }
 
@@ -212,10 +207,7 @@ async function importarDataset(chave, opcoes = {}) {
     const base = (opcoes.apiBase || API_BASE).replace(/\/$/, '');
     const pedir = opcoes.pedirJson || pedirJson;
     const urlBase = `${base}/catalog/datasets/${definicao.id}`;
-    const [metadados, exportacao] = await Promise.all([
-        pedir(urlBase, opcoes),
-        pedir(`${urlBase}/exports/json`, opcoes),
-    ]);
+    const [metadados, exportacao] = await Promise.all([pedir(urlBase, opcoes), pedir(`${urlBase}/exports/json`, opcoes)]);
     const registos = extrairRegistos(exportacao);
     const validacao = validarDataset(chave, registos);
 
@@ -251,7 +243,9 @@ async function main() {
         try {
             const resultado = await importarDataset(chave);
             const pasta = await gravarImportacao(chave, resultado, diretorio);
-            console.log(`${chave}: ${resultado.validacao.totalRegistos} registos; ${resultado.validacao.totalErros} erros; ${resultado.validacao.totalAvisos} avisos.`);
+            console.log(
+                `${chave}: ${resultado.validacao.totalRegistos} registos; ${resultado.validacao.totalErros} erros; ${resultado.validacao.totalAvisos} avisos.`,
+            );
             console.log(`  Snapshot: ${path.relative(process.cwd(), pasta)}`);
             if (!resultado.validacao.valido) falhas++;
         } catch (erro) {
