@@ -62,6 +62,7 @@ function passoSimulacao() {
         eventosAleatorios();
     }
     processarAtendimento();
+    processarRiscoClinico();
     processarInternamento();
     acumularEspera();
     processarFadiga();
@@ -213,6 +214,49 @@ function processarAtendimento() {
         state.turno.espera.reanima.saidas++;
         logConsole('❌ Doente crítico sem médico na Reanimação — desfecho fatal.', 'alert');
     }
+}
+
+// Mortes por espera: quando a espera prevista numa sala (ou na triagem) passa a meta, cada doente
+// corre um risco que cresce com o excesso. Só se sorteia com excesso, para não mexer na sequência aleatória.
+function excessoEspera(espera, meta) {
+    return Math.min(RISCO_CLINICO.excessoMax, Math.max(0, espera / meta - 1));
+}
+function processarRiscoClinico() {
+    const base = RISCO_CLINICO.basePorPasso;
+    SALAS.forEach((sala) => {
+        const room = state.rooms[sala];
+        const emTratamento = room.current - aguardamCama(sala);
+        if (emTratamento <= 0) return;
+        if (sala === 'reanima' && pessoalDoSector('reanima').length === 0) return; // regra própria
+        const espera = (emTratamento / Math.max(ritmoAtendimento(sala), RISCO_CLINICO.ritmoMinimo)) * 15;
+        const excesso = excessoEspera(espera, TEMPO_META[sala]);
+        if (excesso <= 0) return;
+        const p = base[sala] * excesso;
+        let mortes = 0;
+        for (let i = 0; i < emTratamento; i++) if (aleatorio() < p) mortes++;
+        if (mortes === 0) return;
+        room.current -= mortes;
+        state.turno.espera[sala].saidas += mortes;
+        registarMortes(mortes, `em ${NOME_SALA[sala]} (espera prevista ${Math.round(espera)} min)`);
+    });
+
+    // Triagem: só quem ainda não foi triado (quem já foi triado espera sala e conta na sala-alvo quando entra)
+    const fila = state.flow.admissao;
+    if (fila <= 0) return;
+    const espera = (fila / Math.max(capacidadeTriagem(), RISCO_CLINICO.ritmoMinimo)) * 15;
+    const excesso = excessoEspera(espera, TEMPO_META.triagem);
+    if (excesso <= 0) return;
+    let mortes = 0;
+    for (let i = 0; i < fila; i++) if (aleatorio() < base.triagem * excesso) mortes++;
+    if (mortes === 0) return;
+    state.flow.admissao -= mortes;
+    state.turno.espera.triagem.saidas += mortes;
+    registarMortes(mortes, `à espera de triagem (espera prevista ${Math.round(espera)} min)`);
+}
+function registarMortes(n, onde) {
+    state.turno.criticosPerdidos += n;
+    state.reputation = Math.max(0, state.reputation - RISCO_CLINICO.reputacao * n);
+    logConsole(`❌ ${n === 1 ? 'Um doente morreu' : `${n} doentes morreram`} ${onde}.`, 'alert');
 }
 
 function registarAlta(sala) {

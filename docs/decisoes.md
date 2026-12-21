@@ -67,3 +67,9 @@ Lista curta para não voltar a discutir. Acrescentar uma linha por decisão nova
   ficheiros e continua sem rede. O modo Live (tempos de espera em tempo real) fica adiado: o jogo é estático
   (`file://` e Pages), não pode guardar chaves de API e a fonte TEMS não está validada. Qualquer mudança de
   afluência por dados reais mostra `npm run simular` antes e depois.
+- 2026-12-21: Risco clínico (pedido do RG: "podem haver mortes nos verdes e nos amarelos, mas mais raras"). Em cada
+  passo, a espera prevista de cada sala (doentes em tratamento ÷ ritmo) e da fila por triar (÷ capacidade de triagem)
+  compara-se com `TEMPO_META`; acima da meta cada doente corre um risco = base da cor × excesso (`RISCO_CLINICO` em
+  `config.js`; Reanimação > Laranja > Amarelo > Verde). Só se sorteia com excesso, para não mudar a sequência aleatória
+  quando tudo corre bem. As mortes usam o contador existente (`criticosPerdidos`: multa, reputação, liga, turno
+  eficaz); a regra da Reanimação sem médico mantém-se. Sem gestão (5 sementes × 42 turnos): 0,21 mortes por turno.
