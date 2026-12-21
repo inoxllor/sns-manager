@@ -214,6 +214,11 @@ const INDICADORES = {
     maxHistorico: 60, // turnos guardados em state.historico (30 dias)
 };
 
+// Desbloqueios de meta-gestão: turnos consecutivos sem mortes na Reanimação.
+const PROGRESSAO = {
+    desbloqueios: { moral: 3, olheiros: 5, internato: 8, imprensa: 10 },
+};
+
 // --- FARMÁCIA ---
 const FARMACIA = {
     consumoPorDoente: { reanima: 0.4, laranja: 0.2, amarelo: 0.1, verde: 0.04 }, // % do stock por doente tratado
