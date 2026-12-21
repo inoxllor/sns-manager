@@ -41,15 +41,15 @@ function aguardamMCDT(sala) {
 function processarMCDT() {
     const estado = estadoMCDT();
     const tecnicos = pessoalDoSector('mcdt').length;
-    if (!tecnicos) return 0;
 
-    // Cada técnico processa um exame de cada vez; obras e equipa aumentam a capacidade.
-    const capacidade = Math.max(1, Math.floor(tecnicos * fatorMCDT()));
+    // Sem técnico, o hospital recorre a processamento externo: mais lento, mas nunca bloqueia urgências.
+    const capacidade = tecnicos ? Math.max(1, Math.floor(tecnicos * fatorMCDT())) : 1;
     while (estado.emCurso.length < capacidade && estado.fila.length) {
         const pedido = estado.fila.shift();
         const acelerador = fatorMCDT();
         const obra = pedido.exame === 'laboratorio' ? state.upgrades.labFast : state.upgrades.rxDigital;
         pedido.passosRestantes = Math.max(1, Math.ceil(pedido.passosRestantes / acelerador) - (obra ? 1 : 0));
+        if (!tecnicos) pedido.passosRestantes *= 3;
         estado.emCurso.push(pedido);
     }
 
