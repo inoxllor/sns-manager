@@ -189,8 +189,14 @@ test('o OpenRouter usa a API compatível com OpenAI, sem opções próprias do G
     const openrouter = ia.FORNECEDORES.find((f) => f.id === 'openrouter');
     const p = ia.montarPedido(openrouter, 'CHAVE', 'sis', 'diff');
     assert.equal(p.url, 'https://openrouter.ai/api/v1/chat/completions');
-    assert.equal(p.body.model, 'openrouter/free');
+    assert.equal(p.body.model, 'meta-llama/llama-3.3-70b-instruct:free');
+    assert.deepEqual(p.body.models, [
+        'meta-llama/llama-3.3-70b-instruct:free',
+        'google/gemini-2.0-flash-exp:free',
+    ]);
+    assert.deepEqual(p.body.provider, { allow_fallbacks: true, sort: 'throughput' });
     assert.equal(p.body.reasoning_effort, undefined);
+    assert.equal(p.body.extra_body, undefined);
     assert.equal(ia.montarPedido(groq, 'C', 's', 'd').body.reasoning_effort, 'low');
 
     const antes = process.env.OPENROUTER_API_KEY;
