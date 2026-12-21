@@ -22,7 +22,7 @@ test('uma morte na Reanimação reinicia a sequência sem retirar desbloqueios a
     j.correr('state.progressao.turnosSeguros = 4; state.turno.reanimaPerdidos = 1; atualizarProgressaoTurno()');
     assert.equal(j.state.progressao.turnosSeguros, 0);
     assert.equal(j.correr("sistemaDesbloqueado('moral')"), false);
-    j.correr("state.progressao.desbloqueados.push('moral'); state.progressao.turnosSeguros = 4; atualizarProgressaoTurno()");
+    j.correr("state.progressao.desbloqueados.push('moral'); state.progressao.turnosSeguros = 4; state.turno.reanimaPerdidos = 0; atualizarProgressaoTurno()");
     assert.equal(j.correr("sistemaDesbloqueado('moral')"), true);
     assert.equal(j.state.progressao.turnosSeguros, 5);
 });
