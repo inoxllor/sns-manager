@@ -34,6 +34,8 @@ function solicitarMCDT(sala) {
         sala,
         exame,
         passosRestantes: MCDT.passos[exame],
+        passosEspera: 0,
+        alertaAtraso: false,
     });
     estado.aguardam[sala]++;
     return true;
@@ -48,6 +50,18 @@ function processarMCDT() {
     const tecnicos = pessoalDoSector('mcdt').length;
 
     // Sem técnico, o hospital recorre a processamento externo: mais lento, mas nunca bloqueia urgências.
+    // A espera conta tanto na fila como durante o processamento; o alerta só é emitido uma vez.
+    [...estado.fila, ...estado.emCurso].forEach((pedido) => {
+        pedido.passosEspera = (pedido.passosEspera || 0) + 1;
+        if (!pedido.alertaAtraso && pedido.passosEspera >= MCDT.limiarAtrasoPassos) {
+            pedido.alertaAtraso = true;
+            logConsole(
+                `⚠️ MCDT atrasado: ${pedido.exame === 'laboratorio' ? 'Laboratório' : 'Imagiologia'} há ${pedido.passosEspera * 15} minutos na sala ${pedido.sala}.`,
+                'warning',
+            );
+        }
+    });
+
     const capacidade = tecnicos ? Math.max(1, Math.floor(tecnicos * fatorMCDT())) : 4;
     while (estado.emCurso.length < capacidade && estado.fila.length) {
         const pedido = estado.fila.shift();
