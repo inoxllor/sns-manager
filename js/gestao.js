@@ -412,7 +412,7 @@ function renderizarEscala() {
                 : (p.semana || ['', '', '', '', '', '', ''])
                       .map(
                           (c, d) =>
-                              `<span class="escala-dia${d === hoje ? ' escala-hoje' : ''}" title="${DIAS_SEMANA[d]}">${c || '·'}</span>`,
+                              `<button class="escala-dia${d === hoje ? ' escala-hoje' : ''}${c ? '' : ' escala-folga'}" onclick="rodarTurnoUI(${p.id}, ${d})" ${bloqueado || est === 'baixa' ? 'disabled' : ''} title="${DIAS_SEMANA[d]}: ${c ? HORARIO.turnos[duracaoTurnoDe(p.role)][c].nome : 'folga'} (clica para mudar)">${c || '·'}</button>`,
                       )
                       .join('');
             let acao = '';
@@ -425,15 +425,69 @@ function renderizarEscala() {
             const estado = p.tarefeiro
                 ? '🧳 Tarefeiro (este turno)'
                 : `${NOME_ESTADO_ESCALA[est]}${est === 'baixa' ? ` (${p.baixaTurnos} t.)` : ''}`;
-            return `<tr><td>${p.name}<br><small>${p.role} · turnos de ${duracaoTurnoDe(p.role)} h · €${(p.salary / 12).toFixed(1)}/h</small></td><td>${estado}</td><td>${NOME_SECTOR_CURTO[p.assignedSector] || '—'}</td><td>${Math.round(p.fatigue)}%${riscoPorId[p.id] ? `<br><small style="color:var(--accent-rose);">→ ${riscoPorId[p.id].fadiga}% no fim · baixa ${Math.round(riscoPorId[p.id].risco * 100)}%</small>` : ''}</td><td>${semana}</td><td>${p.tarefeiro ? '—' : `${horasSemana(p)}/${HORARIO.horasContrato} h${extra ? '<br><strong style="color:var(--accent-rose);">horas extra</strong>' : ''}`}</td><td>${acao}</td></tr>`;
+            return `<tr><td>${p.name}<br><small>${p.role} · turnos de ${duracaoTurnoDe(p.role)} h · €${(p.salary / 12).toFixed(1)}/h</small></td><td>${estado}</td><td>${NOME_SECTOR_CURTO[p.assignedSector] || '—'}</td><td>${Math.round(p.fatigue)}%${riscoPorId[p.id] ? `<br><small style="color:var(--accent-rose);">→ ${riscoPorId[p.id].fadiga}% no fim · baixa ${Math.round(riscoPorId[p.id].risco * 100)}%</small>` : ''}</td><td>${semana}</td><td>${p.tarefeiro ? '—' : `<span style="color:${horasSemana(p) > HORARIO.horasContrato ? 'var(--accent-rose)' : 'inherit'};">${horasSemana(p)}/${HORARIO.horasContrato} h</span>${extra ? '<br><strong style="color:var(--accent-rose);">horas extra</strong>' : ''}`}</td><td>${acao}</td></tr>`;
         })
         .join('');
+    renderizarCobertura();
     document.getElementById('escala-tarefeiros').innerHTML = Object.entries(TAREFEIRO.custo)
         .map(
             ([papel, custo]) =>
                 `<button class="btn-warning" onclick="contratarTarefeiroUI('${papel}')" ${bloqueado ? 'disabled' : ''}>🧳 Tarefeiro ${papel} (€${custo}/turno)</button>`,
         )
         .join('');
+}
+
+// Cobertura da semana por sector: cada turno com quantas pessoas (vermelho = ninguém: tarefeiro ou vazio)
+function renderizarCobertura() {
+    const caixa = document.getElementById('escala-cobertura');
+    if (!caixa) return;
+    const cab = DIAS_SEMANA.map((d) => `<th>${d.slice(0, 3)}</th>`).join('');
+    const linhas = Object.keys(SECTORS)
+        .map((id) => {
+            const { codigos, dias } = coberturaSemana(id);
+            const slots = SECTORS[id].slots;
+            const nomes = HORARIO.turnos[duracaoTurnoDe(SECTORS[id].papelReq)];
+            const celulas = dias
+                .map((dia) => {
+                    const partes = codigos.map((c) => {
+                        const n = dia[c];
+                        const classe = n === 0 ? 'cob-vazio' : n >= slots ? 'cob-cheio' : 'cob-ok';
+                        return `<span class="${classe}" title="${nomes[c].nome}: ${n}/${slots}">${c}${n}</span>`;
+                    });
+                    return `<td>${partes.join(' ')}</td>`;
+                })
+                .join('');
+            return `<tr><td>${NOME_SECTOR_CURTO[id]}</td>${celulas}</tr>`;
+        })
+        .join('');
+    const porCobrir = horasPorCobrirSemana();
+    caixa.innerHTML = `<table class="ranking-table cobertura-tabela"><thead><tr><th>Cobertura</th>${cab}</tr></thead><tbody>${linhas}</tbody></table>
+        <p class="previsao-turno">${porCobrir ? `${porCobrir} h de sector sem ninguém por semana: ${state.tarefeirosAuto ? 'os tarefeiros cobrem-nas (caro)' : 'ficam vazias'}. Contrata no Mercado e aloca para as cobrir.` : '✅ Todos os turnos da semana têm alguém.'}</p>`;
+}
+
+function rodarTurnoUI(id, dia) {
+    const c = rodarTurnoSemana(id, dia);
+    if (c === null) {
+        mostrarToast(state.shiftRunning ? '⚠️ A escala só muda entre turnos.' : '⚠️ Sem turno possível nesse dia.');
+        return;
+    }
+    const p = state.staff.find((s) => s.id === id);
+    if (horasSemana(p) > HORARIO.horasContrato) {
+        mostrarToast(`⏱️ ${p.name}: ${horasSemana(p)} h por semana (horas extra acima de ${HORARIO.horasContrato} h)`);
+    }
+    renderizarEscala();
+    atualizarUI();
+}
+
+function gerarEscalaUI(nivel) {
+    if (state.shiftRunning) {
+        mostrarToast('⚠️ A escala só muda entre turnos.');
+        return;
+    }
+    gerarEscala(nivel);
+    mostrarToast(nivel === 'minimo' ? '🗓️ Escala mínima gerada: uma pessoa por turno' : '🗓️ Escala completa gerada');
+    renderizarEscala();
+    atualizarUI();
 }
 
 function aplicarPresetUI() {

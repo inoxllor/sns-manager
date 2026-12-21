@@ -241,3 +241,34 @@ test('jogos gravados antigos: folga passa a vir da escala e ganham horas recente
     j.correr('state.staff.forEach((p) => { delete p.semana; }); garantirEscala()');
     assert.ok(j.state.staff.every((p) => Array.isArray(p.semana) && p.semana.some((c) => c)));
 });
+
+test('grelha semanal: mudar o turno de um dia respeita 48 h e 11 h de descanso', () => {
+    const j = carregarJogo();
+    const p = medico(j);
+    j.correr(`state.staff.find((s) => s.id === ${p.id}).semana = ['D', '', '', '', '', '', '']`);
+    // Noite de domingo (20h) seguida do dia de segunda (08h): 0 h de descanso
+    assert.equal(j.correr(`definirTurnoSemana(${p.id}, 6, 'N').motivo`), 'descanso');
+    assert.equal(j.correr(`definirTurnoSemana(${p.id}, 1, 'N').ok`), true);
+    assert.equal(j.correr(`definirTurnoSemana(${p.id}, 3, 'D').ok`), true);
+    assert.equal(j.correr(`definirTurnoSemana(${p.id}, 5, 'D').ok`), true); // 48 h
+    assert.equal(j.correr(`definirTurnoSemana(${p.id}, 4, 'N').motivo`), 'horas');
+    assert.equal(j.correr(`definirTurnoSemana(${p.id}, 0, 'M').motivo`), 'invalido'); // M é de 8 h
+    assert.equal(j.correr(`definirTurnoSemana(${p.id}, 0, '').ok`), true);
+    // Rodar: folga → D → N → folga, saltando o que não se pode
+    assert.equal(j.correr(`rodarTurnoSemana(${p.id}, 0)`), 'D');
+    j.correr('state.shiftRunning = true');
+    assert.equal(j.correr(`definirTurnoSemana(${p.id}, 0, '').motivo`), 'turno');
+});
+
+test('cobertura da semana conta quem está em cada turno e as horas por cobrir', () => {
+    const j = carregarJogo();
+    const cob = j.correr("coberturaSemana('triagem')");
+    assert.deepEqual([...cob.codigos], ['M', 'T', 'N']);
+    // 3 enfermeiros × 5 turnos = 15 dos 21 turnos da triagem com uma pessoa
+    const cheios = cob.dias.reduce((t, d) => t + Object.values(d).filter((n) => n > 0).length, 0);
+    assert.equal(cheios, 15);
+    const porCobrir = j.correr('horasPorCobrirSemana()');
+    j.correr("gerarEscala('minimo')");
+    assert.equal(j.correr('horasPorCobrirSemana()'), porCobrir);
+    assert.ok(porCobrir > 0);
+});

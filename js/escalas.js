@@ -262,6 +262,67 @@ function definirEscala(staffId, novo) {
     return true;
 }
 
+// --- GRELHA SEMANAL (ecrã de escalas) ---
+// Muda o turno de um dia na escala semanal ('' = folga), só entre turnos. Aceita até HORARIO.horasMaximo
+// por semana e exige HORARIO.descansoMinimo horas entre turnos. Devolve { ok, motivo? }
+// (motivo: 'turno' a decorrer, 'invalido', 'horas' acima do máximo, 'descanso' curto).
+function definirTurnoSemana(staffId, dia, codigo) {
+    if (state.shiftRunning) return { ok: false, motivo: 'turno' };
+    const p = state.staff.find((s) => s.id === staffId);
+    if (!p || p.tarefeiro || dia < 0 || dia > 6) return { ok: false, motivo: 'invalido' };
+    if (codigo && !codigosDoPapel(p.role).includes(codigo)) return { ok: false, motivo: 'invalido' };
+    if (!Array.isArray(p.semana)) p.semana = ['', '', '', '', '', '', ''];
+    const anterior = p.semana[dia];
+    p.semana[dia] = '';
+    if (!codigo) return { ok: true };
+    if (horasSemana(p) + duracaoTurnoDe(p.role) > HORARIO.horasMaximo) {
+        p.semana[dia] = anterior;
+        return { ok: false, motivo: 'horas' };
+    }
+    if (!podeFazerTurno(p, dia, codigo, HORARIO.horasMaximo)) {
+        p.semana[dia] = anterior;
+        return { ok: false, motivo: 'descanso' };
+    }
+    p.semana[dia] = codigo;
+    if (!p.assignedSector) alocarLivres();
+    return { ok: true };
+}
+
+// Próximo turno válido de um dia, pela ordem folga → turnos do papel → folga (para clicar na grelha).
+// Devolve o código aplicado ('' = folga).
+function rodarTurnoSemana(staffId, dia) {
+    const p = state.staff.find((s) => s.id === staffId);
+    if (!p || state.shiftRunning) return null;
+    const ciclo = ['', ...codigosDoPapel(p.role)];
+    const atual = ciclo.indexOf(p.semana?.[dia] || '');
+    for (let k = 1; k <= ciclo.length; k++) {
+        const c = ciclo[(atual + k) % ciclo.length];
+        if (definirTurnoSemana(staffId, dia, c).ok) return c;
+    }
+    return null;
+}
+
+// Cobertura da semana de um sector: para cada dia e turno do papel, quantos lá estão
+// (a lotação é SECTORS[id].slots). { codigos, dias: [{ D: 1, N: 0 }, ...] }
+function coberturaSemana(sectorId) {
+    const papel = SECTORS[sectorId].papelReq;
+    const codigos = codigosDoPapel(papel);
+    const equipa = state.staff.filter(
+        (p) => !p.tarefeiro && p.assignedSector === sectorId && p.escala !== 'baixa' && Array.isArray(p.semana),
+    );
+    const dias = Array.from({ length: 7 }, (_, d) => Object.fromEntries(codigos.map((c) => [c, noTurno(equipa, d, c)])));
+    return { codigos, dias };
+}
+
+// Horas de sector sem ninguém na semana (soma dos turnos vazios × duração)
+function horasPorCobrirSemana() {
+    return Object.keys(SECTORS).reduce((t, id) => {
+        const dur = duracaoTurnoDe(SECTORS[id].papelReq);
+        const { dias } = coberturaSemana(id);
+        return t + dias.reduce((a, dia) => a + Object.values(dia).filter((n) => n === 0).length * dur, 0);
+    }, 0);
+}
+
 // Quem volta da baixa regressa ao sector onde estava
 function voltarAoSector(p) {
     const sec = p.sectorAnterior;
