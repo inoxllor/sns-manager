@@ -205,7 +205,7 @@ async function pedirUmaVez(fornecedor, chave, sistema, conteudo, fetchFn) {
         const texto = extrairTexto(fornecedor, json);
         if (!texto) {
             const fim = json?.choices?.[0]?.finish_reason || json?.candidates?.[0]?.finishReason;
-            const pista = [fim && `fim: ${fim}`, real && `modelo: ${real}`].filter(Boolean).join(', ');
+            const pista = fim ? `fim: ${fim}` : '';
             return { ok: false, texto: `A API respondeu, mas sem texto de revisão${pista ? ` (${pista})` : ''}.` };
         }
         return { ok: true, texto };
