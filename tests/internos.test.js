@@ -3,15 +3,19 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const { carregarJogo } = require('../tools/carregar-jogo.js');
 
-test('o primeiro concurso abre no fim do primeiro turno e repete-se a cada semana', () => {
+test('o primeiro concurso abre ao desbloquear o internato e repete-se a cada semana', () => {
     const j = carregarJogo({ semente: 1 });
-    assert.equal(j.state.internato.vagas.length, 0);
-    const r = j.simularTurnoCompleto();
-    assert.equal(r.internato.novos, 2);
+    j.correr('state.progressao.turnosSeguros = 7; state.turnCount = 1; atualizarProgressaoTurno()');
+    assert.equal(j.correr("sistemaDesbloqueado('internato')"), true);
+    assert.equal(j.correr('processarInternato()'), 2);
     assert.equal(j.state.internato.vagas.length, 2);
     assert.equal(j.state.internato.proximoConcurso, 15);
-    for (let t = 1; t < 14; t++) assert.equal(j.simularTurnoCompleto().internato.novos, 0);
-    assert.equal(j.simularTurnoCompleto().internato.novos, 2);
+    for (let t = 2; t < 15; t++) {
+        j.correr(`state.turnCount = ${t}`);
+        assert.equal(j.correr('processarInternato()'), 0);
+    }
+    j.correr('state.turnCount = 15');
+    assert.equal(j.correr('processarInternato()'), 2);
 });
 
 test('internos são médicos baratos, fracos e com muito potencial, e não gastam números aleatórios', () => {
