@@ -174,6 +174,28 @@ const LIGA = {
         { rep: 82, variacao: 6, eficacia: 0.45 },
     ],
 };
+// --- TUTELA: objetivos por época (js/tutela.js; textos em data/tutela.js) ---
+// O conselho de administração fixa metas para cada época. No fim, cada objetivo cumprido dá confiança e um prémio,
+// cada falhado tira confiança; abaixo do limite o diretor é despedido. Depois de uma época perfeita as metas apertam.
+const TUTELA = {
+    turnosPorEpoca: 56, // 4 semanas (4 meses da Liga SNS)
+    confiancaInicial: 60,
+    porCumprido: 8,
+    porFalhado: -10,
+    bonusTodos: 10, // confiança extra se cumprir todos
+    limiteDespedimento: 15, // confiança abaixo disto no fim da época = despedido
+    premioPorObjetivo: 10000, // € por objetivo cumprido
+    reputacaoTodos: 5, // reputação extra se cumprir todos
+    // Metas por dimensão do hospital (data/hospitais.js). Sem gestão cumpre-se cerca de metade.
+    metas: {
+        medio: { saldo: 0, mortes: 0.6, laranja: 70, liga: 4, reputacao: 80 },
+        grande: { saldo: 20000, mortes: 0.5, laranja: 65, liga: 3, reputacao: 85 },
+        central: { saldo: 40000, mortes: 0.4, laranja: 60, liga: 2, reputacao: 88 },
+    },
+    // Exigência: cada época perfeita sobe um nível (até 3). Por nível: +€15 000 de saldo, −15% de mortes,
+    // −3 min nos Laranjas e meio lugar acima na Liga
+    exigencia: { max: 3, saldo: 15000, mortes: 0.85, laranja: 3, liga: 0.5 },
+};
 const INDICADORES = {
     maxHistorico: 60, // turnos guardados em state.historico (30 dias)
 };

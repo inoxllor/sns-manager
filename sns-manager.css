@@ -1109,3 +1109,11 @@ body.theme-contraste .ed-room { background: #000000; }
 .market-atributos .ficha-atributo { margin: 1px 0; font-size: 0.8rem; }
 .market-atributos .ficha-barra { height: 5px; }
 .market-atributos .ficha-atr-nome { width: 130px; }
+
+/* --- OBJETIVOS DA TUTELA (js/tutela-ui.js) --- */
+.tutela-objetivos { list-style: none; padding: 0; margin: 6px 0; }
+.tutela-objetivos li { display: grid; grid-template-columns: 1fr auto 1.6em; gap: 8px; align-items: center; padding: 4px 0; border-bottom: 1px solid rgba(127, 127, 127, 0.15); font-size: 0.86rem; }
+.tutela-objetivos .obj-valor small { color: var(--text-muted); }
+.tutela-objetivos .obj-mau .obj-valor { color: var(--crit); }
+.rel-despedido { border-color: var(--crit); }
+.rel-despedido h2 { color: var(--crit); }

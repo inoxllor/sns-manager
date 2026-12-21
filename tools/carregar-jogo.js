@@ -15,6 +15,7 @@ const FICHEIROS_MOTOR = [
     'data/eventos.js',
     'data/assuntos.js',
     'data/cenarios.js',
+    'data/tutela.js',
     'js/config.js',
     'js/estado.js',
     'js/rng.js',
@@ -26,6 +27,7 @@ const FICHEIROS_MOTOR = [
     'js/liga.js',
     'js/indicadores.js',
     'js/cenarios.js',
+    'js/tutela.js',
     'js/simulacao.js',
     'js/persistencia.js',
 ];

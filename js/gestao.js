@@ -303,6 +303,7 @@ function renderizarGabinete() {
     ]);
     if (chave === chaveGabinete) return;
     chaveGabinete = chave;
+    renderizarTutela(); // objetivos da época (js/tutela-ui.js)
     // Pedidos da equipa (moral, js/moral.js): resposta direta ao profissional
     document.getElementById('gabinete-pedidos').innerHTML = pedidos.map((p) => htmlPedido(p, true)).join('');
     caixa.innerHTML = '';

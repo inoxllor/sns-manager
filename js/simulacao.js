@@ -432,11 +432,19 @@ function fecharTurno() {
     // --- LIGA SNS (js/liga.js): pontos do turno, rivais e fecho do mês ---
     // Depois do gabinete, para o prémio/castigo do mês durar os turnos todos do mês seguinte
     const liga = processarLiga({ rep, criticosPerdidos: state.turno.criticosPerdidos, tempoLaranja: tempos.laranja });
+    // --- TUTELA (js/tutela.js): objetivos da época, prémio, confiança e despedimento ---
+    const tutela = processarTutela({
+        saldo: saldoTurno,
+        mortes: state.turno.criticosPerdidos,
+        tempoLaranja: tempos.laranja,
+        fimDeMes: liga.fimDeMes,
+    });
 
     const relatorio = {
         horaInicio,
         tempos,
         liga,
+        tutela,
         fadigaFimTurno,
         eventosAdversos: state.turno.eventosAdversos,
         custoEventos,
