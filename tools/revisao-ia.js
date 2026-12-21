@@ -61,11 +61,25 @@ const FORNECEDORES = [
         papel: 'terceira opinião',
         chave: 'OPENROUTER_API_KEY',
         url: 'https://openrouter.ai/api/v1/chat/completions',
-        // Router da OpenRouter que escolhe um modelo ":free" disponível (os grátis mudam muito);
-        // troca-se por um modelo fixo com REVISAO_MODELO_OPENROUTER.
-        modelo: process.env.REVISAO_MODELO_OPENROUTER || 'openrouter/free',
-        // Muitos modelos grátis "pensam" antes de responder e gastavam os 1500 tokens sem texto final.
-        extra: { max_tokens: 6000, reasoning: { effort: 'low' } },
+        // Lista ordenada de modelos gratuitos: OpenRouter tenta o seguinte se o primeiro falhar.
+        modelos: (process.env.REVISAO_MODELOS_OPENROUTER || [
+            'meta-llama/llama-3.3-70b-instruct:free',
+            'google/gemini-2.0-flash-exp:free',
+        ].join(','))
+            .split(',')
+            .map((modelo) => modelo.trim())
+            .filter(Boolean),
+        modelo: process.env.REVISAO_MODELO_OPENROUTER || 'meta-llama/llama-3.3-70b-instruct:free',
+        provider: {
+            allow_fallbacks: true,
+            sort: 'throughput',
+            // Não usar o slug de exemplo "provider-slug-problematico".
+            // Configurar apenas slugs reais a excluir, separados por vírgulas.
+            ...(process.env.REVISAO_OPENROUTER_IGNORAR
+                ? { ignore: process.env.REVISAO_OPENROUTER_IGNORAR.split(',').map((slug) => slug.trim()).filter(Boolean) }
+                : {}),
+        },
+        extra: { max_tokens: 6000 },
         curto: true,
     },
 ];
@@ -149,6 +163,7 @@ function montarPedido(fornecedor, chave, sistema, conteudo) {
         headers: { Authorization: `Bearer ${chave}`, 'Content-Type': 'application/json' },
         body: {
             model: fornecedor.modelo,
+            ...(fornecedor.id === 'openrouter' ? { models: fornecedor.modelos, provider: fornecedor.provider } : {}),
             messages: [
                 { role: 'system', content: sistema },
                 { role: 'user', content: conteudo },
