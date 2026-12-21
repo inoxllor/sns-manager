@@ -8,6 +8,7 @@ function estadoMCDT() {
     if (!state.mcdt || typeof state.mcdt !== 'object') {
         state.mcdt = {
             proximoId: 1,
+            avaliados: 0,
             fila: [],
             emCurso: [],
             aguardam: { reanima: 0, laranja: 0, amarelo: 0, verde: 0 },
@@ -21,9 +22,13 @@ function estadoMCDT() {
 function solicitarMCDT(sala) {
     if (!SALAS_MCDT.includes(sala)) return false;
     const cfg = MCDT.probabilidade[sala];
-    if (aleatorio() >= cfg) return false;
-    const exame = aleatorio() < 0.55 ? 'laboratorio' : 'imagem';
     const estado = estadoMCDT();
+    // Sequência determinística: não consome aleatoriedade clínica global nem altera outros eventos.
+    const sequencia = estado.avaliados++;
+    const chave = state.turnCount * 7919 + state.shiftMinutes * 31 + sequencia * 17 + SALAS_MCDT.indexOf(sala) * 101;
+    const sorteio = (((chave * 37) % 10000) + 10000) % 10000 / 10000;
+    if (sorteio >= cfg) return false;
+    const exame = (((chave * 13) % 100) + 100) % 100 < 55 ? 'laboratorio' : 'imagem';
     estado.fila.push({
         id: estado.proximoId++,
         sala,
@@ -43,7 +48,7 @@ function processarMCDT() {
     const tecnicos = pessoalDoSector('mcdt').length;
 
     // Sem técnico, o hospital recorre a processamento externo: mais lento, mas nunca bloqueia urgências.
-    const capacidade = tecnicos ? Math.max(1, Math.floor(tecnicos * fatorMCDT())) : 2;
+    const capacidade = tecnicos ? Math.max(1, Math.floor(tecnicos * fatorMCDT())) : 4;
     while (estado.emCurso.length < capacidade && estado.fila.length) {
         const pedido = estado.fila.shift();
         const acelerador = fatorMCDT();
