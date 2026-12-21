@@ -50,7 +50,7 @@ function aplicarPreferenciasVisuais() {
 }
 
 function atualizarPreferenciaVisual(chave, valor) {
-    if (!Object.hasOwn(PREFERENCIAS_VISUAIS_BASE, chave)) return;
+    if (!Object.prototype.hasOwnProperty.call(PREFERENCIAS_VISUAIS_BASE, chave)) return;
 
     preferenciasVisuais[chave] = valor === true;
     guardarPreferenciasVisuais();
