@@ -224,6 +224,7 @@ const PROGRESSAO = {
 const MCDT = {
     probabilidade: { reanima: 0, laranja: 0, amarelo: 0.25, verde: 0.08 },
     passos: { laboratorio: 2, imagem: 3 },
+    limiarAtrasoPassos: 4, // 60 minutos sem resultado: alerta operacional, sem alterar o risco clínico
     reducaoErroComResultado: 0.75,
 };
 
