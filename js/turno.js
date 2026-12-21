@@ -2,6 +2,11 @@
 // A lógica de cada passo está em js/simulacao.js.
 function iniciarTurno() {
     if (state.shiftRunning) return;
+    if (state.tutela?.despedido) {
+        mostrarToast('🚫 Foste despedido pela tutela. Começa um novo jogo noutro hospital.');
+        abrirMenuInicial();
+        return;
+    }
     prepararTurno();
     document.getElementById('btn-start').disabled = true;
     logConsole('▶️ Turno de 12 horas iniciado. Entrada de urgências ativa.', 'success');

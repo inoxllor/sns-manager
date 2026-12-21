@@ -440,7 +440,8 @@ function mostrarRelatorioTurno(r) {
     }
     const btn = document.getElementById('btn-ultimo-relatorio');
     if (btn) btn.hidden = false;
-    if (relatorioAuto()) abrirRelatorio();
+    // Fim de época (objetivos da tutela): o relatório abre sempre
+    if (relatorioAuto() || r.tutela?.fimDeEpoca) abrirRelatorio();
 }
 
 function abrirRelatorio() {
@@ -536,7 +537,8 @@ function htmlRelatorio(r, cmp) {
     if (r.assuntosNovos) avisos.push(`📨 ${r.assuntosNovos} assunto(s) novo(s) no Gabinete.`);
 
     const turnoTipo = r.horaInicio === AFLUENCIA.inicioTurnoDia ? 'dia' : 'noite';
-    const htmlCenario = r.cenario ? htmlCenarioRelatorio(r.cenario) : '';
+    const htmlCenario =
+        (r.tutela?.fimDeEpoca ? htmlEpocaRelatorio(r.tutela.fimDeEpoca) : '') + (r.cenario ? htmlCenarioRelatorio(r.cenario) : '');
     return `
         ${htmlCenario}
         <p class="rel-sub">Turno ${ind.turno} (${turnoTipo}) · ${ind.chegadas} chegadas · ${ind.altas} altas · ${ind.internados} internamentos</p>

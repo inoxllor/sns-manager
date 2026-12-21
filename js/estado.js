@@ -79,4 +79,6 @@ const state = {
     presetsEscala: [],
     // Cenário oficial em curso ou acabado (js/cenarios.js); null em carreira livre
     cenario: null,
+    // Objetivos da tutela por época (js/tutela.js): época, confiança, acumulados e histórico
+    tutela: null,
 };
