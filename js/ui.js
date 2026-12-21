@@ -136,7 +136,7 @@ function atualizarUI() {
             <div class="pixel-avatar">${gerarPixelAvatarSVG(s.avatarIdx, s.role)}</div>
             <div class="staff-mini-info">
                 <div class="staff-mini-name" title="${s.name} · ${s.spec} · exp ${s.exp}%${temAfinidade(s, s.assignedSector) ? ' · especialidade certa para o sector' : ''}${(s.perks || []).map((id) => (PERKS[id] ? ` · ${PERKS[id].emoji} ${PERKS[id].nome}` : '')).join('')}">${s.name}</div>
-                <div class="staff-mini-sub">${s.assignedSector ? NOME_SECTOR_CURTO[s.assignedSector] : { folga: 'Folga', baixa: 'Baixa' }[estadoEscala(s)] || 'Sem sector'} · fadiga ${fadiga}%${temAfinidade(s, s.assignedSector) ? ' · ★' : ''}</div>
+                <div class="staff-mini-sub">${s.escala === 'baixa' ? 'Baixa' : s.assignedSector ? `${NOME_SECTOR_CURTO[s.assignedSector]}${deServico(s) ? '' : ' · fora de turno'}` : 'Sem sector'} · fadiga ${fadiga}%${temAfinidade(s, s.assignedSector) ? ' · ★' : ''}</div>
                 <div class="fatigue-bar"><div class="fatigue-fill" style="width:${fadiga}%; background:${corFadiga};"></div></div>
             </div>
         `;

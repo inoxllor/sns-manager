@@ -20,13 +20,16 @@ test('perks de triagem, MCDT e resiliência afectam o motor', () => {
     // Profissionais de referência (exp 80, sem afinidade, descansados) rendem 1.0
     const ref = { exp: 80, spec: 'Sem especialidade', fatigue: 0 };
     s.chiefNurseId = null;
-    s.staff = [{ ...ref, id: 1, role: 'enfermeiro', assignedSector: 'triagem', perks: ['triagem_manchester'] }];
+    // De serviço a semana toda (turno 0 = segunda de manhã)
+    const ref2 = { ...ref, semana: Array(7).fill('M') };
+    const ref12 = { ...ref, semana: Array(7).fill('D') };
+    s.staff = [{ ...ref2, id: 1, role: 'enfermeiro', assignedSector: 'triagem', perks: ['triagem_manchester'] }];
     assert.equal(jogo.correr('capacidadeTriagem()'), 6);
     s.staff.push({ ...ref, id: 2, role: 'enfermeiro', assignedSector: null, perks: ['triagem_manchester'] });
     assert.equal(jogo.correr('capacidadeTriagem()'), 6); // quem não está na triagem não conta
-    s.staff = [{ ...ref, id: 3, role: 'tecnico', assignedSector: 'mcdt', perks: ['diagnostico_preciso'] }];
+    s.staff = [{ ...ref12, id: 3, role: 'tecnico', assignedSector: 'mcdt', perks: ['diagnostico_preciso'] }];
     assert.ok(Math.abs(jogo.correr('fatorMCDT()') - 1.3) < 1e-9);
-    s.staff = [{ ...ref, id: 4, role: 'auxiliar', assignedSector: 'verde', perks: ['resiliencia'] }];
+    s.staff = [{ ...ref2, id: 4, role: 'auxiliar', assignedSector: 'verde', perks: ['resiliencia'] }];
     jogo.correr('processarFadiga()');
     assert.equal(s.staff[0].fatigue, 0.8);
 });
@@ -77,7 +80,8 @@ test('contratar remove o candidato, desconta o custo e prepara-o para a escala',
     assert.equal(contratado.fatigue, 0);
     assert.equal(contratado.escala, 'servico');
     assert.deepEqual(Array.from(contratado.perks), Array.from(candidato.perks));
-    assert.deepEqual(Array.from(contratado.servicoRecente), []);
+    assert.deepEqual(Array.from(contratado.horasRecentes), []);
+    assert.equal(contratado.semana, null); // entra na escala quando for alocado
 });
 
 test('contratação sem orçamento ou com candidato inexistente não altera o estado', () => {

@@ -73,3 +73,12 @@ Lista curta para não voltar a discutir. Acrescentar uma linha por decisão nova
   `config.js`; Reanimação > Laranja > Amarelo > Verde). Só se sorteia com excesso, para não mudar a sequência aleatória
   quando tudo corre bem. As mortes usam o contador existente (`criticosPerdidos`: multa, reputação, liga, turno
   eficaz); a regra da Reanimação sem médico mantém-se. Sem gestão (5 sementes × 42 turnos): 0,21 mortes por turno.
+- 2026-12-21: Escalas semanais (pedido do RG). Semana = 14 turnos de jogo (dia 0 = segunda). Médicos e técnicos fazem
+  turnos de 12 h (D 08–20, N 20–08); enfermeiros e auxiliares de 8 h (M 08–16, T 16–24, N 00–08, a noite pertence
+  ao dia anterior). Cada profissional tem um sector habitual e `p.semana` (7 códigos, '' = folga) que se repete;
+  `pessoalDoSector` só conta quem está no turno nessa hora. Salário à hora (salário de 12 h ÷ 12), horas acima de
+  40 por semana a 150%, máximo 48 h e 11 h de descanso nas mudanças manuais; a prorrogação não conta horas pagas.
+  O jogo começa com a escala feita para a equipa inicial (8 pessoas, ~23 h por turno de jogo de 72 h de sector).
+  Buracos: tarefeiros automáticos (escolha do RG, `state.tarefeirosAuto`, desligável), um por sector, só nas horas
+  sem ninguém. Sem gestão o jogo perde ~€3 000 por turno; contratar até ao mínimo de 28 pessoas põe-no perto de zero
+  com menos mortes. A calibração do mercado e do equilíbrio fica para um PR próprio.

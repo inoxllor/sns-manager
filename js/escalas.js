@@ -1,51 +1,286 @@
-// --- ESCALAS E REFORÇOS (sem DOM) ---
-// Quem trabalha em cada turno (serviço, folga, baixa), horas extra, tarefeiros e baixas por exaustão.
-// Só quem está de serviço pode estar alocado; o salário paga-se por turno de serviço.
+// --- ESCALAS SEMANAIS E REFORÇOS (sem DOM) ---
+// Cada profissional tem um sector habitual (assignedSector) e uma escala semanal (p.semana: 7 códigos
+// de turno, '' = folga) que se repete todas as semanas (HORARIO em js/config.js). Está presente no
+// sector nas horas do seu turno; fora delas descansa. O salário paga-se à hora trabalhada (salário de
+// 12 h ÷ 12) e as horas acima de 40 por semana pagam-se como horas extra. Tarefeiros cobrem horas
+// sem ninguém no sector; com state.tarefeirosAuto entram sozinhos no início do turno.
+
+const HORAS_SEMANA = 168;
+
+// --- HORAS DA SEMANA ---
+// Hora da semana (0–167) em que começa um turno de jogo: turnos pares de dia (08h), ímpares de noite (20h)
+function horaSemanaDoTurno(t = state.turnCount) {
+    const dia = Math.floor(t / 2) % 7;
+    return dia * 24 + (t % 2 === 0 ? 8 : 20);
+}
+function diaDoTurno(t = state.turnCount) {
+    return Math.floor(t / 2) % 7;
+}
+// Hora da semana agora: a hora do passo durante o turno (a prorrogação fica na última hora), o início
+// do próximo turno entre turnos
+function horaSemanaAgora() {
+    const i = state.shiftRunning ? Math.min(11, Math.floor(Math.max(0, state.shiftMinutes - 1) / 60)) : 0;
+    return (horaSemanaDoTurno() + i) % HORAS_SEMANA;
+}
+// As 12 horas da semana do turno de jogo atual (ou do próximo, entre turnos)
+function horasDoTurnoDeJogo() {
+    const ini = horaSemanaDoTurno();
+    return Array.from({ length: 12 }, (_, k) => (ini + k) % HORAS_SEMANA);
+}
+
+function duracaoTurnoDe(papel) {
+    return HORARIO.duracao[papel] || 12;
+}
+function codigosDoPapel(papel) {
+    return Object.keys(HORARIO.turnos[duracaoTurnoDe(papel)]);
+}
+// Primeira hora da semana de um turno de trabalho (pode passar das 167: o turno vira para a semana seguinte)
+function inicioTurnoTrabalho(dia, codigo, papel) {
+    const t = HORARIO.turnos[duracaoTurnoDe(papel)][codigo];
+    return t ? dia * 24 + t.inicio : null;
+}
+
+// --- PRESENÇA ---
+// Trabalha nesta hora da semana segundo a escala (sem contar baixa nem sector)
+function trabalhaNaHora(p, h) {
+    if (p.tarefeiro) return Array.isArray(p.horas) && p.horas.includes(h);
+    if (!Array.isArray(p.semana)) return false;
+    const dur = duracaoTurnoDe(p.role);
+    const diaH = Math.floor(h / 24) % 7;
+    // O turno pode ter começado no próprio dia ou no anterior (noites)
+    for (const dia of [diaH, (diaH + 6) % 7]) {
+        const ini = inicioTurnoTrabalho(dia, p.semana[dia], p.role);
+        if (ini !== null && (h - ini + HORAS_SEMANA * 2) % HORAS_SEMANA < dur) return true;
+    }
+    return false;
+}
+function horasNoTurnoDeJogo(p) {
+    return horasDoTurnoDeJogo().filter((h) => trabalhaNaHora(p, h)).length;
+}
+// Horas por semana da escala de um profissional
+function horasSemana(p) {
+    if (!Array.isArray(p.semana)) return 0;
+    return p.semana.filter((c) => c).length * duracaoTurnoDe(p.role);
+}
 
 function estadoEscala(p) {
-    return p.escala || 'servico';
+    if (p.escala === 'baixa') return 'baixa';
+    return horasNoTurnoDeJogo(p) > 0 ? 'servico' : 'folga';
 }
+// Está a trabalhar agora (entre turnos: à hora de início do próximo turno)
 function deServico(p) {
-    return estadoEscala(p) === 'servico';
+    return p.escala !== 'baixa' && trabalhaNaHora(p, horaSemanaAgora());
+}
+// Equipa habitual de um sector (presente ou não); pessoalDoSector (js/regras.js) só conta quem está lá agora
+function equipaDoSector(sectorId) {
+    return state.staff.filter((s) => s.assignedSector === sectorId);
+}
+// Pessoas do sector presentes numa hora da semana. Para planear a semana (semTarefeiros) não contam
+// os tarefeiros, que só ficam um turno.
+function presentesNaHora(sectorId, h, exceto = null, semTarefeiros = false) {
+    return state.staff.filter(
+        (s) =>
+            s !== exceto &&
+            !(semTarefeiros && s.tarefeiro) &&
+            s.assignedSector === sectorId &&
+            s.escala !== 'baixa' &&
+            trabalhaNaHora(s, h),
+    ).length;
 }
 
-// Turnos de serviço nos últimos ESCALA.janela turnos (sem contar o atual)
-function turnosRecentes(p) {
-    return (p.servicoRecente || []).reduce((t, x) => t + x, 0);
+// --- HORAS EXTRA ---
+// Horas trabalhadas nos turnos anteriores da semana (janela de ESCALA.janela turnos com o atual)
+function horasRecentesDe(p) {
+    return (p.horasRecentes || []).reduce((t, x) => t + x, 0);
 }
-// Este turno, se for trabalhado, já passa o limite e paga-se como horas extra
+// Horas extra de um turno com h horas: o que passa das 40 na janela da semana
+function horasExtraDe(p, h) {
+    if (p.tarefeiro) return 0;
+    return Math.min(h, Math.max(0, horasRecentesDe(p) + h - HORARIO.horasContrato));
+}
+// O próximo turno (ou o atual) já passa as 40 h da semana
 function emHorasExtra(p) {
-    return turnosRecentes(p) >= ESCALA.limiteServico;
+    return horasExtraDe(p, horasNoTurnoDeJogo(p)) > 0;
 }
 
-// Põe alguém de serviço ou de folga para o próximo turno (só entre turnos). Devolve true se mudou.
-function definirEscala(staffId, novo) {
-    if (state.shiftRunning) return false;
-    const p = state.staff.find((s) => s.id === staffId);
-    if (!p || p.tarefeiro || estadoEscala(p) === 'baixa' || !['servico', 'folga'].includes(novo)) return false;
-    if (estadoEscala(p) === novo) return false;
-    if (novo === 'folga') {
-        p.sectorAnterior = p.assignedSector || p.sectorAnterior || null;
-        p.assignedSector = null;
-    } else {
-        voltarAoSector(p);
+// --- REGRAS DE UM TURNO NA ESCALA ---
+// Pode fazer o turno 'codigo' no dia: sem outro turno nesse dia, dentro do limite de horas e com
+// HORARIO.descansoMinimo horas de descanso antes e depois dos outros turnos da semana.
+function podeFazerTurno(p, dia, codigo, limite = HORARIO.horasContrato) {
+    if (!Array.isArray(p.semana) || p.semana[dia]) return false;
+    const dur = duracaoTurnoDe(p.role);
+    if (horasSemana(p) + dur > limite) return false;
+    const ini = inicioTurnoTrabalho(dia, codigo, p.role);
+    if (ini === null) return false;
+    return p.semana.every((c, d) => {
+        if (!c) return true;
+        const outro = inicioTurnoTrabalho(d, c, p.role);
+        const depois = (outro - (ini + dur) + HORAS_SEMANA * 2) % HORAS_SEMANA; // descanso até ao outro turno
+        const antes = (ini - (outro + dur) + HORAS_SEMANA * 2) % HORAS_SEMANA; // descanso desde o outro turno
+        return depois >= HORARIO.descansoMinimo && antes >= HORARIO.descansoMinimo;
+    });
+}
+
+// Pares (dia, código) pela ordem de preenchimento: dias espalhados e o turno a rodar de dia para dia,
+// para quem está sozinho no sector alternar dias e noites
+function ordemTurnos(papel) {
+    const codigos = codigosDoPapel(papel);
+    const pares = [];
+    HORARIO.ordemDias.forEach((dia, i) => {
+        for (let k = 0; k < codigos.length; k++) pares.push([dia, codigos[(i + k) % codigos.length]]);
+    });
+    return pares;
+}
+
+// Quantos do sector fazem esse turno nesse dia (a lotação conta quem lá está ao mesmo tempo)
+function noTurno(equipa, dia, codigo) {
+    return equipa.filter((p) => p.semana[dia] === codigo).length;
+}
+
+// Preenche os turnos do sector com a equipa: primeiro uma pessoa em cada turno (cobertura), depois
+// mais até à lotação ('completo'). Cada um até 40 h, quem tem menos horas primeiro.
+function preencherSector(sectorId, equipa, nivel) {
+    if (!equipa.length) return;
+    const sec = SECTORS[sectorId];
+    const pares = ordemTurnos(sec.papelReq);
+    const rondas = nivel === 'minimo' ? 1 : sec.slots;
+    for (let r = 1; r <= rondas; r++) {
+        for (const [dia, codigo] of pares) {
+            if (noTurno(equipa, dia, codigo) >= r) continue;
+            const cand = equipa
+                .filter((p) => podeFazerTurno(p, dia, codigo))
+                .sort((a, b) => horasSemana(a) - horasSemana(b) || a.fatigue - b.fatigue || a.id - b.id)[0];
+            if (cand) cand.semana[dia] = codigo;
+        }
     }
-    p.escala = novo;
+}
+
+// Gera a escala semanal de toda a equipa. nivel 'completo': todos até 40 h, até à lotação dos
+// sectores; 'minimo': só uma pessoa por sector em cada turno (os restantes ficam de folga).
+function gerarEscala(nivel = 'completo') {
+    alocarLivres();
+    const quadro = state.staff.filter((p) => !p.tarefeiro);
+    quadro.forEach((p) => {
+        p.semana = ['', '', '', '', '', '', ''];
+    });
+    Object.keys(SECTORS).forEach((id) => {
+        preencherSector(
+            id,
+            quadro.filter((p) => p.assignedSector === id && p.escala !== 'baixa'),
+            nivel,
+        );
+    });
+}
+
+// Encaixa um profissional na escala do seu sector sem mexer nos outros: primeiro nos turnos sem
+// ninguém, depois onde ainda há lugar. Devolve as horas por semana que ficou a fazer.
+function encaixarNaEscala(p) {
+    p.semana = ['', '', '', '', '', '', ''];
+    const sec = SECTORS[p.assignedSector];
+    if (!sec || p.tarefeiro) return 0;
+    const dur = duracaoTurnoDe(p.role);
+    const lotacao = (dia, codigo) => {
+        const ini = inicioTurnoTrabalho(dia, codigo, p.role);
+        let max = 0;
+        for (let k = 0; k < dur; k++) max = Math.max(max, presentesNaHora(p.assignedSector, (ini + k) % HORAS_SEMANA, p, true));
+        return max;
+    };
+    for (let r = 0; r < sec.slots; r++) {
+        for (const [dia, codigo] of ordemTurnos(p.role)) {
+            if (lotacao(dia, codigo) <= r && podeFazerTurno(p, dia, codigo)) p.semana[dia] = codigo;
+        }
+    }
+    return horasSemana(p);
+}
+
+// Garante que há escala: jogo novo ou antigo sem escala gera-a toda; quem tem sector e não tem
+// escala (contratado, regressado) encaixa-se.
+function garantirEscala() {
+    const quadro = state.staff.filter((p) => !p.tarefeiro);
+    if (!quadro.some((p) => Array.isArray(p.semana))) {
+        gerarEscala('completo');
+        return;
+    }
+    quadro.filter((p) => p.assignedSector && !Array.isArray(p.semana)).forEach(encaixarNaEscala);
+}
+
+// Cabe no sector: pode ficar no sector se em nenhuma hora dos seus turnos
+// o sector passar da lotação
+function cabeNoSector(p, sectorId) {
+    const sec = SECTORS[sectorId];
+    if (!sec) return false;
+    for (let h = 0; h < HORAS_SEMANA; h++) {
+        if (trabalhaNaHora(p, h) && presentesNaHora(sectorId, h, p, true) >= sec.slots) return false;
+    }
     return true;
 }
 
-// Quem volta ao serviço regressa ao sector onde estava, se houver lugar
+// Aloca um profissional a um sector (sector habitual). Se os seus turnos não couberem na lotação,
+// a escala dele refaz-se nas horas com lugar (só entre turnos; durante o turno recusa).
+// Devolve { ok, motivo?, reencaixado? }.
+function alocarNoSector(staffId, sectorId) {
+    const p = state.staff.find((s) => s.id === staffId);
+    const sec = SECTORS[sectorId];
+    if (!p || !sec) return { ok: false, motivo: 'invalido' };
+    if (p.role !== sec.papelReq) return { ok: false, motivo: 'papel' };
+    if (p.escala === 'baixa') return { ok: false, motivo: 'baixa' };
+    if (p.assignedSector === sectorId) return { ok: true };
+    if (Array.isArray(p.semana) && cabeNoSector(p, sectorId)) {
+        p.assignedSector = sectorId;
+        return { ok: true };
+    }
+    if (state.shiftRunning && deServico(p)) return { ok: false, motivo: 'lotacao' };
+    p.assignedSector = sectorId;
+    if (p.tarefeiro) return { ok: true };
+    encaixarNaEscala(p);
+    return { ok: true, reencaixado: true };
+}
+
+// Põe alguém de serviço ou de folga no próximo turno (só entre turnos). Folga tira o turno desse dia;
+// serviço dá-lhe o turno do dia ou da noite (dentro das 48 h e do descanso). Devolve true se mudou.
+function definirEscala(staffId, novo) {
+    if (state.shiftRunning) return false;
+    const p = state.staff.find((s) => s.id === staffId);
+    if (!p || p.tarefeiro || p.escala === 'baixa' || !['servico', 'folga'].includes(novo)) return false;
+    if (estadoEscala(p) === novo) return false;
+    if (!Array.isArray(p.semana)) p.semana = ['', '', '', '', '', '', ''];
+    const dia = diaDoTurno();
+    if (novo === 'folga') {
+        p.semana[dia] = '';
+        return true;
+    }
+    const noite = state.turnCount % 2 === 1;
+    const codigo = noite ? 'N' : codigosDoPapel(p.role)[0];
+    const anterior = p.semana[dia];
+    p.semana[dia] = '';
+    if (!podeFazerTurno(p, dia, codigo, HORARIO.horasMaximo)) {
+        p.semana[dia] = anterior;
+        return false;
+    }
+    p.semana[dia] = codigo;
+    if (!p.assignedSector) voltarAoSector(p);
+    return true;
+}
+
+// Quem volta da baixa regressa ao sector onde estava
 function voltarAoSector(p) {
     const sec = p.sectorAnterior;
-    if (sec && SECTORS[sec] && SECTORS[sec].papelReq === p.role && pessoalDoSector(sec).length < SECTORS[sec].slots) {
-        p.assignedSector = sec;
-    }
+    if (sec && SECTORS[sec] && SECTORS[sec].papelReq === p.role) p.assignedSector = sec;
     p.sectorAnterior = null;
 }
 
-// Tarefeiro: entra já de serviço para o próximo turno e sai no fecho. Devolve o profissional ou null.
-function contratarTarefeiro(role) {
-    if (state.shiftRunning || !TAREFEIRO.custo[role]) return null;
+// --- TAREFEIROS ---
+// Horas do turno de jogo sem ninguém no sector: { sectorId: [horas da semana] }
+function buracosDoTurno() {
+    const r = {};
+    Object.keys(SECTORS).forEach((id) => {
+        const horas = horasDoTurnoDeJogo().filter((h) => presentesNaHora(id, h) === 0);
+        if (horas.length) r[id] = horas;
+    });
+    return r;
+}
+
+function criarTarefeiro(role, sectorId, horas) {
     const [min, max] = TAREFEIRO.exp;
     const p = {
         id: state.pessoaSeq++,
@@ -57,13 +292,24 @@ function contratarTarefeiro(role) {
         avatarIdx: Math.floor(aleatorio() * NUM_AVATARES),
         perks: [],
         fatigue: 0,
-        assignedSector: null,
+        assignedSector: sectorId,
         escala: 'servico',
-        servicoRecente: [],
+        horas,
+        horasRecentes: [],
         tarefeiro: true,
     };
     state.staff.push(p);
     return p;
+}
+
+// Tarefeiro manual: faz o próximo turno inteiro (12 h) no sector do papel com mais horas por cobrir.
+// Devolve o profissional ou null.
+function contratarTarefeiro(role) {
+    if (state.shiftRunning || !TAREFEIRO.custo[role]) return null;
+    const buracos = buracosDoTurno();
+    const sectores = Object.keys(SECTORS).filter((id) => SECTORS[id].papelReq === role);
+    const sec = [...sectores].sort((a, b) => (buracos[b] || []).length - (buracos[a] || []).length)[0] || null;
+    return criarTarefeiro(role, sec, horasDoTurnoDeJogo());
 }
 function dispensarTarefeiro(staffId) {
     if (state.shiftRunning) return false;
@@ -73,84 +319,79 @@ function dispensarTarefeiro(staffId) {
     return true;
 }
 
-// Papéis exigidos por sector: quantos sectores precisam de pelo menos uma pessoa de cada papel
-function sectoresPorPapel() {
-    const n = {};
-    Object.values(SECTORS).forEach((s) => {
-        n[s.papelReq] = (n[s.papelReq] || 0) + 1;
+// Tarefeiros automáticos: um por sector, só nas horas do turno sem ninguém. Devolve { tarefeiros, horas }.
+function cobrirBuracosComTarefeiros() {
+    const r = { tarefeiros: 0, horas: 0 };
+    Object.entries(buracosDoTurno()).forEach(([id, horas]) => {
+        criarTarefeiro(SECTORS[id].papelReq, id, horas);
+        r.tarefeiros++;
+        r.horas += horas.length;
     });
-    return n;
+    return r;
 }
 
-// Escala automática (opção do jogador): folga a quem está cansado, sem deixar sectores vazios,
-// volta ao serviço quem já descansou, e aloca quem está de serviço sem sector.
-function aplicarEscalaAuto() {
-    const minimo = sectoresPorPapel();
-    const quadro = state.staff.filter((p) => !p.tarefeiro && estadoEscala(p) !== 'baixa');
-    // Quem estava de folga volta (já recuperou toda a fadiga)
-    for (const p of quadro.filter((q) => estadoEscala(q) === 'folga')) definirEscala(p.id, 'servico');
-    // Folga aos mais cansados ou já em horas extra, se o papel continuar a cobrir todos os sectores
-    const candidatos = quadro.filter((p) => p.fatigue >= ESCALA.autoFolgaFadiga || emHorasExtra(p)).sort((a, b) => b.fatigue - a.fatigue);
-    for (const p of candidatos) {
-        const mesmos = state.staff.filter((s) => s.role === p.role && deServico(s)).length;
-        if (mesmos - 1 >= (minimo[p.role] || 0)) definirEscala(p.id, 'folga');
-    }
-    alocarLivres();
-}
-
-// Aloca quem está de serviço sem sector ao sector do seu papel com menos gente (e com lugar)
+// Quem está sem sector (e não está de baixa) vai para o sector do seu papel com menos gente para a lotação
 function alocarLivres() {
     state.staff
-        .filter((p) => deServico(p) && !p.assignedSector)
+        .filter((p) => !p.assignedSector && p.escala !== 'baixa' && !p.tarefeiro)
         .forEach((p) => {
             const opcoes = Object.keys(SECTORS)
-                .filter((id) => SECTORS[id].papelReq === p.role && pessoalDoSector(id).length < SECTORS[id].slots)
-                .sort((a, b) => pessoalDoSector(a).length - pessoalDoSector(b).length);
+                .filter((id) => SECTORS[id].papelReq === p.role)
+                .sort((a, b) => equipaDoSector(a).length / SECTORS[a].slots - equipaDoSector(b).length / SECTORS[b].slots);
             if (opcoes.length) p.assignedSector = opcoes[0];
         });
-    // Sector vazio: vem alguém do mesmo papel de um sector com mais de uma pessoa ou, se não houver,
-    // do sector menos prioritário (a ordem de SECTORS é a prioridade: Reanimação antes de Amarelos)
+    // Sector sem equipa: vem alguém do mesmo papel de um sector com mais de uma pessoa
+    // (a ordem de SECTORS é a prioridade: Reanimação antes de Amarelos)
     const ordem = Object.keys(SECTORS);
-    ordem.forEach((id, i) => {
-        if (pessoalDoSector(id).length) return;
+    ordem.forEach((id) => {
+        if (equipaDoSector(id).some((p) => !p.tarefeiro && p.escala !== 'baixa')) return;
         const papel = SECTORS[id].papelReq;
-        const mesmos = ordem.filter((o) => o !== id && SECTORS[o].papelReq === papel);
-        const origem =
-            mesmos.find((o) => pessoalDoSector(o).length > 1) ||
-            mesmos.filter((o) => ordem.indexOf(o) > i && pessoalDoSector(o).length).pop();
-        if (origem) pessoalDoSector(origem)[0].assignedSector = id;
+        const origem = ordem.find(
+            (o) =>
+                o !== id &&
+                SECTORS[o].papelReq === papel &&
+                equipaDoSector(o).filter((p) => !p.tarefeiro && p.escala !== 'baixa').length > 1,
+        );
+        if (origem) equipaDoSector(origem).filter((p) => !p.tarefeiro && p.escala !== 'baixa')[0].assignedSector = id;
     });
 }
 
-// Início do turno: aplica a escala automática e fixa quem trabalha neste turno
+// Início do turno: garante a escala, refaz a semana na escala automática, põe os contadores de horas a
+// zero e chama os tarefeiros automáticos. Devolve { tarefeiros, horas } dos tarefeiros automáticos.
 function iniciarEscalaDoTurno() {
-    if (state.escalaAuto) aplicarEscalaAuto();
+    garantirEscala();
+    if (state.escalaAuto && state.turnCount % ESCALA.janela === 0) gerarEscala('completo');
     state.staff.forEach((p) => {
-        if (!deServico(p)) p.assignedSector = null;
-        p.trabalhou = deServico(p);
+        p.horasTrabalhadas = 0;
     });
+    const r = state.tarefeirosAuto ? cobrirBuracosComTarefeiros() : { tarefeiros: 0, horas: 0 };
+    if (r.tarefeiros) logConsole(`🧳 ${r.tarefeiros} tarefeiro(s) cobrem ${r.horas} h sem pessoal neste turno.`, 'warn');
+    return r;
 }
 
-// Fecho do turno: salários de quem trabalhou (com horas extra), tarefeiros saem, baixas novas.
-// Devolve { salarios, horasExtra, tarefeiros, baixasNovas, deServico }.
+// Fecho do turno: salários à hora de quem trabalhou (com horas extra), tarefeiros saem, baixas novas.
+// Devolve { salarios, horasExtra, tarefeiros, baixasNovas, deServico, horas }.
 function fecharEscalaDoTurno() {
-    const r = { salarios: 0, horasExtra: 0, tarefeiros: 0, baixasNovas: 0, deServico: 0 };
+    const r = { salarios: 0, horasExtra: 0, tarefeiros: 0, baixasNovas: 0, deServico: 0, horas: 0 };
     const fSal = modificador('salarios');
     for (const p of state.staff) {
-        const trabalhou = p.trabalhou !== false;
+        const h = p.horasTrabalhadas || 0;
+        const trabalhou = h > 0;
+        p.trabalhou = trabalhou;
         if (trabalhou) {
             r.deServico++;
-            const extra = !p.tarefeiro && emHorasExtra(p);
-            const custo = p.salary * (extra ? ESCALA.fatorHorasExtra : 1) * fSal;
+            r.horas += h;
+            const porHora = (p.salary / 12) * fSal;
+            const extra = horasExtraDe(p, h);
+            const custo = (h + extra * (ESCALA.fatorHorasExtra - 1)) * porHora;
             r.salarios += custo;
-            if (extra) r.horasExtra += custo - p.salary * fSal;
+            r.horasExtra += extra * (ESCALA.fatorHorasExtra - 1) * porHora;
             if (p.tarefeiro) r.tarefeiros += custo;
         }
-        if (!p.tarefeiro) {
-            p.servicoRecente = [...(p.servicoRecente || []), trabalhou ? 1 : 0].slice(-ESCALA.janela);
-        }
+        if (!p.tarefeiro) p.horasRecentes = [...(p.horasRecentes || []), h].slice(-(ESCALA.janela - 1));
+        p.horasTrabalhadas = 0;
         // Baixas: quem está de baixa conta um turno; quem trabalhou exausto pode adoecer
-        if (estadoEscala(p) === 'baixa') {
+        if (p.escala === 'baixa') {
             p.baixaTurnos--;
             if (p.baixaTurnos <= 0) {
                 p.escala = 'servico';
@@ -176,32 +417,46 @@ function fecharEscalaDoTurno() {
     return r;
 }
 
-// Custo previsto do próximo turno em salários (para o ecrã de escalas)
+// Custo previsto do próximo turno em salários (para o ecrã de escalas), com os tarefeiros automáticos
+// que vão cobrir as horas sem ninguém
 function custoPrevistoTurno() {
     const fSal = modificador('salarios');
-    return Math.round(
-        state.staff
-            .filter(deServico)
-            .reduce((t, p) => t + p.salary * (!p.tarefeiro && emHorasExtra(p) ? ESCALA.fatorHorasExtra : 1) * fSal, 0),
-    );
+    let total = state.staff.reduce((t, p) => {
+        if (p.escala === 'baixa' || !p.assignedSector) return t;
+        const h = horasNoTurnoDeJogo(p);
+        return t + (h + horasExtraDe(p, h) * (ESCALA.fatorHorasExtra - 1)) * (p.salary / 12) * fSal;
+    }, 0);
+    if (state.tarefeirosAuto && !state.shiftRunning) {
+        Object.entries(buracosDoTurno()).forEach(([id, horas]) => {
+            total += horas.length * (TAREFEIRO.custo[SECTORS[id].papelReq] / 12) * fSal;
+        });
+    }
+    return Math.round(total);
 }
 
 // --- RISCO DE BAIXA PREVISTO ---
-// Fadiga no fim do turno se o profissional ficar no sector até ao fim (sem contar a prorrogação).
-// Entre turnos conta o turno inteiro. Quem não tem sector descansa.
+// Fadiga no fim do turno se o profissional cumprir a escala até ao fim (sem contar a prorrogação):
+// ganha fadiga nas horas em que está no sector e descansa nas outras.
 function fadigaPrevistaFimTurno(p) {
-    const passos = (state.shiftRunning ? state.shiftDuration - state.shiftMinutes : state.shiftDuration) / 15;
-    if (!deServico(p) || !p.assignedSector) return Math.max(0, p.fatigue - FADIGA.recuperacaoSemSector * passos);
+    const total = state.shiftDuration / 15;
+    const feitos = state.shiftRunning ? Math.floor(state.shiftMinutes / 15) : 0;
+    const ini = horaSemanaDoTurno();
     const reducao = Math.min(1, bonusPerkDe(p, 'fadiga', p.assignedSector));
     const porPasso = (FADIGA.porPasso[estrategiaDe(p)] || FADIGA.porPasso.padrao) * (1 - reducao) * modificador('fadiga');
-    return Math.min(100, p.fatigue + porPasso * passos);
+    let f = p.fatigue;
+    for (let k = feitos + 1; k <= total; k++) {
+        const h = (ini + Math.min(11, Math.floor((k * 15 - 1) / 60))) % HORAS_SEMANA;
+        const presente = p.assignedSector && p.escala !== 'baixa' && trabalhaNaHora(p, h);
+        f = presente ? Math.min(100, f + porPasso) : Math.max(0, f - FADIGA.recuperacaoSemSector);
+    }
+    return f;
 }
 
 // Quem acaba o turno com risco de baixa, do maior risco para o menor: [{ id, nome, sector, fadiga, risco }]
 // risco = probabilidade de entrar de baixa no fecho (a mesma regra de fecharEscalaDoTurno).
 function riscoBaixaPrevisto() {
     return state.staff
-        .filter((p) => deServico(p) && !p.tarefeiro && p.assignedSector)
+        .filter((p) => !p.tarefeiro && p.assignedSector && estadoEscala(p) === 'servico')
         .map((p) => {
             const fadiga = Math.round(fadigaPrevistaFimTurno(p));
             const risco = Math.min(1, Math.max(0, (fadiga - ESCALA.baixaLimiar) * ESCALA.baixaRiscoPorPonto));
@@ -237,13 +492,13 @@ function listaPresetsEscala() {
         ...state.presetsEscala.map((p) => ({
             id: p.id,
             nome: p.nome,
-            desc: `${p.servico.length} de serviço · guardado por ti`,
+            desc: `${p.servico.length} na escala · guardado por ti`,
             fixo: false,
         })),
     ];
 }
 
-// Guarda a escala atual (quem está de serviço, sectores e estratégias). O mesmo nome substitui.
+// Guarda a escala semanal atual (turnos, sectores e estratégias). O mesmo nome substitui.
 // Devolve o preset ou null (nome vazio, turno a decorrer ou limite atingido).
 function guardarPresetEscala(nome) {
     const n = String(nome || '')
@@ -252,15 +507,16 @@ function guardarPresetEscala(nome) {
     if (!n || state.shiftRunning) return null;
     const existente = state.presetsEscala.findIndex((p) => p.nome === n);
     if (existente === -1 && state.presetsEscala.length >= PRESETS_MAX) return null;
-    const quadro = state.staff.filter((p) => !p.tarefeiro && estadoEscala(p) !== 'baixa');
+    const quadro = state.staff.filter((p) => !p.tarefeiro && p.escala !== 'baixa');
     const preset = {
         id: existente === -1 ? `u${Date.now().toString(36)}${state.presetsEscala.length}` : state.presetsEscala[existente].id,
         nome: n,
         medicos: state.strategyDoctors,
         enfermeiros: state.strategyNurses,
-        quadro: quadro.map((p) => p.id), // quem existia ao guardar (os novos ficam de serviço)
-        servico: quadro.filter(deServico).map((p) => p.id),
+        quadro: quadro.map((p) => p.id), // quem existia ao guardar (os novos encaixam-se)
+        servico: quadro.filter((p) => horasSemana(p) > 0).map((p) => p.id),
         sectores: Object.fromEntries(quadro.filter((p) => p.assignedSector).map((p) => [p.id, p.assignedSector])),
+        semanas: Object.fromEntries(quadro.map((p) => [p.id, [...(p.semana || ['', '', '', '', '', '', ''])]])),
     };
     if (existente === -1) state.presetsEscala.push(preset);
     else state.presetsEscala[existente] = preset;
@@ -273,8 +529,8 @@ function apagarPresetEscala(id) {
     return state.presetsEscala.length < antes;
 }
 
-// Aplica um preset ao próximo turno (só entre turnos). Quem está de baixa fica de baixa; quem
-// entrou depois de guardado o preset fica de serviço. Devolve { deServico, folga } ou null.
+// Aplica um preset (só entre turnos). Quem está de baixa fica de baixa; quem entrou depois de
+// guardado o preset encaixa-se na escala. Devolve { deServico, folga } do próximo turno ou null.
 function aplicarPresetEscala(id) {
     if (state.shiftRunning) return null;
     const fixo = PRESETS_ESCALA[id];
@@ -283,30 +539,34 @@ function aplicarPresetEscala(id) {
     const preset = fixo || guardado;
     state.strategyDoctors = preset.medicos;
     state.strategyNurses = preset.enfermeiros;
-    const quadro = state.staff.filter((p) => !p.tarefeiro && estadoEscala(p) !== 'baixa');
+    const quadro = state.staff.filter((p) => !p.tarefeiro && p.escala !== 'baixa');
 
     if (guardado) {
-        const conhecidos = new Set(guardado.quadro || guardado.servico);
         for (const p of quadro) {
-            const servico = !conhecidos.has(p.id) || guardado.servico.includes(p.id);
-            definirEscala(p.id, servico ? 'servico' : 'folga');
-        }
-        // Primeiro libertar, depois ocupar, para as trocas de sector caberem nos lugares
-        for (const p of quadro.filter((q) => deServico(q) && guardado.sectores[q.id])) p.assignedSector = null;
-        for (const p of quadro.filter((q) => deServico(q) && guardado.sectores[q.id])) {
             const sec = guardado.sectores[p.id];
-            if (SECTORS[sec]?.papelReq === p.role && pessoalDoSector(sec).length < SECTORS[sec].slots) p.assignedSector = sec;
+            if (SECTORS[sec]?.papelReq === p.role) p.assignedSector = sec;
+        }
+        if (guardado.semanas) {
+            const novos = [];
+            for (const p of quadro) {
+                const s = guardado.semanas[p.id];
+                if (Array.isArray(s)) p.semana = [...s];
+                else novos.push(p);
+            }
+            alocarLivres();
+            novos.forEach(encaixarNaEscala);
+        } else {
+            // Presets guardados antes das escalas semanais: só os sectores contam
+            gerarEscala('completo');
         }
     } else {
-        for (const p of quadro) definirEscala(p.id, 'servico');
-        if (fixo.folgaMaxima) {
-            const minimo = sectoresPorPapel();
-            for (const p of [...quadro].sort((a, b) => b.fatigue - a.fatigue)) {
-                const mesmos = state.staff.filter((s) => s.role === p.role && deServico(s)).length;
-                if (mesmos - 1 >= (minimo[p.role] || 0)) definirEscala(p.id, 'folga');
-            }
-        }
+        gerarEscala(fixo.folgaMaxima ? 'minimo' : 'completo');
     }
-    alocarLivres();
-    return { deServico: state.staff.filter(deServico).length, folga: quadro.filter((p) => estadoEscala(p) === 'folga').length };
+    return {
+        deServico: state.staff.filter((p) => estadoEscala(p) === 'servico').length,
+        folga: quadro.filter((p) => estadoEscala(p) === 'folga').length,
+    };
 }
+
+// Jogo novo: a equipa inicial começa com a escala semanal já feita (main.js guarda este estado inicial)
+garantirEscala();

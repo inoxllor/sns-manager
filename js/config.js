@@ -154,14 +154,32 @@ const GABINETE = {
 
 // --- ESCALAS E REFORÇOS (js/escalas.js) ---
 const ESCALA = {
-    janela: 14, // turnos considerados para as horas extra (7 dias × 2 turnos)
-    limiteServico: 9, // acima de 9 turnos de serviço nos últimos 14, o turno paga-se como horas extra
-    fatorHorasExtra: 1.5, // turno em horas extra custa 150%
+    janela: 14, // turnos considerados para as horas extra (7 dias × 2 turnos = uma semana)
+    fatorHorasExtra: 1.5, // cada hora acima de HORARIO.horasContrato na semana custa 150%
     baixaLimiar: 75, // fadiga no fim do turno acima da qual há risco de baixa
     baixaRiscoPorPonto: 0.015, // +1,5% de risco por ponto acima do limiar (fadiga 100 → 37,5%)
     baixaTurnos: [2, 4], // duração da baixa (turnos), sorteada
-    // Escala automática: folga a quem chega a esta fadiga no início do turno, se a cobertura deixar
-    autoFolgaFadiga: 40,
+};
+
+// --- ESCALAS SEMANAIS (js/escalas.js) ---
+// A semana tem 14 turnos de jogo: dia 0 = segunda; turno de dia 08–20 e de noite 20–08.
+// Cada profissional tem um código de turno por dia ('' = folga) que se repete todas as semanas.
+// Médicos e técnicos fazem turnos de 12 h; enfermeiros e auxiliares de 8 h. O turno de 8 h da
+// noite (N, 00–08) pertence ao dia anterior: cai no turno de noite do jogo desse dia.
+const HORARIO = {
+    duracao: { medico: 12, tecnico: 12, enfermeiro: 8, auxiliar: 8 },
+    turnos: {
+        12: { D: { inicio: 8, nome: 'Dia 08–20' }, N: { inicio: 20, nome: 'Noite 20–08' } },
+        8: {
+            M: { inicio: 8, nome: 'Manhã 08–16' },
+            T: { inicio: 16, nome: 'Tarde 16–24' },
+            N: { inicio: 24, nome: 'Noite 00–08' },
+        },
+    },
+    horasContrato: 40, // horas por semana; acima disto pagam-se horas extra
+    horasMaximo: 48, // limite legal: a escala não aceita mais horas por semana
+    descansoMinimo: 11, // horas de descanso obrigatórias entre dois turnos
+    ordemDias: [0, 2, 4, 6, 1, 3, 5], // ordem em que a escala automática preenche os dias (espalha as folgas)
 };
 
 // Pontuação dos cenários (pontuacaoCenario em js/cenarios.js). Os pesos de cada cenário multiplicam
@@ -178,27 +196,27 @@ const CENARIO_PONTOS = {
     recordesPorCenario: 5, // recordes guardados no browser por cenário
 };
 
-// Presets de escala (js/escalas.js). Os fixos são regras; os do jogador guardam a escala atual.
-// todosDeServico: quem está de folga volta; folgaMaxima: folga ao máximo de pessoas (os mais
-// cansados primeiro) sem deixar sectores sem o seu papel.
+// Presets de escala (js/escalas.js). Os fixos geram a escala semanal; os do jogador guardam a atual.
+// todosDeServico: escala completa (até à lotação de cada sector); folgaMaxima: escala mínima
+// (uma pessoa por sector em cada hora, se houver gente).
 const PRESETS_ESCALA = {
     reforco: {
         nome: 'Manhã reforçada',
-        desc: 'Todos de serviço, ritmo padrão',
+        desc: 'Escala completa (todos até 40 h por semana), ritmo padrão',
         medicos: 'padrao',
         enfermeiros: 'padrao',
         todosDeServico: true,
     },
     economica: {
         nome: 'Noite económica',
-        desc: 'Folga ao máximo sem deixar sectores vazios, turnos rotativos',
+        desc: 'Só o mínimo: uma pessoa por sector em cada hora, o resto de folga, turnos rotativos',
         medicos: 'rotativo',
         enfermeiros: 'rotativo',
         folgaMaxima: true,
     },
     inverno: {
         nome: 'Pico invernal',
-        desc: 'Todos de serviço em sprint intensivo (+15% ritmo, mais fadiga)',
+        desc: 'Escala completa em sprint intensivo (+15% ritmo, mais fadiga)',
         medicos: 'intensivo',
         enfermeiros: 'intensivo',
         todosDeServico: true,
@@ -210,7 +228,7 @@ const AVISO_BAIXA_MINUTOS = 60;
 
 // Tarefeiros (prestadores por um turno): caros, sem perks nem afinidade, experiência sorteada
 const TAREFEIRO = {
-    custo: { medico: 840, enfermeiro: 360, auxiliar: 180, tecnico: 300 }, // € por turno de 12 h
+    custo: { medico: 840, enfermeiro: 360, auxiliar: 180, tecnico: 300 }, // € por turno de 12 h (paga-se à hora)
     exp: [55, 75],
     nomes: { medico: 'Dr(a). Tarefeiro', enfermeiro: 'Enf. Tarefeiro', auxiliar: 'Aux. Tarefeiro', tecnico: 'Tec. Tarefeiro' },
 };

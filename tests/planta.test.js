@@ -62,7 +62,7 @@ test('estadoOperacional mantém o contrato de dados em todos os sectores apresen
 
     for (const sectorId of sectores) {
         const op = j.correr(`estadoOperacional('${sectorId}')`);
-        const equipaEsperada = j.correr(`state.staff.filter((p) => p.assignedSector === '${sectorId}').length`);
+        const equipaEsperada = j.correr(`state.staff.filter((p) => p.assignedSector === '${sectorId}' && deServico(p)).length`);
         assert.equal(op.sectorId, sectorId);
         assert.equal(op.equipa.length, equipaEsperada);
         assert.ok(Number.isFinite(op.atual));
