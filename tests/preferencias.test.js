@@ -5,16 +5,17 @@ const { carregarJogo } = require('../tools/carregar-jogo.js');
 test('preferências visuais normalizam valores inválidos', () => {
     const j = carregarJogo();
 
-    assert.deepEqual({ ...j.correr('normalizarPreferenciasVisuais(null)') }, {
-        altoContraste: false,
-        movimentoReduzido: false,
-        modoCompacto: false,
-    });
+    assert.deepEqual(
+        { ...j.correr('normalizarPreferenciasVisuais(null)') },
+        {
+            altoContraste: false,
+            movimentoReduzido: false,
+            modoCompacto: false,
+        },
+    );
     assert.deepEqual(
         {
-            ...j.correr(
-                'normalizarPreferenciasVisuais({altoContraste:true,movimentoReduzido:1,modoCompacto:"sim"})',
-            ),
+            ...j.correr('normalizarPreferenciasVisuais({altoContraste:true,movimentoReduzido:1,modoCompacto:"sim"})'),
         },
         {
             altoContraste: true,
