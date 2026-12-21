@@ -233,6 +233,25 @@ const MERCADO = {
     maxPerks: 2, // candidatos gerados trazem 0 a 2 perks (ver PERKS em data/pessoal.js)
 };
 
+// --- INTERNATO MÉDICO (js/internos.js): as camadas jovens do hospital ---
+// Internos de especialidade: baratos, notas baixas e muito potencial; evoluem mais depressa e precisam de um
+// especialista no mesmo sector (tutor). No fim do internato passam a especialistas ao valor de mercado.
+const INTERNATO = {
+    vagasPorConcurso: 2, // internos que o concurso coloca de cada vez
+    intervaloConcurso: 14, // turnos entre concursos (uma semana)
+    exp: [25, 45], // experiência inicial
+    salario: [150, 190], // € por turno de 12 h
+    atributoBase: 8, // atributos à volta de 8 (6 a 10)
+    margemPotencial: [14, 22], // pontos que pode ganhar
+    custoIntegracao: 500,
+    fatorProgresso: 2, // ganha pontos ao dobro da velocidade
+    expPorPonto: 3,
+    semTutor: 0.7, // rendimento sem um especialista no mesmo sector nessa hora
+    semanas: 8, // duração do internato no jogo (112 turnos, duas épocas)
+    custoFormacao: 0.5, // formação a metade do preço
+    specs: ['Medicina Interna', 'Cirurgia Geral', 'Ortopedia', 'Pediatria', 'Cardiologia', 'Medicina Geral e Familiar'],
+};
+
 // --- OLHEIROS E NEGOCIAÇÃO (js/mercado.js) ---
 const OLHEIROS = {
     custo: 400, // € para um recrutador observar um candidato: revela os atributos e o potencial

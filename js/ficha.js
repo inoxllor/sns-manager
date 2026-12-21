@@ -47,7 +47,7 @@ function htmlFicha(p) {
             <div>
                 <h1 id="ficha-titulo">${p.name}</h1>
                 <div class="ficha-sub">${NOME_PAPEL[p.role] || p.role} · ${p.spec} · experiência ${p.exp}% · €${p.salary}/turno</div>
-                <div class="ficha-sub">${turnosAteFimContrato(p) === null ? 'Contrato sem termo' : `Contrato a termo: acaba daqui a ${turnosAteFimContrato(p)} turno(s)`}</div>
+                <div class="ficha-sub">${p.interno ? `Interno(a): acaba o internato daqui a ${Math.max(0, p.internatoAte - state.turnCount)} turno(s) · ` : ''}${turnosAteFimContrato(p) === null ? 'Contrato sem termo' : `Contrato a termo: acaba daqui a ${turnosAteFimContrato(p)} turno(s)`}</div>
                 <div class="ficha-sub">${p.escala === 'baixa' ? 'De baixa' : p.assignedSector ? `Sector: ${NOME_SECTOR_CURTO[p.assignedSector]}` : 'Sem sector'} · fadiga ${Math.round(p.fatigue)}%</div>
             </div>
             <div class="ficha-nota-global ${classeNota(notaGlobal(p))}" title="Média dos atributos">${notaGlobal(p)}</div>
@@ -240,6 +240,43 @@ function proporContrato(id) {
     const contrato = NEGOCIACAO.contratos[proposta.contrato].nome.toLowerCase();
     mostrarToast(`🤝 ${r.profissional.name} contratado(a): €${proposta.salario}/turno, ${contrato}.`);
     logConsole(`🤝 Novo profissional: ${r.profissional.name} (${r.profissional.role}), contrato ${contrato}.`, 'success');
+    renderizarMercado();
+    atualizarUI();
+}
+
+// --- INTERNATO (motor em js/internos.js) ---
+function renderizarInternato() {
+    const lista = document.getElementById('internato-lista');
+    if (!lista) return;
+    const t = state.internato;
+    const falta = Math.max(0, t.proximoConcurso - state.turnCount);
+    setTxt('internato-resumo', `Próximo concurso daqui a ${falta} turno(s) · internato de ${INTERNATO.semanas} semanas`);
+    lista.innerHTML = t.vagas.length
+        ? t.vagas
+              .map(
+                  (c) => `<div class="staff-card market-candidate">
+            <div class="pixel-avatar">${gerarPixelAvatarSVG(c.avatarIdx, c.role)}</div>
+            <div class="staff-info">
+                <div class="staff-header"><span>${c.name}</span><span>€${c.salary}/turno</span></div>
+                <div class="staff-stats"><span>Interno(a) de ${c.spec}</span><span>Experiência: ${c.exp}%</span></div>
+                <div class="market-atributos">${htmlAtributos(c, false)}</div>
+                <div class="ficha-legenda">Potencial: ${'★'.repeat(Math.min(3, Math.ceil((c.potencial - somaAtributos(c)) / 7)))} (${c.potencial - somaAtributos(c)} pontos por ganhar). Evolui ao dobro da velocidade; precisa de um especialista no sector (sem tutor rende ${Math.round(INTERNATO.semTutor * 100)}%).</div>
+                <button class="btn-success" onclick="aceitarInternoUI(${c.id})" ${state.budget < INTERNATO.custoIntegracao ? 'disabled' : ''}>🎓 Aceitar (€${INTERNATO.custoIntegracao})</button>
+            </div>
+        </div>`,
+              )
+              .join('')
+        : '<p class="gabinete-vazio">Sem internos à espera. O próximo concurso coloca novos internos no fim de um turno.</p>';
+}
+
+function aceitarInternoUI(id) {
+    const r = aceitarInterno(id);
+    if (!r.ok) {
+        mostrarToast(r.motivo === 'orcamento_insuficiente' ? '⚠️ Orçamento insuficiente.' : '⚠️ Este interno já não está disponível.');
+        return;
+    }
+    mostrarToast(`🎓 ${r.profissional.name} entrou no internato. Aloca-o(a) a um sector com um especialista.`);
+    logConsole(`🎓 ${r.profissional.name} começou o internato de ${r.profissional.spec}.`, 'success');
     renderizarMercado();
     atualizarUI();
 }

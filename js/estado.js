@@ -81,4 +81,6 @@ const state = {
     cenario: null,
     // Objetivos da tutela por época (js/tutela.js): época, confiança, acumulados e histórico
     tutela: null,
+    // Internato médico (js/internos.js): internos à espera de colocação e turno do próximo concurso
+    internato: { vagas: [], proximoConcurso: 0, seq: 100000 },
 };

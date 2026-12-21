@@ -79,10 +79,10 @@ function evoluirProfissionais() {
         const h = p.horasTrabalhadas || 0;
         if (p.tarefeiro || h <= 0) return;
         garantirAtributos(p);
-        p.progresso += h;
+        p.progresso += h * (p.interno ? INTERNATO.fatorProgresso : 1); // internos aprendem mais depressa
         while (p.progresso >= ATRIBUTOS.horasPorPonto) {
             p.progresso -= ATRIBUTOS.horasPorPonto;
-            p.exp = Math.min(100, p.exp + ATRIBUTOS.expPorPonto);
+            p.exp = Math.min(100, p.exp + (p.interno ? INTERNATO.expPorPonto : ATRIBUTOS.expPorPonto));
             const nome = somaAtributos(p) < p.potencial ? atributoAMelhorar(p) : null;
             if (!nome) continue;
             p.atributos[nome]++;
@@ -96,7 +96,8 @@ function evoluirProfissionais() {
 
 // --- FORMAÇÃO (decisão do jogador) ---
 function custoFormacao(p, nome) {
-    return FORMACAO.custoBase + atributo(p, nome) * FORMACAO.custoPorPonto;
+    const custo = FORMACAO.custoBase + atributo(p, nome) * FORMACAO.custoPorPonto;
+    return p.interno ? Math.round(custo * INTERNATO.custoFormacao) : custo;
 }
 // Turnos que faltam para poder voltar a formar este profissional (0 = pode já)
 function turnosAteFormacao(p) {

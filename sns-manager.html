@@ -606,6 +606,13 @@ var(--border-highlight); border-radius:10px; padding:15px; display:flex; flex-di
             </div>
             <div class="market-controls"><label>Profissão<select id="market-role-filter" onchange="filtrarMercado()"><option value="todos">Todas</option><option value="medico">Médicos</option><option value="enfermeiro">Enfermeiros</option><option value="auxiliar">Auxiliares</option><option value="tecnico">Técnicos</option></select></label><label>Ordenar<select id="market-sort" onchange="filtrarMercado()"><option value="equilibrado">Melhor equilíbrio</option><option value="experiencia">Experiência</option><option value="salario">Menor salário</option></select></label><span id="market-summary" aria-live="polite"></span></div><div id="market-list" class="grid-2"></div>
         </div>
+        <div class="card">
+            <div class="card-header">
+                <span>🎓 Internato médico</span>
+                <span id="internato-resumo" style="font-size:0.75rem; color:var(--text-muted);"></span>
+            </div>
+            <div id="internato-lista" class="grid-2"></div>
+        </div>
     </div>
 
     <!-- TAB 6: ALOCAÇÃO & EQUIPAMENTOS -->
@@ -685,6 +692,7 @@ var(--border-highlight); border-radius:10px; padding:15px; display:flex; flex-di
 <script src="js/profissionais.js"></script>
 <script src="js/moral.js"></script>
 <script src="js/mercado.js"></script>
+<script src="js/internos.js"></script>
 <script src="js/regras.js"></script>
 <script src="js/gabinete.js"></script>
 <script src="js/escalas.js"></script>

@@ -409,6 +409,9 @@ function fecharTurno() {
     // Moral da equipa (js/moral.js): pedidos ao diretor e demissões; contratos a termo (js/mercado.js)
     const moral = processarMoral({ mortes: state.turno.criticosPerdidos, reputacao: rep });
     const contratos = processarContratos();
+    // Internato (js/internos.js): quem acaba passa a especialista; concurso novo quando chega a altura
+    const internato = concluirInternatos();
+    internato.novos = processarInternato();
     const totalSalarios = escala.salarios;
     const custoFuncionamento = ECONOMIA.custoEstrutura + (state.turno.altas + state.turno.internados) * ECONOMIA.custoPorDoente;
     const penalRep = rep < 70 ? Math.round((70 - rep) * ECONOMIA.penalizacaoReputacao) : 0;
@@ -456,6 +459,7 @@ function fecharTurno() {
         evolucoes,
         moral,
         contratos,
+        internato,
         assuntosNovos: gabinete.novos,
         assuntosExpirados: gabinete.expirados,
         receitaBase,
