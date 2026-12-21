@@ -254,10 +254,8 @@ function renderizarMercado() {
 function contratarProfissional(id) {
     const resultado = contratarDoMercado(id);
     if (!resultado.ok) {
-        if (resultado.motivo === 'orcamento_insuficiente')
-            mostrarToast('⚠️ Saldo insuficiente para recrutamento e integração!');
-        else if (resultado.motivo === 'candidato_indisponivel')
-            mostrarToast('⚠️ Este candidato já não está disponível.');
+        if (resultado.motivo === 'orcamento_insuficiente') mostrarToast('⚠️ Saldo insuficiente para recrutamento e integração!');
+        else if (resultado.motivo === 'candidato_indisponivel') mostrarToast('⚠️ Este candidato já não está disponível.');
         else mostrarToast('⚠️ Os dados deste candidato são inválidos.');
         return;
     }
