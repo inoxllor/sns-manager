@@ -371,8 +371,10 @@ function sincronizarMapa() {
             );
         }
         const info = document.getElementById('edinfo-' + id);
-        if (info)
-            info.textContent = `${op.equipa.length} prof. · fadiga ${op.fadigaMedia}%${op.alertas.length ? ` · ${op.alertas.length} alerta(s)` : ''}`;
+        if (info) {
+            const filaMCDT = id === 'mcdt' ? ` · ${state.mcdt.fila.length} em fila · ${state.mcdt.emCurso.length} em curso` : '';
+            info.textContent = `${op.equipa.length} prof. · fadiga ${op.fadigaMedia}%${op.alertas.length ? ` · ${op.alertas.length} alerta(s)` : ''}${filaMCDT}`;
+        }
     });
     const folgas = state.staff.filter((s) => estadoEscala(s) === 'folga').length;
     const baixas = state.staff.filter((s) => estadoEscala(s) === 'baixa').length;
@@ -655,7 +657,7 @@ function renderizarPainelMapa() {
     const op = estadoOperacional(sectorId);
     const fmt = (t) => (t === null ? '—' : `${t} min`);
     estado.innerHTML = `<h3>${sec.nome}</h3>
-        <div class="ed-painel-num">${op.max ? `${op.atual}/${op.max} doentes${op.esperaCama ? ` (${op.esperaCama} à espera de cama)` : ''} · ` : sectorId === 'triagem' ? `${op.atual} à espera · ` : ''}ritmo ${op.ritmo.toFixed(1)}${op.meta ? ` · tempo ${fmt(op.tempo)} (meta ${op.meta} min)` : ''}${sectorId === 'mcdt' ? ` · fator MCDT ${fatorMCDT().toFixed(2)}×` : INTERNAMENTO.salas.includes(sectorId) ? ` · diagnóstico (MCDT) ${fatorMCDT().toFixed(2)}×` : ''}</div>
+        <div class="ed-painel-num">${op.max ? `${op.atual}/${op.max} doentes${op.esperaCama ? ` (${op.esperaCama} à espera de cama)` : ''} · ` : sectorId === 'triagem' ? `${op.atual} à espera · ` : ''}ritmo ${op.ritmo.toFixed(1)}${op.meta ? ` · tempo ${fmt(op.tempo)} (meta ${op.meta} min)` : ''}${sectorId === 'mcdt' ? ` · fator MCDT ${fatorMCDT().toFixed(2)}× · fila ${state.mcdt.fila.length} · em curso ${state.mcdt.emCurso.length} · resultados disponíveis ${Object.values(state.mcdt.resultados).reduce((a, n) => a + n, 0)}` : INTERNAMENTO.salas.includes(sectorId) ? ` · diagnóstico (MCDT) ${fatorMCDT().toFixed(2)}×` : ''}</div>
         <ul class="ed-painel-equipa">${op.equipa.map((p) => `<li>${p.name}${p.tarefeiro ? ' (tarefeiro)' : ''} · fadiga ${Math.round(p.fatigue)}%</li>`).join('') || '<li>Sem equipa</li>'}</ul>
         <ul class="ed-painel-alertas">${op.alertas.map((a) => `<li class="${a.gravidade === 'grave' ? 'alert-grave' : ''}">${a.texto}</li>`).join('') || '<li class="alert-ok">Sem alertas</li>'}</ul>`;
 

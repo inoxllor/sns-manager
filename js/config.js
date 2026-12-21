@@ -219,6 +219,14 @@ const PROGRESSAO = {
     desbloqueios: { moral: 3, olheiros: 5, internato: 8, imprensa: 10 },
 };
 
+// --- DIAGNÓSTICO MCDT ---
+// Modelo agregado: pedidos por sala, capacidade técnica e tempos em passos de 15 minutos.
+const MCDT = {
+    probabilidade: { reanima: 0, laranja: 0, amarelo: 0.25, verde: 0.08 },
+    passos: { laboratorio: 2, imagem: 3 },
+    reducaoErroComResultado: 0.75,
+};
+
 // --- FARMÁCIA ---
 const FARMACIA = {
     consumoPorDoente: { reanima: 0.4, laranja: 0.2, amarelo: 0.1, verde: 0.04 }, // % do stock por doente tratado
