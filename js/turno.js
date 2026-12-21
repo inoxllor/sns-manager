@@ -16,6 +16,20 @@ function iniciarTurno() {
 
 function tickSimulacao() {
     passoSimulacao();
+    const diagnostico = !state.turno.pausaInteligenteDisparada ? diagnosticoPausaInteligente() : null;
+    if (diagnostico && !state.pausado) {
+        state.turno.pausaInteligenteDisparada = true;
+        pausarSimulacao();
+        const botaoPausa = document.getElementById('btn-pausa');
+        if (botaoPausa) {
+            botaoPausa.classList.add('active');
+            botaoPausa.setAttribute('aria-pressed', 'true');
+        }
+        switchTab('tactical');
+        selecionarZona(diagnostico.zona);
+        logConsole(`⏸️ Pausa inteligente: ${diagnostico.motivo} ${diagnostico.acao}`, 'warn');
+        mostrarToast(`⏸️ ${diagnostico.motivo} ${diagnostico.acao}`);
+    }
     atualizarUI();
 
     if (state.shiftMinutes >= state.shiftDuration) {
