@@ -1,6 +1,6 @@
 # Integração de dados reais do SNS — Fase 1
 
-**Estado:** auditoria documental; sem integração executável nesta fase.  
+**Estado:** auditoria documental e primeiro importador Node.js implementado em PR; extração real e validação de schema ainda pendentes.  
 **Data da auditoria:** 2026-12-21.  
 **Objetivo aprovado:** calibração histórica + modo Live, sem dependência de rede no motor de simulação.
 
@@ -16,7 +16,7 @@
 
 ## 2. Transparência SNS — datasets prioritários
 
-Base API documentada: `https://transparencia.sns.gov.pt/api/explore/v2.0`. A documentação OpenAPI v2.0 confirma endpoints de catálogo, metadados, registos e exportação. O Swagger declara um esquema de API key (parâmetro `apikey`); o exemplo de cURL gerado pelo portal apresenta o cabeçalho `Authorization: Apikey ...`. A necessidade e o modo de autenticação devem ser testados no importador, sem colocar a chave no browser nem no repositório. A API suporta paginação; em consultas sem agregação, o limite máximo por pedido é 100 registos e a janela de offset é limitada a 10.000. Para extrações completas deve preferir-se o endpoint `exports`, em vez de percorrer páginas indefinidamente.
+Base API documentada: `https://transparencia.sns.gov.pt/api/explore/v2.0`. A documentação OpenAPI v2.0 confirma endpoints de catálogo, metadados, registos e exportação. O Swagger declara um esquema de API key no parâmetro de query `apikey`. O importador lê a chave da variável de ambiente `SNS_API_KEY`; nunca a escreve nos ficheiros, nos logs ou no browser. A primeira execução real deve confirmar se a instância exige a chave e se o formato de autenticação continua válido. A API suporta paginação; em consultas sem agregação, o limite máximo por pedido é 100 registos e a janela de offset é limitada a 10.000. Para extrações completas deve preferir-se o endpoint `exports`, em vez de percorrer páginas indefinidamente.
 
 Swagger: https://transparencia.sns.gov.pt/api/v2/swagger.json
 
@@ -39,7 +39,7 @@ Swagger: https://transparencia.sns.gov.pt/api/v2/swagger.json
   - `no_de_atendimentos_em_sem_triagem_manchester`
 - Endpoint de consulta (exemplo):
   `GET /catalog/datasets/atendimentos-em-urgencia-triagem-manchester/records?limit=100&offset=0`
-- O portal apresenta 6.540 registos na auditoria. O endpoint da interface consultado usa v2.1; a especificação fornecida pelo projeto é v2.0. Antes da implementação, testar ambos e fixar uma versão com contrato testado.
+- O portal apresenta 6.540 registos na auditoria. O endpoint da interface consultado usa v2.1; a especificação fornecida pelo projeto é v2.0. O importador usa v2.0, alinhada com o Swagger documentado; a primeira extração deve confirmar a resposta real e o schema.
 - Atenção semântica: estes campos são contagens de atendimentos registados, não uma medição direta de chegadas por intervalo de 15 minutos. Não copiar diretamente as percentagens para a distribuição de chegadas sem estudar período, cobertura e denominadores.
 
 ### 2.2 Atendimentos por Tipo de Urgência Hospitalar
