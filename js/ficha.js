@@ -47,6 +47,7 @@ function htmlFicha(p) {
             <div>
                 <h1 id="ficha-titulo">${p.name}</h1>
                 <div class="ficha-sub">${NOME_PAPEL[p.role] || p.role} · ${p.spec} · experiência ${p.exp}% · €${p.salary}/turno</div>
+                <div class="ficha-sub">${turnosAteFimContrato(p) === null ? 'Contrato sem termo' : `Contrato a termo: acaba daqui a ${turnosAteFimContrato(p)} turno(s)`}</div>
                 <div class="ficha-sub">${p.escala === 'baixa' ? 'De baixa' : p.assignedSector ? `Sector: ${NOME_SECTOR_CURTO[p.assignedSector]}` : 'Sem sector'} · fadiga ${Math.round(p.fatigue)}%</div>
             </div>
             <div class="ficha-nota-global ${classeNota(notaGlobal(p))}" title="Média dos atributos">${notaGlobal(p)}</div>
@@ -146,5 +147,99 @@ function elogiarUI(id) {
     if (!elogiarProfissional(id).ok) return;
     mostrarToast('👏 Elogio feito: a moral subiu.');
     abrirFicha(id);
+    atualizarUI();
+}
+
+// --- MERCADO: atributos aproximados, olheiros e negociação (motor em js/mercado.js) ---
+function htmlAtributosCandidato(c) {
+    const linhas = ATRIBUTOS.lista
+        .map((nome) => {
+            const [min, max] = intervaloAtributo(c, nome);
+            const texto = min === max ? `${min}` : `${min}–${max}`;
+            return `<div class="ficha-atributo" title="${ATRIBUTOS.descricao[nome]}">
+                <span class="ficha-atr-nome">${ATRIBUTOS.nomes[nome]}</span>
+                <span class="ficha-barra intervalo"><span style="margin-left:${((min - 1) / ATRIBUTOS.max) * 100}%; width:${((max - min + 1) / ATRIBUTOS.max) * 100}%"></span></span>
+                <span class="ficha-nota ${classeNota(Math.round((min + max) / 2))}">${texto}</span>
+            </div>`;
+        })
+        .join('');
+    const margem = Math.max(0, (c.potencial || 0) - somaAtributos(c));
+    const potencial = c.observado
+        ? `Potencial: ${margem >= 7 ? '★★★' : margem >= 3 ? '★★' : margem > 0 ? '★' : '—'} (${margem} ponto(s) por ganhar)`
+        : `<button class="btn-secondary btn-mini" onclick="observarUI(${c.id})" ${state.budget < OLHEIROS.custo ? 'disabled' : ''}>🔍 Mandar observar (€${OLHEIROS.custo})</button> revela os atributos e o potencial`;
+    return `${linhas}<div class="ficha-legenda">${potencial}</div>`;
+}
+
+function htmlNegociacao(c, custo) {
+    const rivais = rivaisInteressados(c);
+    const opcoes = Object.entries(NEGOCIACAO.contratos)
+        .map(
+            ([id, t]) =>
+                `<option value="${id}" ${id === 'efetivo' ? 'selected' : ''}>${t.nome} (pede €${salarioPedidoContrato(c, id)})</option>`,
+        )
+        .join('');
+    return `<div class="market-contract">${rivais.length ? `🏥 Também interessa a: ${rivais.join(', ')}<br>` : ''}Integração: <strong>€${custo.toLocaleString('pt-PT')}</strong>${c.rejeicoes ? ` · já recusou ${c.rejeicoes} proposta(s)` : ''}</div>
+        <div class="negociacao" id="neg-${c.id}">
+            <label>Contrato <select onchange="atualizarNegociacao(${c.id}, true)" class="neg-contrato">${opcoes}</select></label>
+            <label>Salário/turno € <input type="number" class="neg-salario" min="1" step="5" value="${salarioPedidoContrato(c, 'efetivo')}" oninput="atualizarNegociacao(${c.id})"></label>
+            <span class="neg-prob"></span>
+        </div>
+        <button class="btn-success" onclick="proporContrato(${c.id})" ${state.budget < custo ? 'disabled' : ''}>🤝 Propor contrato</button>`;
+}
+
+function lerProposta(id) {
+    const el = document.getElementById(`neg-${id}`);
+    if (!el) return null;
+    return { contrato: el.querySelector('.neg-contrato').value, salario: Number(el.querySelector('.neg-salario').value) };
+}
+
+// Ao mudar o contrato, o salário sugerido passa a ser o pedido; mostra a probabilidade de aceitar
+function atualizarNegociacao(id, mudouContrato) {
+    const c = state.market.find((m) => m.id === id);
+    const el = document.getElementById(`neg-${id}`);
+    if (!c || !el) return;
+    const proposta = lerProposta(id);
+    if (mudouContrato) {
+        proposta.salario = salarioPedidoContrato(c, proposta.contrato);
+        el.querySelector('.neg-salario').value = proposta.salario;
+    }
+    const p = probabilidadeAceitar(c, proposta);
+    el.querySelector('.neg-prob').textContent = `Hipótese de aceitar: ${Math.round(p * 100)}%`;
+}
+
+function observarUI(id) {
+    const r = observarCandidato(id);
+    if (!r.ok) {
+        mostrarToast(r.motivo === 'orcamento_insuficiente' ? '⚠️ Orçamento insuficiente.' : '⚠️ Não foi possível observar.');
+        return;
+    }
+    mostrarToast(`🔍 Relatório do recrutador recebido (€${r.custo}).`);
+    renderizarMercado();
+    atualizarUI();
+}
+
+function proporContrato(id) {
+    const proposta = lerProposta(id);
+    const r = negociarContratacao(id, proposta);
+    if (!r.ok) {
+        const motivos = {
+            orcamento_insuficiente: '⚠️ Saldo insuficiente para recrutamento e integração!',
+            candidato_indisponivel: '⚠️ Este candidato já não está disponível.',
+            proposta_invalida: '⚠️ Proposta inválida.',
+        };
+        mostrarToast(motivos[r.motivo] || '⚠️ Os dados deste candidato são inválidos.');
+        return;
+    }
+    if (!r.aceite) {
+        mostrarToast(
+            r.desistiu ? '🚪 O candidato desistiu das negociações.' : '❌ Proposta recusada. Pode tentar de novo, mas fica mais exigente.',
+        );
+        renderizarMercado();
+        return;
+    }
+    const contrato = NEGOCIACAO.contratos[proposta.contrato].nome.toLowerCase();
+    mostrarToast(`🤝 ${r.profissional.name} contratado(a): €${proposta.salario}/turno, ${contrato}.`);
+    logConsole(`🤝 Novo profissional: ${r.profissional.name} (${r.profissional.role}), contrato ${contrato}.`, 'success');
+    renderizarMercado();
     atualizarUI();
 }

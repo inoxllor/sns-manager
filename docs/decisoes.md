@@ -108,3 +108,11 @@ Lista curta para não voltar a discutir. Acrescentar uma linha por decisão nova
   abaixo de 20 = demite-se e vai para o privado. Elogio uma vez por semana (+6). Pedidos no gabinete e na ficha.
   Equilíbrio (10 sementes × 42 turnos): sem gestão −€1 558 → −€1 481; a contratar até 28 +€1 530 → +€1 651
   (inclui a evolução dos atributos). Sem gestão: 6 a 8 pedidos em 42 turnos e nenhuma demissão.
+- 2026-12-21: Olheiros e negociação (ideia 3). Os atributos dos candidatos vêem-se num intervalo de ± 2 a 3 pontos
+  (hash do id) até se pagar €400 a um recrutador, que revela os valores e o potencial (`OLHEIROS`). Contratar é propor
+  salário e contrato (`NEGOCIACAO`, `js/mercado.js`): 4 semanas pede +10%, 12 semanas o salário base, sem termo −5%.
+  Abaixo do pedido a hipótese de aceitar cai até 0 a 15% de desconto (menos com ULS rivais interessadas, mais com
+  reputação acima de 80); à 3.ª recusa o candidato desiste. Até 2 ULS da liga disputam os melhores candidatos (hash) e
+  cada uma aumenta 50% a probabilidade de saírem do mercado. Contrato a termo: no fim renova 12 semanas ao valor de
+  mercado se a moral ≥ 50, senão a pessoa sai. Sem gestão o saldo muda só por o mercado gastar números aleatórios de
+  outra forma (20 sementes × 42 turnos: −€1 421 → −€1 596, ruído da sequência; a contratar +€1 452 → +€1 387).

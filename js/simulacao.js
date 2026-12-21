@@ -359,8 +359,11 @@ function sortearPerks(role) {
     return escolhidos;
 }
 // No fim de cada turno: alguns candidatos desistem e chegam novos. Devolve quantos entraram.
+// Candidatos disputados por outras ULS saem mais depressa (o mesmo número de sorteios, a sequência não muda)
 function renovarMercado() {
-    state.market = state.market.filter(() => aleatorio() >= MERCADO.probSaida);
+    state.market = state.market.filter(
+        (c) => aleatorio() >= MERCADO.probSaida * (1 + rivaisInteressados(c).length * NEGOCIACAO.saidaPorRival),
+    );
     let novos = 0;
     while (novos < MERCADO.novosPorTurno && state.market.length < MERCADO.tamanhoMaximo) {
         state.market.push(gerarCandidato());
@@ -403,8 +406,9 @@ function fecharTurno() {
     const evolucoes = evoluirProfissionais();
     // Salários de quem esteve de serviço (horas extra e tarefeiros incluídos); baixas novas
     const escala = fecharEscalaDoTurno();
-    // Moral da equipa (js/moral.js): pedidos ao diretor e demissões
+    // Moral da equipa (js/moral.js): pedidos ao diretor e demissões; contratos a termo (js/mercado.js)
     const moral = processarMoral({ mortes: state.turno.criticosPerdidos, reputacao: rep });
+    const contratos = processarContratos();
     const totalSalarios = escala.salarios;
     const custoFuncionamento = ECONOMIA.custoEstrutura + (state.turno.altas + state.turno.internados) * ECONOMIA.custoPorDoente;
     const penalRep = rep < 70 ? Math.round((70 - rep) * ECONOMIA.penalizacaoReputacao) : 0;
@@ -451,6 +455,7 @@ function fecharTurno() {
         novosCandidatos,
         evolucoes,
         moral,
+        contratos,
         assuntosNovos: gabinete.novos,
         assuntosExpirados: gabinete.expirados,
         receitaBase,
