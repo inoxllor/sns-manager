@@ -33,7 +33,9 @@ const NUM_AVATARES = 64;
 
 // --- PARÂMETROS ECONÓMICOS (financiamento do SNS) ---
 const ECONOMIA = {
-    financiamentoBase: 1500, // transferência base do SNS por turno
+    // transferência base do SNS por turno. Escalas semanais: 3000 (era 1500) para a urgência com o
+    // mínimo de pessoal (28) dar lucro; sem contratar, os tarefeiros deixam o turno no vermelho
+    financiamentoBase: 3000,
     receitaPorAlta: 120, // financiamento por episódio resolvido (tipo GDH)
     receitaPorInternamento: 300, // encaminhados para internamento
     bonusReputacao: 60, // € por ponto de reputação acima de 70
@@ -138,8 +140,8 @@ const RISCO_CLINICO = {
 
 // --- MERCADO DE CONTRATAÇÃO ---
 const MERCADO = {
-    tamanhoMaximo: 8, // candidatos visíveis ao mesmo tempo
-    novosPorTurno: 2, // entram até 2 candidatos novos no fim de cada turno
+    tamanhoMaximo: 14, // candidatos visíveis ao mesmo tempo (escalas semanais: são precisas ~28 pessoas)
+    novosPorTurno: 3, // entram até 3 candidatos novos no fim de cada turno
     probSaida: 0.25, // cada candidato não contratado sai do mercado com esta probabilidade
     maxPerks: 2, // candidatos gerados trazem 0 a 2 perks (ver PERKS em data/pessoal.js)
 };
@@ -228,7 +230,7 @@ const AVISO_BAIXA_MINUTOS = 60;
 
 // Tarefeiros (prestadores por um turno): caros, sem perks nem afinidade, experiência sorteada
 const TAREFEIRO = {
-    custo: { medico: 840, enfermeiro: 360, auxiliar: 180, tecnico: 300 }, // € por turno de 12 h (paga-se à hora)
+    custo: { medico: 720, enfermeiro: 360, auxiliar: 180, tecnico: 300 }, // € por turno de 12 h (paga-se à hora)
     exp: [55, 75],
     nomes: { medico: 'Dr(a). Tarefeiro', enfermeiro: 'Enf. Tarefeiro', auxiliar: 'Aux. Tarefeiro', tecnico: 'Tec. Tarefeiro' },
 };

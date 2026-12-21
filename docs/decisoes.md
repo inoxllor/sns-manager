@@ -82,3 +82,8 @@ Lista curta para não voltar a discutir. Acrescentar uma linha por decisão nova
   Buracos: tarefeiros automáticos (escolha do RG, `state.tarefeirosAuto`, desligável), um por sector, só nas horas
   sem ninguém. Sem gestão o jogo perde ~€3 000 por turno; contratar até ao mínimo de 28 pessoas põe-no perto de zero
   com menos mortes. A calibração do mercado e do equilíbrio fica para um PR próprio.
+- 2026-12-21: Equilíbrio das escalas semanais. `financiamentoBase` 1500 → 3000, tarefeiro médico €840 → €720 por
+  12 h (€60/h), mercado com até 14 candidatos e 3 novos por turno. 5 sementes × 42 turnos: sem contratar −€1 188 por
+  turno e ~1 morte por turno (triagem entope com um enfermeiro por hora); a contratar até 28 pessoas +€1 556 por
+  turno (antes do custo de recrutamento, ~€730 por turno nos primeiros 42) e 0,26 mortes. A fadiga quase não pesa
+  com turnos espaçados (média ~9%); ligar a fadiga à semana fica para decisão futura.
