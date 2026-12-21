@@ -11,7 +11,8 @@
         "indice": "node tools/indice.js",
         "lint": "biome lint .",
         "format": "biome format --write .",
-        "check": "biome check ."
+        "check": "biome check .",
+        "importar:sns": "node tools/importar-dados-sns.js"
     },
     "engines": {
         "node": ">=22"
