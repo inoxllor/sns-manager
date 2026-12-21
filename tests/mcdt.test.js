@@ -14,7 +14,8 @@ test('um pedido MCDT mantém o doente na sala até ao resultado', () => {
 test('sem técnico os pedidos aguardam e não libertam doentes', () => {
     const j = carregarJogo({ semente: 13 });
     j.correr("MCDT.probabilidade.amarelo = 1; solicitarMCDT('amarelo'); processarMCDT()");
-    assert.equal(j.state.mcdt.fila.length, 1);
+    assert.equal(j.state.mcdt.fila.length, 0);
+    assert.equal(j.state.mcdt.emCurso.length, 1);
     assert.equal(j.correr("aguardamMCDT('amarelo')"), 1);
 });
 
