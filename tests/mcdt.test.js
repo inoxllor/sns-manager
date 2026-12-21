@@ -21,15 +21,15 @@ test('sem técnico os pedidos aguardam e não libertam doentes', () => {
 
 test('os resultados MCDT reduzem o risco de erro no tratamento', () => {
     const j = carregarJogo();
-    j.correr("state.mcdt.resultados.verde = 1");
+    j.correr('state.mcdt.resultados.verde = 1');
     assert.equal(j.correr("consumirResultadoMCDT('verde')"), true);
     assert.equal(j.correr("consumirResultadoMCDT('verde')"), false);
 });
 
 test('jogos antigos recebem uma fila MCDT vazia', () => {
     const j = carregarJogo();
-    j.correr("{ const antigo = { upgrades: { uicd: false } }; aplicarCompatibilidade(antigo); antigo.mcdt.fila.length }");
-    assert.equal(j.correr("{ const antigo = { upgrades: { uicd: false } }; aplicarCompatibilidade(antigo); antigo.mcdt.fila.length }"), 0);
+    j.correr('{ const antigo = { upgrades: { uicd: false } }; aplicarCompatibilidade(antigo); antigo.mcdt.fila.length }');
+    assert.equal(j.correr('{ const antigo = { upgrades: { uicd: false } }; aplicarCompatibilidade(antigo); antigo.mcdt.fila.length }'), 0);
 });
 
 test('o circuito externo conclui o exame e disponibiliza o resultado', () => {
