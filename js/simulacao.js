@@ -58,6 +58,7 @@ function passoSimulacao() {
     if (!tempoEsgotado) {
         state.shiftMinutes += 15; // Avança de 15 em 15 minutos simulados
         processarEntradaDoentes();
+        processarCenario();
         eventosAleatorios();
     }
     processarAtendimento();
@@ -411,5 +412,6 @@ function fecharTurno() {
         aguardamCama: totalAguardamCama(),
     };
     relatorio.indicadores = registarIndicadores(relatorio, liga);
+    relatorio.cenario = avancarCenario(relatorio);
     return relatorio;
 }

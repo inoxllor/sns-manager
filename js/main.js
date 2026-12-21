@@ -26,10 +26,56 @@ function preencherSelecaoHospital() {
     }
 }
 
+// Estado de um jogo acabado de abrir, para "Novo jogo" recomeçar do zero depois de já se ter jogado
+const ESTADO_INICIAL = JSON.stringify({ ...state, timerId: null });
+
+// --- MODO DE JOGO: carreira livre ou cenário oficial (data/cenarios.js), com os recordes do browser ---
+function preencherModosJogo() {
+    const sel = document.getElementById('select-modo');
+    for (const [id, c] of Object.entries(CENARIOS)) {
+        const op = document.createElement('option');
+        op.value = id;
+        op.textContent = `${c.emoji} Cenário: ${c.nome} (${c.turnos} turnos)`;
+        sel.appendChild(op);
+    }
+    renderizarModoJogo();
+}
+
+function renderizarModoJogo() {
+    const id = document.getElementById('select-modo').value;
+    const caixa = document.getElementById('modo-desc');
+    const c = CENARIOS[id];
+    if (!c) {
+        caixa.textContent = 'Gere a urgência sem limite de turnos e sobe na Liga SNS.';
+        return;
+    }
+    const recordes = lerRecordes()[id] || [];
+    caixa.innerHTML = `${c.desc} No fim recebes uma pontuação.<br><strong>🏆 Recordes neste browser:</strong> ${
+        recordes.length
+            ? `<ol>${recordes.map((r) => `<li>${r.pontos} pts · ${r.diretor} · ${r.hospital} · ${r.data}</li>`).join('')}</ol>`
+            : 'ainda nenhum.'
+    }`;
+}
+
 // --- MENU & SALVAGUARDA DE JOGO ---
 function iniciarNovoJogo() {
+    if (state.turnCount > 0 || state.shiftRunning) {
+        // Recomeça do zero, mas guarda as escolhas do menu (avatar, tema) e as preferências
+        clearInterval(state.timerId);
+        const manter = {
+            selectedAvatar: state.selectedAvatar,
+            theme: state.theme,
+            autoAbrirFluxo: state.autoAbrirFluxo,
+            speed: state.speed,
+        };
+        Object.assign(state, JSON.parse(ESTADO_INICIAL), manter);
+        definirSemente(null);
+        document.getElementById('btn-start').disabled = false;
+    }
     state.directorName = document.getElementById('input-director-name').value || 'Dr. Henrique Vasconcelos';
     escolherHospital(document.getElementById('select-hospital').value);
+    const modo = document.getElementById('select-modo').value;
+    if (CENARIOS[modo]) iniciarCenario(modo);
     document.getElementById('main-menu-overlay').style.display = 'none';
     atualizarUI();
     mostrarToast('🚀 Novo Jogo Iniciado com Sucesso!');
@@ -128,6 +174,7 @@ window.onload = () => {
     prepararBotoesCafe();
     inicializarPickerAvatares();
     preencherSelecaoHospital();
+    preencherModosJogo();
     aplicarPreferenciaAutoFluxo();
     prepararFerramentasTeste();
     document.addEventListener('keydown', (e) => {

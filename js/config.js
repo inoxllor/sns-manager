@@ -152,6 +152,20 @@ const ESCALA = {
     autoFolgaFadiga: 40,
 };
 
+// Pontuação dos cenários (pontuacaoCenario em js/cenarios.js). Os pesos de cada cenário multiplicam
+// as penalizações de erros e atrasos. Ordem de grandeza: um bom turno de dia ≈ 160 altas ≈ 200 pontos.
+const CENARIO_PONTOS = {
+    porAlta: 1,
+    porInternamento: 2,
+    porReputacao: 5, // reputação no fim do cenário (0–100)
+    eurosPorPonto: 500, // saldo acumulado do cenário: 1 ponto por cada €500 (negativo desconta)
+    porMorte: 40, // crítico perdido
+    porErro: 5, // evento adverso
+    porBaixa: 15, // baixa por exaustão
+    minutosAtrasoPorPonto: 10, // minutos do tempo médio Laranja acima da meta, somados por turno
+    recordesPorCenario: 5, // recordes guardados no browser por cenário
+};
+
 // Presets de escala (js/escalas.js). Os fixos são regras; os do jogador guardam a escala atual.
 // todosDeServico: quem está de folga volta; folgaMaxima: folga ao máximo de pessoas (os mais
 // cansados primeiro) sem deixar sectores sem o seu papel.

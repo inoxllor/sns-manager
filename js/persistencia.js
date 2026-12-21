@@ -27,6 +27,7 @@ function aplicarCompatibilidade(s) {
     if (!Array.isArray(s.modificadores)) s.modificadores = [];
     if (typeof s.escalaAuto !== 'boolean') s.escalaAuto = false;
     if (!Array.isArray(s.presetsEscala)) s.presetsEscala = [];
+    if (s.cenario === undefined) s.cenario = null;
     if (!Array.isArray(s.historico)) s.historico = [];
     if (!s.liga) {
         // Jogos antigos: a tabela que já existe continua, e o mês fecha quando completar os turnos
@@ -128,6 +129,28 @@ function aplicarPreferenciaAutoFluxo() {
     } catch (e) {}
     const chk = document.getElementById('chk-auto-fluxo');
     if (chk) chk.checked = !!state.autoAbrirFluxo;
+}
+
+// --- RECORDES DOS CENÁRIOS (no browser, fora do jogo gravado) ---
+function lerRecordes() {
+    try {
+        return JSON.parse(localStorage.getItem('sns_recordes')) || {};
+    } catch (e) {
+        return {};
+    }
+}
+
+// Junta uma entrada { pontos, diretor, hospital, data } aos recordes do cenário. Devolve a posição
+// (1 = melhor) ou null se não entrou nos CENARIO_PONTOS.recordesPorCenario melhores.
+function registarRecorde(cenarioId, entrada) {
+    const todos = lerRecordes();
+    const lista = [...(todos[cenarioId] || []), entrada].sort((a, b) => b.pontos - a.pontos);
+    const posicao = lista.indexOf(entrada) + 1;
+    todos[cenarioId] = lista.slice(0, CENARIO_PONTOS.recordesPorCenario);
+    try {
+        localStorage.setItem('sns_recordes', JSON.stringify(todos));
+    } catch (e) {}
+    return posicao <= CENARIO_PONTOS.recordesPorCenario ? posicao : null;
 }
 
 // Snapshot do jogo para relatórios de erros ou para partilhar um desafio: o estado completo

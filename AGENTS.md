@@ -11,12 +11,14 @@ Este ficheiro é a regra comum para Claude, Copilot, OpenCode, Codex, Jules e An
 | `data/pessoal.js` | `STAFF_INICIAL`, `MERCADO_INICIAL` (equipa e candidatos) |
 | `data/equipamentos.js` | `EQUIP_CATALOG` (preço, sectores, efeitos) |
 | `data/eventos.js` | `EVENTOS` aleatórios (probabilidade, texto, `aplicar(state)`) |
+| `data/cenarios.js` | `CENARIOS` oficiais (turnos, semente, modificadores, surtos) |
 | `data/hospitais.js` | `HOSPITAIS_SNS` (39 ULS + hospitais em PPP: menu e Liga SNS), diretores rivais |
 | `js/config.js` | `SECTORS`, `SALAS`, `ROOM_BASE`, `ECONOMIA` (números de equilíbrio) |
 | `js/estado.js` | objeto `state` (todo o estado do jogo, é o que se grava) |
 | `js/rng.js` | `aleatorio()`, `definirSemente(n)` |
 | `js/regras.js` | `pessoalDoSector`, `equipDoSector`, `ritmoAtendimento`, `fatorMCDT`, `recalcularCapacidades` |
 | `js/gabinete.js` | gabinete do diretor: `gerarAssuntos`, `decidirAssunto`, `modificador` (assuntos em `data/assuntos.js`) |
+| `js/cenarios.js` | cenários: `iniciarCenario`, `processarCenario`, `avancarCenario`, `pontuacaoCenario` |
 | `js/escalas.js` | escalas: `definirEscala`, `contratarTarefeiro`, `aplicarEscalaAuto`, horas extra e baixas |
 | `js/simulacao.js` | motor sem DOM: `prepararTurno`, `passoSimulacao`, `processarEntradaDoentes`, `processarAtendimento`, `processarFadiga`, `eventosAleatorios`, `fecharTurno`, `simularTurnoCompleto` |
 | `js/persistencia.js` | `salvarJogo`, `carregarJogoSalvo`, `aplicarCompatibilidade`, preferências |

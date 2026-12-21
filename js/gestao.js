@@ -320,7 +320,12 @@ function renderizarGabinete() {
         ? state.modificadores
               .map((m) => {
                   const def = definicaoAssunto(m.origem);
-                  const titulo = m.origem === 'liga' ? 'Resultado do mês na Liga SNS' : def?.titulo;
+                  const titulo =
+                      m.origem === 'liga'
+                          ? 'Resultado do mês na Liga SNS'
+                          : m.origem === 'cenario'
+                            ? `Cenário: ${CENARIOS[state.cenario?.id]?.nome || ''}`
+                            : def?.titulo;
                   return `<li>${descreverEfeitos({ modificadores: [m] })}${titulo ? ` · ${titulo}` : ''}</li>`;
               })
               .join('')
