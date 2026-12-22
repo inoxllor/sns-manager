@@ -1579,9 +1579,7 @@ body.theme-retro .ed-patient, body.theme-retro .ed-staff { border-radius: 0 !imp
 .ed-staff.ed-prof-tecnico,
 .ed-legend .leg-prof-tecnico { clip-path: polygon(25% 0, 75% 0, 100% 50%, 75% 100%, 25% 100%, 0 50%); }
 .ed-staff.ed-prof-auxiliar,
-.ed-legend .leg-prof-auxiliar { transform: rotate(45deg); border-radius: 2px; }
-.ed-staff.ed-prof-auxiliar::after,
-.ed-legend .leg-prof-auxiliar::after { transform: rotate(-45deg); }
+.ed-legend .leg-prof-auxiliar { clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%); }
 .ed-staff.ed-cansado::before { content: ""; position: absolute; inset: -4px; border: 1px dashed var(--heat-mid); border-radius: inherit; pointer-events: none; }
 .ed-staff.ed-exausto::before { content: ""; position: absolute; inset: -5px; border: 2px solid var(--accent-rose); border-radius: inherit; pointer-events: none; }
 .ed-patient.ed-estado-pendente {
@@ -1589,6 +1587,10 @@ body.theme-retro .ed-patient, body.theme-retro .ed-staff { border-radius: 0 !imp
     outline-offset: 2px;
     animation: ed-paciente-espera 1.5s ease-in-out infinite;
 }
+.ed-patient.ed-estado-entrada { opacity: .82; }
+.ed-patient.ed-estado-laranja { outline: 1px dashed rgba(255,255,255,.72); outline-offset: 1px; }
+.ed-patient.ed-estado-amarelo { border-bottom-width: 3px; }
+.ed-patient.ed-estado-verde { border-style: dotted; }
 .ed-patient.ed-estado-reanima { box-shadow: 0 0 0 2px rgba(255,255,255,.92), 0 0 9px rgba(239,68,68,.8); }
 .ed-patient.ed-estado-mcdt { border: 2px double #c4b5fd; }
 .ed-patient.ed-estado-altas { border: 2px solid #ecfccb; border-radius: 2px; }
