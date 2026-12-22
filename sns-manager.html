@@ -52,79 +52,99 @@
 </div>
 
 <!-- MODAL DE AJUDA / REGRAS -->
-<div id="help-overlay" style="display:none; position:fixed; inset:0; z-index:9998; background:rgba(3,7,18,0.80); backdrop-filter:blur(8px); justify-content:center; align-items:center; padding:20px;">
-    <div class="menu-card" style="max-width:780px;">
-        <div style="display:flex; justify-content:space-between; align-items:center; gap:10px;">
-            <h1 style="margin:0; text-align:left;">❓ Como Jogar — Regras</h1>
-            <button class="btn-secondary" style="padding:6px 12px;" onclick="fecharAjuda()">✕ Fechar</button>
+<div id="help-overlay" class="help-overlay" role="dialog" aria-modal="true" aria-labelledby="help-title" aria-describedby="help-pause-note" tabindex="-1" style="display:none;">
+    <div class="menu-card help-card">
+        <div class="help-header">
+            <h1 id="help-title">❓ Como jogar</h1>
+            <button class="btn-secondary" type="button" onclick="fecharAjuda()">✕ Fechar</button>
         </div>
-        <p style="text-align:left; color:var(--accent-emerald); font-weight:700; margin-top:-6px;">⏸️ O jogo está em pausa enquanto esta janela estiver aberta.</p>
+        <p id="help-pause-note" class="help-pause-note">⏸️ O jogo fica pausado enquanto esta janela está aberta. Fechá-la não retoma uma pausa manual.</p>
 
-        <div style="text-align:left; font-size:0.85rem; color:var(--text-main); display:flex; flex-direction:column; gap:16px; line-height:1.5;">
+        <nav class="help-index" aria-label="Índice da ajuda">
+            <a href="#help-primeiro-turno">Primeiro turno</a>
+            <a href="#help-durante-turno">Durante o turno</a>
+            <a href="#help-entre-turnos">Entre turnos</a>
+            <a href="#help-pausa-inteligente">Pausa inteligente</a>
+            <a href="#help-fluxo-mcdt">Fluxo e MCDT</a>
+            <a href="#help-regras">Regras completas</a>
+        </nav>
 
-            <div>
-                <div style="font-weight:800; color:var(--accent-cyan);">🎯 Objetivo</div>
-                És o Diretor Clínico de um serviço de urgência. Gere o pessoal, o equipamento e as finanças para tratar o máximo de doentes, manter a <strong>reputação</strong> alta e subir na <strong>Liga Nacional do SNS</strong>.
-            </div>
+        <div class="help-content">
+            <section id="help-primeiro-turno" class="help-section" aria-labelledby="help-primeiro-titulo">
+                <h2 id="help-primeiro-titulo">🚀 Primeiro turno: começa por aqui</h2>
+                <ol class="help-steps">
+                    <li><strong>Inicia o jogo.</strong> Escolhe hospital, director, tema e, se quiseres, um cenário.</li>
+                    <li><strong>Abre o Mapa tático.</strong> É o ecrã principal para acompanhar a urgência durante o turno.</li>
+                    <li><strong>Lê o gargalo.</strong> Observa a sala mais pressionada, a ocupação, a fila de triagem e os tempos de espera.</li>
+                    <li><strong>Corrige a causa.</strong> Usa a acção contextual da sala para reforçar a equipa ou a capacidade quando estiver disponível. Confirma também se há profissionais no sector certo.</li>
+                    <li><strong>Acompanha o percurso.</strong> Segue Entrada → Triagem → Reanimação/Laranja/Amarelo/Verde → Alta ou espera por cama.</li>
+                    <li><strong>Fecha o turno.</strong> Quando o turno terminar, consulta o relatório e prepara a equipa e os recursos para o turno seguinte.</li>
+                </ol>
+            </section>
 
-            <div>
-                <div style="font-weight:800; color:var(--accent-cyan);">🚨 Triagem de Manchester (prioridades)</div>
-                Cada doente é classificado por gravidade: <span style="color:#ef4444; font-weight:700;">🔴 Reanimação</span> (emergente/crítico), <span style="color:#f97316; font-weight:700;">🟠 Laranja</span> (muito urgente), <span style="color:#eab308; font-weight:700;">🟡 Amarelo</span> (urgente) e <span style="color:#22c55e; font-weight:700;">🟢 Verde</span> (pouco/não urgente). Cada sala tem uma lotação máxima.
-            </div>
+            <section id="help-durante-turno" class="help-section" aria-labelledby="help-durante-titulo">
+                <h2 id="help-durante-titulo">⏱️ Durante o turno</h2>
+                <p>O turno representa 12 horas simuladas, em passos de 15 minutos. Durante a operação, concentra-te na urgência: podes pausar ou alterar a velocidade, consultar o mapa, acompanhar filas e ocupação e executar acções operacionais disponíveis.</p>
+                <p>O mapa apresenta o fluxo agregado por etapa e por sala. As salas têm capacidade limitada; a sobrelotação, a falta de equipa e a espera prolongada são sinais para corrigir o gargalo.</p>
+                <p>O turno pode entrar em prorrogação enquanto houver doentes em Reanimação ou Laranja. Nessa fase não entram novos doentes.</p>
+            </section>
 
-            <div>
-                <div style="font-weight:800; color:var(--accent-cyan);">🔄 Fluxo do doente</div>
-                <strong>Entrada → Triagem → Sala de tratamento → Alta</strong> (ou Internamento nos casos complexos). No mapa do <em>Fluxo Tático</em>, um doente só transita depois de um profissional lhe <strong>tocar</strong> (tratar). A velocidade é maior em Reanimação/Laranja (urgência).
-            </div>
+            <section id="help-entre-turnos" class="help-section" aria-labelledby="help-entre-titulo">
+                <h2 id="help-entre-titulo">🗓️ Entre turnos: gestão e planeamento</h2>
+                <p>É entre turnos que deves tratar da meta-gestão: escalas, contratos e recrutamento, alocação estrutural, equipamentos, gabinete, imprensa, internato e decisões de liderança. Algumas áreas ficam bloqueadas enquanto a urgência está em funcionamento.</p>
+                <p>Consulta o relatório antes de decidir: compara altas, internamentos, tempos de espera, eventos adversos, custos e receitas. Mantém margem financeira, repõe a farmácia e evita concentrar toda a equipa nos sectores menos pressionados.</p>
+            </section>
 
-            <div>
-                <div style="font-weight:800; color:var(--accent-cyan);">⏱️ Turno de 12 horas</div>
-                Cada turno dura 12 horas simuladas. Avança 15 min por tique (ajusta a velocidade 1x/2x/4x no topo). <strong>O turno não fecha enquanto houver doentes em Reanimação ou Laranja</strong> — entra em <em>prorrogação</em> até estabilizá-los, sem admitir novos doentes.
-            </div>
+            <section id="help-pausa-inteligente" class="help-section" aria-labelledby="help-pausa-titulo">
+                <h2 id="help-pausa-titulo">🧭 Pausa inteligente e acção correctiva</h2>
+                <p>Uma vez por turno, o jogo pode pausar automaticamente perante um sinal operacional grave: Reanimação a 100% de ocupação ou uma fila de admissão/triagem acima do limiar definido.</p>
+                <p>A interface identifica a zona que originou a pausa e sugere uma resposta. Lê o motivo e usa a acção contextual apresentada no painel da zona — por exemplo, reforçar a equipa com um profissional elegível. A pausa é um alerta para agir, não uma penalização.</p>
+            </section>
 
-            <div>
-                <div style="font-weight:800; color:var(--accent-cyan);">👥 Pessoal e Alocação</div>
-                Quatro papéis: <strong>médicos</strong> (salas de tratamento), <strong>enfermeiros</strong> (triagem), <strong>técnicos</strong> (MCDT) e <strong>auxiliares</strong> (verde). No separador <em>Alocação &amp; Equipamentos</em> podes colocar vários profissionais por sector (respeitando o papel e a lotação). Mais pessoal = mais ritmo de atendimento. Contratar tem custo de recrutamento; cada profissional paga salário por turno e acumula <strong>fadiga</strong>. A <strong>experiência</strong> acelera o tratamento e reduz os erros clínicos, e a <strong>especialidade</strong> certa para o sector dá +15%. O mercado traz candidatos novos no fim de cada turno.
-            </div>
+            <section id="help-fluxo-mcdt" class="help-section" aria-labelledby="help-mcdt-titulo">
+                <h2 id="help-mcdt-titulo">🧪 Fluxo do doente e MCDT</h2>
+                <p>O percurso operacional é <strong>Entrada → Triagem → Reanimação/Laranja/Amarelo/Verde → Alta ou Internamento</strong>. As contagens do mapa representam grupos agregados; não são fichas clínicas individuais.</p>
+                <p>Quando são pedidos exames, entram na fila MCDT por prioridade. Os pedidos passam a processamento quando existe capacidade técnica e ficam concluídos quando o processamento termina. A falta de técnicos pode atrasar o circuito; os pedidos em espera podem gerar um alerta de atraso.</p>
+                <p>Os resultados disponíveis são apresentados por sala e por tipo de exame (análises ou imagiologia). São consumidos pelo circuito agregado do jogo e podem influenciar o tratamento simulado; não representam diagnósticos nem garantem um desfecho individual. Um alerta de atraso é operacional e não significa, por si só, dano clínico.</p>
+            </section>
 
-            <div>
-                <div style="font-weight:800; color:var(--accent-cyan);">👑 Liderança &amp; Escalas</div>
-                Nomeia <strong>chefes de equipa</strong> (bónus de eficácia/triagem) e define a <strong>estratégia de escala</strong> (rotativa reduz fadiga; intensiva aumenta-a). Acima de 50% de fadiga o desempenho cai (até metade com 100%) e os erros aumentam. Fora do turno da escala semanal descansa-se hora a hora (12 h de folga tiram 17 pontos; um turno de 12 h dá 48): semanas de 48 h ou turnos seguidos acumulam fadiga até à baixa.
-            </div>
+            <section id="help-regras" class="help-section" aria-labelledby="help-regras-titulo">
+                <h2 id="help-regras-titulo">📚 Regras completas</h2>
 
-            <div>
-                <div style="font-weight:800; color:var(--accent-cyan);">🛠️ Equipamentos</div>
-                Compra equipamento e <strong>aloca-o a sectores</strong>: monitores/ECG/ventilador aumentam o ritmo de atendimento; a <strong>cama de observação</strong> dá +2 lugares na sala; RX/TC e automação laboratorial (MCDT) aceleram o diagnóstico global. Cada doente tratado gasta medicamentos: reabastece a farmácia antes que esgote. Há mais doentes de manhã e ao fim do dia; o turno de noite (20h-08h) é mais calmo. O jogo grava-se sozinho no fim de cada turno.
-            </div>
+                <h3>🎯 Objectivo, reputação e Liga SNS</h3>
+                <p>És o Director Clínico de um serviço de urgência. Gere pessoal, equipamento e finanças para tratar doentes, manter a reputação e subir na Liga Nacional do SNS. A reputação influencia o financiamento e a classificação na liga.</p>
 
-            <div>
-                <div style="font-weight:800; color:var(--accent-cyan);">💶 Economia (financiamento SNS)</div>
-                No fim de cada turno recebes: <strong>financiamento base</strong> + valor <strong>por alta</strong> + valor <strong>por internamento</strong> + bónus se a reputação for &gt; 70. Pagas <strong>salários</strong> e sofres penalizações se a reputação for baixa ou multas por mortes de doentes (sobretudo quando a espera passa muito a meta). Gere a tesouraria para não ficares sem fundos.
-            </div>
+                <h3>🚨 Triagem de Manchester</h3>
+                <p>Os doentes são classificados por gravidade: Reanimação (emergente/crítico), Laranja (muito urgente), Amarelo (urgente) e Verde (pouco/não urgente). Cada sala tem uma lotação máxima.</p>
 
-            <div>
-                <div style="font-weight:800; color:var(--accent-cyan);">🛏️ Internamento</div>
-                Quem fica internado a partir dos Laranjas, Amarelos ou Verdes <strong>espera por cama na própria sala</strong>, a ocupar uma maca. As enfermarias libertam camas sobretudo de dia (11h–19h), por isso à noite as macas enchem. Um diagnóstico mais rápido (MCDT) decide mais depressa; a obra <strong>UICD</strong> (no painel das salas, no mapa tático) dá mais camas; camas de observação dão mais macas.
-            </div>
+                <h3>👥 Pessoal, liderança e escalas</h3>
+                <p>Médicos trabalham nas salas de tratamento, enfermeiros na triagem, técnicos no MCDT e auxiliares no sector Verde. A alocação respeita o papel e a capacidade. Experiência, especialidade, chefias e fadiga influenciam o desempenho. As estratégias de escala alteram a recuperação e o ritmo; a fadiga elevada reduz o rendimento e aumenta o risco de erros e baixas.</p>
 
-            <div>
-                <div style="font-weight:800; color:var(--accent-cyan);">🏁 Cenários</div>
-                No menu inicial podes escolher um cenário oficial (gripe sazonal, acidente rodoviário, auditoria, greve): dura um número fixo de turnos, é igual para todos (mesma sorte) e acaba com uma pontuação que entra nos recordes deste browser.
-            </div>
+                <h3>🛠️ Equipamentos e farmácia</h3>
+                <p>Compra equipamento e aloca-o aos sectores. Monitores, ECG e ventiladores podem aumentar o ritmo; camas de observação aumentam a capacidade; equipamentos de RX/TC e laboratório apoiam o circuito MCDT. Os tratamentos consomem medicamentos: acompanha o stock e reabastece a farmácia.</p>
 
-            <div>
-                <div style="font-weight:800; color:var(--accent-cyan);">⭐ Reputação &amp; 🏆 Liga SNS</div>
-                A reputação sobe ao tratar doentes e desce com sobrelotação ou críticos sem médico. Determina o financiamento e a tua posição na <strong>Liga SNS</strong>, onde ganhas pontos por reputação e turnos eficazes.
-            </div>
+                <h3>🛏️ Internamento</h3>
+                <p>Doentes que necessitam de internamento a partir de Laranja, Amarelo ou Verde podem aguardar cama na própria sala, ocupando uma maca. A disponibilidade de camas varia ao longo do dia. A obra UICD e as camas de observação aumentam a capacidade correspondente.</p>
 
-            <div>
-                <div style="font-weight:800; color:var(--accent-cyan);">💡 Dicas</div>
-                Garante sempre um médico em Reanimação; equilibra enfermeiros na triagem para não acumular fila; investe em equipamento nas salas mais pressionadas; e vigia a fadiga e a tesouraria.
-            </div>
+                <h3>💶 Economia</h3>
+                <p>No fecho de cada turno entram financiamento base, receitas por altas e internamentos e eventuais bónus de reputação. São pagos salários e custos operacionais; a reputação baixa e os eventos adversos podem trazer penalizações. Gere a tesouraria para manter o hospital sustentável.</p>
+
+                <h3>🏁 Cenários</h3>
+                <p>O menu inicial disponibiliza cenários com duração e condições próprias, como gripe sazonal, acidente rodoviário, auditoria ou greve. Os resultados contribuem para os recordes guardados neste browser.</p>
+
+                <h3>💡 Dicas de gestão</h3>
+                <ul>
+                    <li>Garante cobertura médica na Reanimação.</li>
+                    <li>Equilibra enfermeiros na triagem para evitar acumulação de fila.</li>
+                    <li>Reforça primeiro o sector que constitui o gargalo.</li>
+                    <li>Vigia tempos de espera por cama, resultados MCDT, fadiga e stock da farmácia.</li>
+                    <li>Usa o relatório de turno para preparar a gestão seguinte.</li>
+                </ul>
+            </section>
         </div>
 
-        <button class="btn-success" onclick="fecharAjuda()">✔️ Entendido — retomar jogo</button>
-        <button class="btn-secondary" style="margin-top:8px;" onclick="alternarFerramentasTeste()"><span id="btn-ferramentas-teste">Mostrar ferramentas de teste</span></button>
+        <button class="btn-success help-done" type="button" onclick="fecharAjuda()">✔️ Entendido — retomar jogo</button>
+        <button class="btn-secondary" type="button" style="margin-top:8px;" onclick="alternarFerramentasTeste()"><span id="btn-ferramentas-teste">Mostrar ferramentas de teste</span></button>
     </div>
 </div>
 
