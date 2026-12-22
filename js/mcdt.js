@@ -94,13 +94,13 @@ function consumirResultadoMCDT(sala) {
     const estado = estadoMCDT();
     const resultados = estado.resultados[sala];
     if (!resultados) return null;
-    if (resultados.laboratorio > 0) {
-        resultados.laboratorio--;
-        return 'laboratorio';
-    }
     if (resultados.imagem > 0) {
         resultados.imagem--;
         return 'imagem';
+    }
+    if (resultados.laboratorio > 0) {
+        resultados.laboratorio--;
+        return 'laboratorio';
     }
     return null;
 }
