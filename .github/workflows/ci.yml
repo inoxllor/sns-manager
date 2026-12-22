@@ -18,6 +18,7 @@ jobs:
       - run: npm ci
       - name: Biome (formato e lint)
         id: biome
+        continue-on-error: true
         run: npx biome ci . --diagnostic-level=error
       - name: Preparar correcção automática do Biome
         id: biome_fix
@@ -29,14 +30,14 @@ jobs:
           if [ -s "$RUNNER_TEMP/biome-fix.patch" ]; then
             echo "patch_created=true" >> "$GITHUB_OUTPUT"
             echo "### Mitigação automática do Biome" >> "$GITHUB_STEP_SUMMARY"
-            echo "Foi gerado um patch com as correcções seguras do Biome. Descarrega o artefacto `biome-fix-patch`, aplica-o no branch e deixa a CI repetir." >> "$GITHUB_STEP_SUMMARY"
+            printf '%s\\n' 'Foi gerado um patch com as correcções seguras do Biome. Descarrega o artefacto biome-fix-patch, aplica-o no branch e deixa a CI repetir.' >> "$GITHUB_STEP_SUMMARY"
             if [ "$biome_fix_status" -ne 0 ]; then
               echo "O Biome ainda reporta problemas depois das correcções automáticas; o patch não garante que todos os erros estejam resolvidos." >> "$GITHUB_STEP_SUMMARY"
             fi
           else
             echo "patch_created=false" >> "$GITHUB_OUTPUT"
             echo "### Biome: sem correcção automática segura" >> "$GITHUB_STEP_SUMMARY"
-            echo "O Biome falhou, mas `biome check --write` não produziu alterações. É necessária correcção manual." >> "$GITHUB_STEP_SUMMARY"
+            printf '%s\\n' 'O Biome falhou, mas biome check --write não produziu alterações. É necessária correcção manual.' >> "$GITHUB_STEP_SUMMARY"
           fi
       - name: Disponibilizar patch do Biome
         if: always() && steps.biome_fix.outputs.patch_created == 'true'
@@ -50,6 +51,11 @@ jobs:
         run: npm test
       - name: Simulação de 20 turnos
         run: npm run simular
+      - name: Bloquear integração se o Biome continuar a falhar
+        if: always() && steps.biome.outcome == 'failure'
+        run: |
+          echo "O Biome continua com erros. Os testes e a simulação foram executados para fornecer diagnóstico completo, mas a integração permanece bloqueada." >> "$GITHUB_STEP_SUMMARY"
+          exit 1
 
   browser:
     needs: testes
