@@ -1,0 +1,31 @@
+// Regressão visual da planta: classes e estados sem tocar no motor clínico.
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+
+const css = fs.readFileSync(path.join(__dirname, '..', 'sns-manager.css'), 'utf8');
+const mapa = fs.readFileSync(path.join(__dirname, '..', 'js', 'mapa.js'), 'utf8');
+
+test('planta diferencia salas, temas e estados operacionais', () => {
+    for (const sala of ['entrada', 'triagem', 'reanima', 'laranja', 'amarelo', 'verde', 'mcdt', 'altas', 'pessoal']) {
+        assert.match(css, new RegExp(`#edroom-${sala}\\s*\\{`));
+    }
+    assert.match(css, /\.ed-room\.ed-aviso/);
+    assert.match(css, /\.ed-room\.ed-overload/);
+    assert.match(css, /body\.theme-hospital \.ed-room/);
+    assert.match(css, /body\.theme-retro \.ed-room/);
+});
+
+test('pictogramas dos doentes combinam forma e prioridade, não apenas cor', () => {
+    for (const prioridade of ['reanima', 'laranja', 'amarelo', 'verde', 'triagem', 'entrada']) {
+        assert.match(css, new RegExp(`\\.ed-prioridade-${prioridade}\\s*\\{`));
+        assert.match(mapa, new RegExp(`ed-prioridade-${prioridade}`));
+    }
+    assert.match(mapa, /setAttribute\('aria-hidden', 'true'\)/);
+});
+
+test('a planta respeita movimento reduzido', () => {
+    assert.match(css, /prefers-reduced-motion:\s*reduce/);
+    assert.match(mapa, /prefers-reduced-motion:\s*reduce/);
+});
