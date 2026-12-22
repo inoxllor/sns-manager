@@ -34,10 +34,10 @@ test('a planta respeita movimento reduzido', () => {
 test('sinalética das salas usa símbolos funcionais e mantém nomes legíveis', () => {
     const labels = ['entrada', 'triagem', 'reanima', 'laranja', 'amarelo', 'verde', 'mcdt', 'altas', 'pessoal'];
     for (const sala of labels) {
-        assert.match(mapa, new RegExp(`ed-room-label-\$\{id\}`));
-        assert.match(css, new RegExp(`\\.ed-room-label-\$\{sala\}::before`));
+        assert.match(mapa, new RegExp('ed-room-label-' + sala));
+        assert.match(css, new RegExp('\\\\.ed-room-label-' + sala + '::before'));
     }
-    assert.match(mapa, /ed-room-label-\$\{id\}/);
+    assert.match(mapa, /ed-room-label-\\$\\{id\\}/);
     assert.match(css, /theme-hospital \\.ed-room \\.ed-room-label::before/);
     assert.match(css, /theme-retro \\.ed-room \\.ed-room-label::before/);
 });
