@@ -163,6 +163,21 @@ function construirLegenda() {
         </div>`;
 }
 
+// Feedback visual curto, sem alterar o estado do motor nem a sequência aleatória.
+function animarFeedback(el, classe) {
+    if (!el || reduzMovimento) return;
+    el.classList.remove(classe);
+    void el.offsetWidth;
+    el.classList.add(classe);
+    el.addEventListener(
+        'animationend',
+        (evento) => {
+            if (evento.target === el) el.classList.remove(classe);
+        },
+        { once: true },
+    );
+}
+
 function _spawnPatientDot(zoneId) {
     const map = document.getElementById('ed-map');
     const el = document.createElement('div');
@@ -189,6 +204,7 @@ function _spawnPatientDot(zoneId) {
     el.style.background = COR_TRIAGEM[zoneId] || '#94a3b8';
     posicionar(el, p.x, p.y);
     map.appendChild(el);
+    animarFeedback(el, 'ed-feedback-chegada');
     mapPatients.push(p);
     return p;
 }
@@ -257,7 +273,9 @@ function _setPatientZone(p, zoneId, vel) {
             'ed-estado-altas',
         );
         p.el.classList.add(`ed-estado-${zoneId}`);
+        animarFeedback(p.el, 'ed-feedback-transicao');
     }
+    animarFeedback(document.getElementById(`edroom-${zoneId}`), 'ed-feedback-sala');
 }
 
 function sincronizarMapa() {
@@ -563,7 +581,11 @@ function loopMapa(ts) {
             // Deteção de toque: liberta doentes pendentes da mesma zona que estejam ao alcance
             if (!m.emPausa) {
                 for (const p of mapPatients) {
-                    if (p.pendente && p.zone === m.zone && Math.hypot(p.x - m.x, p.y - m.y) < TOQUE_RAIO) libertarDoente(p);
+                    if (p.pendente && p.zone === m.zone && Math.hypot(p.x - m.x, p.y - m.y) < TOQUE_RAIO) {
+                        animarFeedback(m.el, 'ed-feedback-intervencao');
+                        animarFeedback(p.el, 'ed-feedback-tratamento');
+                        libertarDoente(p);
+                    }
                 }
             }
             if (!legDone) {
