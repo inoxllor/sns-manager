@@ -656,10 +656,19 @@ function renderizarPainelMapa() {
     const sec = SECTORS[sectorId];
     const op = estadoOperacional(sectorId);
     const fmt = (t) => (t === null ? '—' : `${t} min`);
+    const resultadosSala = state.mcdt.resultados[sectorId];
+    const resumoResultados = resultadosSala
+        ? `<div class="ed-painel-mcdt"><strong>Resultados MCDT disponíveis</strong><p>Análises: ${resultadosSala.laboratorio} · Imagiologia: ${resultadosSala.imagem}</p>${resultadosSala.laboratorio + resultadosSala.imagem > 0 ? '<small>Os resultados são aplicados automaticamente nos próximos atendimentos desta sala.</small>' : '<small>Sem resultados pendentes nesta sala.</small>'}</div>`
+        : '';
+    const resumoMCDT =
+        sectorId === 'mcdt'
+            ? `<div class="ed-painel-mcdt"><strong>Resultados disponíveis no serviço</strong><ul>${SALAS.map((sala) => `<li>${NOME_SALA[sala]}: análises ${state.mcdt.resultados[sala].laboratorio} · imagiologia ${state.mcdt.resultados[sala].imagem}</li>`).join('')}</ul><small>Os resultados são consumidos automaticamente no atendimento da respectiva sala.</small></div>`
+            : resumoResultados;
     estado.innerHTML = `<h3>${sec.nome}</h3>
         <div class="ed-painel-num">${op.max ? `${op.atual}/${op.max} doentes${op.esperaCama ? ` (${op.esperaCama} à espera de cama)` : ''} · ` : sectorId === 'triagem' ? `${op.atual} à espera · ` : ''}ritmo ${op.ritmo.toFixed(1)}${op.meta ? ` · tempo ${fmt(op.tempo)} (meta ${op.meta} min)` : ''}${sectorId === 'mcdt' ? ` · fator MCDT ${fatorMCDT().toFixed(2)}× · fila ${state.mcdt.fila.length} · em curso ${state.mcdt.emCurso.length} · resultados disponíveis ${Object.values(state.mcdt.resultados).reduce((a, r) => a + r.laboratorio + r.imagem, 0)}` : INTERNAMENTO.salas.includes(sectorId) ? ` · diagnóstico (MCDT) ${fatorMCDT().toFixed(2)}×` : ''}</div>
         <ul class="ed-painel-equipa">${op.equipa.map((p) => `<li>${p.name}${p.tarefeiro ? ' (tarefeiro)' : ''} · fadiga ${Math.round(p.fatigue)}%</li>`).join('') || '<li>Sem equipa</li>'}</ul>
-        <ul class="ed-painel-alertas">${op.alertas.map((a) => `<li class="${a.gravidade === 'grave' ? 'alert-grave' : ''}">${a.texto}</li>`).join('') || '<li class="alert-ok">Sem alertas</li>'}</ul>`;
+        <ul class="ed-painel-alertas">${op.alertas.map((a) => `<li class="${a.gravidade === 'grave' ? 'alert-grave' : ''}">${a.texto}</li>`).join('') || '<li class="alert-ok">Sem alertas</li>'}</ul>
+        ${resumoMCDT}`;
 
     // Os controlos só se redesenham quando mudam, para não fechar uma lista aberta a meio do turno
     const elegiveis = state.staff.filter((s) => s.role === sec.papelReq && !s.assignedSector && s.escala !== 'baixa');
