@@ -8,8 +8,8 @@ const css = fs.readFileSync(path.join(__dirname, '..', 'sns-manager.css'), 'utf8
 const mapa = fs.readFileSync(path.join(__dirname, '..', 'js', 'mapa.js'), 'utf8');
 
 test('cada função profissional tem pictograma próprio na planta e legenda', () => {
+    assert.match(mapa, /ed-prof-\$\{s\.role\}/);
     for (const role of ['medico', 'enfermeiro', 'tecnico', 'auxiliar']) {
-        assert.match(mapa, new RegExp(`ed-prof-\\$\\{s\\.role\\}`));
         assert.match(css, new RegExp(`ed-prof-${role}::after`));
         assert.match(css, new RegExp(`leg-prof-${role}::after`));
     }
@@ -25,6 +25,6 @@ test('a espera por intervenção e os estados do percurso são visualmente disti
 });
 
 test('a espera animada respeita movimento reduzido', () => {
-    assert.match(css, /prefers-reduced-motion:\\s*reduce/);
+    assert.match(css, /prefers-reduced-motion:\s*reduce/);
     assert.match(mapa, /reduzMovimento/);
 });
