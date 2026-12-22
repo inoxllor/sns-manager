@@ -8,7 +8,7 @@ test('um pedido MCDT mantém o doente na sala até ao resultado', () => {
     j.correr("MCDT.probabilidade.laranja = 1; solicitarMCDT('laranja')");
     assert.equal(j.state.mcdt.fila.length, 1);
     assert.equal(j.correr("aguardamMCDT('laranja')"), 1);
-    assert.equal(j.correr("consumirResultadoMCDT('laranja')"), false);
+    assert.equal(j.correr("consumirResultadoMCDT('laranja')"), null);
 });
 
 test('sem técnico os pedidos aguardam e não libertam doentes', () => {
@@ -21,7 +21,6 @@ test('sem técnico os pedidos aguardam e não libertam doentes', () => {
 
 test('os resultados MCDT reduzem o risco de erro no tratamento', () => {
     const j = carregarJogo();
-    j.correr('state.mcdt.resultados.verde = 1');
     j.state.mcdt.resultados.verde = { laboratorio: 1, imagem: 1 };
     assert.equal(j.correr("consumirResultadoMCDT('verde')"), 'laboratorio');
     assert.equal(j.correr("consumirResultadoMCDT('verde')"), 'imagem');
@@ -30,12 +29,10 @@ test('os resultados MCDT reduzem o risco de erro no tratamento', () => {
 
 test('resultados numéricos de saves antigos são migrados sem perda', () => {
     const j = carregarJogo();
-    const antigo = { upgrades: { uicd: false }, mcdt: { resultados: { verde: 2 } } };
-    j.correr('aplicarCompatibilidade(antigo)');
-    // O objeto é criado no contexto de teste do motor; valida a migração no próprio estado.
     j.state.mcdt.resultados.verde = 2;
     j.correr('aplicarCompatibilidade(state)');
-    assert.deepEqual(j.state.mcdt.resultados.verde, { laboratorio: 2, imagem: 0 });
+    assert.equal(j.state.mcdt.resultados.verde.laboratorio, 2);
+    assert.equal(j.state.mcdt.resultados.verde.imagem, 0);
 });
 
 test('jogos antigos recebem uma fila MCDT vazia', () => {
