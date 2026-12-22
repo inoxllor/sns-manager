@@ -246,7 +246,16 @@ function _setPatientZone(p, zoneId, vel) {
             'ed-prioridade-triagem',
         );
         p.el.classList.add(`ed-prioridade-${zoneId}`);
-        p.el.classList.remove('ed-estado-entrada', 'ed-estado-triagem', 'ed-estado-reanima', 'ed-estado-laranja', 'ed-estado-amarelo', 'ed-estado-verde', 'ed-estado-mcdt', 'ed-estado-altas');
+        p.el.classList.remove(
+            'ed-estado-entrada',
+            'ed-estado-triagem',
+            'ed-estado-reanima',
+            'ed-estado-laranja',
+            'ed-estado-amarelo',
+            'ed-estado-verde',
+            'ed-estado-mcdt',
+            'ed-estado-altas',
+        );
         p.el.classList.add(`ed-estado-${zoneId}`);
     }
 }
