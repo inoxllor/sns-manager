@@ -225,7 +225,10 @@ const MCDT = {
     probabilidade: { reanima: 0, laranja: 0, amarelo: 0.25, verde: 0.08 },
     passos: { laboratorio: 2, imagem: 3 },
     limiarAtrasoPassos: 4, // 60 minutos sem resultado: alerta operacional, sem alterar o risco clínico
-    reducaoErroComResultado: 0.75,
+    // Análises apoiam decisões terapêuticas; imagiologia melhora sobretudo a orientação e o ritmo.
+    reducaoErroLaboratorio: 0.65,
+    reducaoErroImagem: 0.85,
+    bonusRitmoImagem: 0.1, // ritmo adicional por resultado de imagem disponível, consumido no atendimento
 };
 
 // --- FARMÁCIA ---
