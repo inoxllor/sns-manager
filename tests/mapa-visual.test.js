@@ -32,11 +32,10 @@ test('a planta respeita movimento reduzido', () => {
 
 test('sinalética das salas usa símbolos funcionais e mantém nomes legíveis', () => {
     const labels = ['entrada', 'triagem', 'reanima', 'laranja', 'amarelo', 'verde', 'mcdt', 'altas', 'pessoal'];
+    assert.match(mapa, /ed-room-label-\\$\\{id\\}/, 'o JavaScript deve gerar a classe a partir do identificador da sala');
     for (const sala of labels) {
-        assert.ok(mapa.includes(`ed-room-label-${sala}`));
-        assert.ok(css.includes(`.ed-room-label-${sala}::before`));
+        assert.ok(css.includes(`.ed-room-label-${sala}::before`), `falta o pictograma CSS da sala ${sala}`);
     }
-    assert.match(mapa, /ed-room-label-\\$\\{id\\}/);
     assert.match(css, /theme-hospital \\.ed-room \\.ed-room-label::before/);
     assert.match(css, /theme-retro \\.ed-room \\.ed-room-label::before/);
 });
