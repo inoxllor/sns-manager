@@ -47,15 +47,30 @@ jobs:
           path: ${{ runner.temp }}/biome-fix.patch
           if-no-files-found: error
           retention-days: 7
-      - name: Testes
+      - name: Testes Node
+        id: testes_node
+        continue-on-error: true
         run: npm test
       - name: Simulação de 20 turnos
+        id: simulacao
+        if: always()
+        continue-on-error: true
         run: npm run simular
-      - name: Bloquear integração se o Biome continuar a falhar
-        if: always() && steps.biome.outcome == 'failure'
+      - name: Bloquear integração se alguma validação falhar
+        if: always()
+        env:
+          BIOME_OUTCOME: ${{ steps.biome.outcome }}
+          TESTES_OUTCOME: ${{ steps.testes_node.outcome }}
+          SIMULACAO_OUTCOME: ${{ steps.simulacao.outcome }}
         run: |
-          echo "O Biome continua com erros. Os testes e a simulação foram executados para fornecer diagnóstico completo, mas a integração permanece bloqueada." >> "$GITHUB_STEP_SUMMARY"
-          exit 1
+          echo "### Resumo das validações" >> "$GITHUB_STEP_SUMMARY"
+          echo "- Biome: $BIOME_OUTCOME" >> "$GITHUB_STEP_SUMMARY"
+          echo "- Testes Node: $TESTES_OUTCOME" >> "$GITHUB_STEP_SUMMARY"
+          echo "- Simulação: $SIMULACAO_OUTCOME" >> "$GITHUB_STEP_SUMMARY"
+          if [ "$BIOME_OUTCOME" != "success" ] || [ "$TESTES_OUTCOME" != "success" ] || [ "$SIMULACAO_OUTCOME" != "success" ]; then
+            echo "Uma ou mais validações falharam. A integração fica bloqueada até nova execução verde." >> "$GITHUB_STEP_SUMMARY"
+            exit 1
+          fi
 
   browser:
     needs: testes
