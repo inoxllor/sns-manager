@@ -67,7 +67,7 @@ npm run simular      # 20 turnos com semente 1; opções: -- --turnos 10 --semen
 npm run biome:fix    # aplicar correcções seguras de formato e lint antes de cada commit
 ```
 
-Se o Biome falhar na CI, o job tenta automaticamente `biome check --write .` e publica o patch seguro como artefacto `biome-fix-patch` (retenção de 7 dias). Aplica o patch no branch e aguarda nova CI; se não for gerado artefacto, a falha exige correcção manual. O job original continua vermelho até o código corrigido ser enviado.
+Se o Biome falhar na CI, o job tenta automaticamente `biome check --write .` e publica o patch seguro como artefacto `biome-fix-patch` (retenção de 7 dias). Os testes Node e a simulação continuam a executar para recolher diagnóstico completo; no fim, um passo de bloqueio mantém o job vermelho enquanto o Biome falhar. Aplica o patch no branch e aguarda nova CI; se não for gerado artefacto, a falha exige correcção manual. O patch nunca é integrado automaticamente nem substitui uma nova execução sobre o commit corrigido.
 
 Antes de entregar: `npm test` e `npx biome ci .` sem erros. Se mexeres na interface,
 corre também `npm run testar:browser` (se o Playwright existir na máquina) ou abre o jogo
