@@ -1425,3 +1425,127 @@ button.ed-flow-stage:hover, button.ed-flow-stage:focus-visible {
         scroll-behavior: auto;
     }
 }
+
+
+/* --- Fase 11A: linguagem visual arquitectónica da planta --- */
+.ed-map {
+    isolation: isolate;
+    background-color: var(--pitch-bg);
+    background-image:
+        linear-gradient(rgba(148, 163, 184, 0.045) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(148, 163, 184, 0.045) 1px, transparent 1px),
+        radial-gradient(ellipse at 50% 45%, rgba(56, 189, 248, 0.075), transparent 68%);
+    background-size: 24px 24px, 24px 24px, auto;
+}
+.ed-room {
+    overflow: hidden;
+    border: 1px solid rgba(148, 163, 184, 0.42);
+    border-radius: 10px;
+    background-color: rgba(30, 41, 59, 0.72);
+    background-image:
+        linear-gradient(135deg, rgba(255,255,255,0.055), transparent 48%),
+        repeating-linear-gradient(0deg, transparent 0 17px, rgba(148,163,184,0.045) 17px 18px);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,0.10), inset 0 -12px 24px rgba(0,0,0,0.16), 0 3px 10px rgba(0,0,0,0.12);
+    transition: border-color .2s ease, background-color .2s ease, box-shadow .2s ease;
+}
+.ed-room::after {
+    content: "";
+    position: absolute;
+    left: 8px;
+    right: 8px;
+    bottom: 17px;
+    height: 3px;
+    border-radius: 3px;
+    background: linear-gradient(90deg, transparent, rgba(203,213,225,0.22) 18% 82%, transparent);
+    pointer-events: none;
+}
+.ed-room .ed-room-label {
+    z-index: 1;
+    top: 6px;
+    left: 8px;
+    max-width: calc(100% - 16px);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    padding: 3px 6px;
+    border: 1px solid rgba(203,213,225,0.18);
+    border-radius: 5px;
+    background: rgba(15,23,42,0.48);
+    letter-spacing: .035em;
+}
+.ed-room .ed-room-count {
+    z-index: 2;
+    top: auto;
+    right: 7px;
+    bottom: 5px;
+    padding: 2px 5px;
+    border-radius: 5px;
+    background: rgba(15,23,42,0.62);
+    color: #f8fafc;
+    font-variant-numeric: tabular-nums;
+}
+.ed-room .ed-room-info {
+    z-index: 1;
+    bottom: 5px;
+    left: 7px;
+    right: 52px;
+    font-size: .58rem;
+    color: rgba(226,232,240,.82);
+}
+#edroom-entrada { border-top: 3px solid #94a3b8; background-color: rgba(71,85,105,.42); }
+#edroom-triagem { border-top: 3px solid #38bdf8; background-color: rgba(14,116,144,.25); }
+#edroom-reanima { border: 1px solid rgba(248,113,113,.68); border-top: 3px solid #ef4444; background-color: rgba(127,29,29,.28); }
+#edroom-laranja { border-top: 3px solid #f97316; background-color: rgba(154,52,18,.24); }
+#edroom-amarelo { border-top: 3px solid #eab308; background-color: rgba(133,77,14,.22); }
+#edroom-verde { border-top: 3px solid #22c55e; background-color: rgba(20,83,45,.24); }
+#edroom-mcdt { border-top: 3px solid #818cf8; background-color: rgba(49,46,129,.25); }
+#edroom-altas { border-top: 3px solid #84cc16; background-color: rgba(63,98,18,.22); }
+#edroom-pessoal { border-top: 3px solid #a78bfa; background-color: rgba(76,29,149,.20); }
+.ed-room.ed-aviso { border-color: var(--heat-mid); box-shadow: inset 0 0 0 1px rgba(234,179,8,.24), 0 0 12px rgba(234,179,8,.10); }
+.ed-room.ed-overload { border-color: var(--accent-rose); box-shadow: inset 0 0 0 1px rgba(251,113,133,.35), 0 0 16px rgba(244,63,94,.16); }
+.ed-room.ed-selecionada {
+    border-width: 2px;
+    box-shadow: inset 0 0 0 1px var(--accent-cyan), 0 0 0 2px rgba(56,189,248,.18), 0 6px 16px rgba(0,0,0,.2);
+}
+button.ed-room:hover { filter: brightness(1.13); }
+button.ed-room:focus-visible { outline: 3px solid var(--accent-cyan); outline-offset: 3px; z-index: 5; }
+.ed-patient {
+    width: 12px;
+    height: 12px;
+    border: 1px solid rgba(255,255,255,.82);
+    box-shadow: 0 1px 4px rgba(0,0,0,.48);
+}
+.ed-prioridade-reanima { border: 2px double #fff !important; border-radius: 2px !important; box-shadow: 0 0 0 2px rgba(239,68,68,.42), 0 1px 4px rgba(0,0,0,.5); }
+.ed-prioridade-laranja { border: 2px dashed #fff !important; border-radius: 3px !important; }
+.ed-prioridade-amarelo { border: 2px solid #fff !important; border-radius: 50% 50% 3px 3px !important; }
+.ed-prioridade-verde { border: 2px dotted #fff !important; border-radius: 50% !important; }
+.ed-prioridade-triagem { border: 2px solid #e0f2fe !important; border-radius: 3px 50% 50% 50% !important; }
+.ed-prioridade-entrada { border: 2px solid #fff !important; border-radius: 2px !important; }
+.ed-staff {
+    width: 14px;
+    height: 14px;
+    border: 2px solid rgba(255,255,255,.9);
+    box-shadow: 0 1px 5px rgba(0,0,0,.55);
+}
+.ed-staff.ed-cansado { outline: 2px solid var(--heat-mid); outline-offset: 1px; }
+.ed-staff.ed-exausto { outline: 2px solid var(--accent-rose); outline-offset: 2px; }
+.ed-legend .leg-dot { width: 12px; height: 12px; }
+.ed-legend .leg-sq { width: 13px; height: 13px; }
+body.theme-hospital .ed-map { background-color: #e8eef3; background-image: linear-gradient(#d5dee7 1px, transparent 1px), linear-gradient(90deg, #d5dee7 1px, transparent 1px); }
+body.theme-hospital .ed-room { background-color: rgba(255,255,255,.88); border-color: #94a3b8; box-shadow: inset 0 1px 0 #fff, 0 2px 7px rgba(15,23,42,.10); }
+body.theme-hospital .ed-room .ed-room-label { color: #0f172a; background: rgba(255,255,255,.88); border-color: #cbd5e1; }
+body.theme-hospital .ed-room .ed-room-count { color: #0f172a; background: rgba(255,255,255,.92); }
+body.theme-hospital .ed-room .ed-room-info { color: #334155; }
+body.theme-retro .ed-room { border-radius: 2px; border-width: 2px; box-shadow: 3px 3px 0 rgba(0,0,0,.32); }
+body.theme-retro .ed-room .ed-room-label { border-radius: 0; border-width: 2px; }
+body.theme-retro .ed-patient, body.theme-retro .ed-staff { border-radius: 0 !important; }
+@media (max-width: 700px) {
+    .ed-map { height: 390px; min-width: 0; }
+    .ed-room { border-radius: 6px; }
+    .ed-room .ed-room-label { font-size: .56rem; padding: 2px 3px; left: 3px; }
+    .ed-room .ed-room-info { display: none; }
+    .ed-room .ed-room-count { font-size: .58rem; right: 3px; bottom: 3px; }
+}
+@media (prefers-reduced-motion: reduce) {
+    .ed-room, .ed-room.ed-overload { animation: none !important; transition: none !important; }
+    .ed-room.ed-overload { box-shadow: inset 0 0 0 2px var(--accent-rose); }
+}
