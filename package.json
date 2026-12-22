@@ -10,6 +10,7 @@
         "testar:browser": "node tools/testar-browser.js",
         "indice": "node tools/indice.js",
         "lint": "biome lint .",
+        "biome:fix": "biome check --write .",
         "format": "biome format --write .",
         "check": "biome check .",
         "importar:sns": "node tools/importar-dados-sns.js"
