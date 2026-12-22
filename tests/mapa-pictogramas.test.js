@@ -29,7 +29,6 @@ test('a espera animada respeita movimento reduzido', () => {
     assert.match(mapa, /reduzMovimento/);
 });
 
-
 test('o mapa dá feedback visual de chegada, transição, tratamento e intervenção', () => {
     for (const classe of [
         'ed-feedback-chegada',
