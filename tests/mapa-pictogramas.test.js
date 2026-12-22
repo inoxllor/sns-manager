@@ -28,3 +28,18 @@ test('a espera animada respeita movimento reduzido', () => {
     assert.match(css, /prefers-reduced-motion:\s*reduce/);
     assert.match(mapa, /reduzMovimento/);
 });
+
+
+test('o mapa dá feedback visual de chegada, transição, tratamento e intervenção', () => {
+    for (const classe of ['ed-feedback-chegada', 'ed-feedback-transicao', 'ed-feedback-tratamento', 'ed-feedback-intervencao', 'ed-feedback-sala']) {
+        assert.match(mapa, new RegExp(classe));
+        assert.match(css, new RegExp(classe));
+    }
+    assert.match(mapa, /function animarFeedback\(el, classe\)/);
+    assert.match(mapa, /evento\.target === el/);
+});
+
+test('os novos feedbacks não executam animações quando o utilizador reduz movimento', () => {
+    assert.match(mapa, /if \(!el \|\| reduzMovimento\) return/);
+    assert.match(css, /prefers-reduced-motion:\\s*reduce[\\s\\S]*?ed-feedback-sala/);
+});
