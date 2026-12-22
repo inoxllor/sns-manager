@@ -1549,3 +1549,62 @@ body.theme-retro .ed-patient, body.theme-retro .ed-staff { border-radius: 0 !imp
     .ed-room, .ed-room.ed-overload { animation: none !important; transition: none !important; }
     .ed-room.ed-overload { box-shadow: inset 0 0 0 2px var(--accent-rose); }
 }
+
+
+/* --- Fase 11B: pictogramas de equipa e estados do percurso doente --- */
+.ed-staff::after,
+.ed-legend .leg-sq::after {
+    display: grid;
+    width: 100%;
+    height: 100%;
+    place-items: center;
+    color: #fff;
+    font-size: 9px;
+    font-weight: 900;
+    line-height: 1;
+    text-shadow: 0 1px 2px rgba(0,0,0,.8);
+}
+.ed-prof-medico::after,
+.leg-prof-medico::after { content: "+"; }
+.ed-prof-enfermeiro::after,
+.leg-prof-enfermeiro::after { content: "✚"; }
+.ed-prof-tecnico::after,
+.leg-prof-tecnico::after { content: "⚙"; font-size: 8px; }
+.ed-prof-auxiliar::after,
+.leg-prof-auxiliar::after { content: "•"; font-size: 13px; }
+.ed-staff.ed-prof-medico,
+.ed-legend .leg-prof-medico { border-radius: 50%; }
+.ed-staff.ed-prof-enfermeiro,
+.ed-legend .leg-prof-enfermeiro { clip-path: polygon(50% 0, 94% 18%, 88% 72%, 50% 100%, 12% 72%, 6% 18%); }
+.ed-staff.ed-prof-tecnico,
+.ed-legend .leg-prof-tecnico { clip-path: polygon(25% 0, 75% 0, 100% 50%, 75% 100%, 25% 100%, 0 50%); }
+.ed-staff.ed-prof-auxiliar,
+.ed-legend .leg-prof-auxiliar { transform: rotate(45deg); border-radius: 2px; }
+.ed-staff.ed-prof-auxiliar::after,
+.ed-legend .leg-prof-auxiliar::after { transform: rotate(-45deg); }
+.ed-staff.ed-cansado::before { content: ""; position: absolute; inset: -4px; border: 1px dashed var(--heat-mid); border-radius: inherit; pointer-events: none; }
+.ed-staff.ed-exausto::before { content: ""; position: absolute; inset: -5px; border: 2px solid var(--accent-rose); border-radius: inherit; pointer-events: none; }
+.ed-patient.ed-estado-pendente {
+    outline: 2px dashed #fff !important;
+    outline-offset: 2px;
+    animation: ed-paciente-espera 1.5s ease-in-out infinite;
+}
+.ed-patient.ed-estado-reanima { box-shadow: 0 0 0 2px rgba(255,255,255,.92), 0 0 9px rgba(239,68,68,.8); }
+.ed-patient.ed-estado-mcdt { border: 2px double #c4b5fd; }
+.ed-patient.ed-estado-altas { border: 2px solid #ecfccb; border-radius: 2px; }
+.ed-patient.ed-estado-triagem { box-shadow: 0 0 0 1px rgba(224,242,254,.8); }
+@keyframes ed-paciente-espera {
+    0%, 100% { box-shadow: 0 0 0 1px rgba(255,255,255,.35); }
+    50% { box-shadow: 0 0 0 4px rgba(255,255,255,.08); }
+}
+.ed-legend .leg-sq { display: inline-grid; place-items: center; overflow: visible; }
+.ed-legend .leg-dot.leg-prioridade-reanima { border-style: double; border-width: 3px; }
+.ed-legend .leg-dot.leg-prioridade-laranja { border-style: dashed; border-width: 2px; }
+.ed-legend .leg-dot.leg-prioridade-amarelo { border-radius: 50% 50% 3px 3px; }
+.ed-legend .leg-dot.leg-prioridade-verde { border-style: dotted; border-width: 2px; }
+body.theme-hospital .ed-staff::after,
+body.theme-hospital .ed-legend .leg-sq::after { color: #fff; text-shadow: 0 1px 2px #0f172a; }
+body.theme-retro .ed-patient.ed-estado-pendente { animation: none; outline-style: double !important; }
+@media (prefers-reduced-motion: reduce) {
+    .ed-patient.ed-estado-pendente { animation: none !important; outline-style: double !important; }
+}
