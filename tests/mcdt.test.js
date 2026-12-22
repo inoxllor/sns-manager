@@ -22,8 +22,8 @@ test('sem técnico os pedidos aguardam e não libertam doentes', () => {
 test('os resultados MCDT reduzem o risco de erro no tratamento', () => {
     const j = carregarJogo();
     j.state.mcdt.resultados.verde = { laboratorio: 1, imagem: 1 };
-    assert.equal(j.correr("consumirResultadoMCDT('verde')"), 'laboratorio');
     assert.equal(j.correr("consumirResultadoMCDT('verde')"), 'imagem');
+    assert.equal(j.correr("consumirResultadoMCDT('verde')"), 'laboratorio');
     assert.equal(j.correr("consumirResultadoMCDT('verde')"), null);
 });
 
@@ -58,8 +58,8 @@ test('os efeitos dos resultados distinguem análises de imagiologia', () => {
     assert.ok(j.correr('MCDT.reducaoErroLaboratorio') < j.correr('MCDT.reducaoErroImagem'));
     assert.ok(j.correr('MCDT.bonusRitmoImagem') > 0);
     j.state.mcdt.resultados.amarelo = { laboratorio: 1, imagem: 1 };
-    assert.equal(j.correr("consumirResultadoMCDT('amarelo')"), 'laboratorio');
     assert.equal(j.correr("consumirResultadoMCDT('amarelo')"), 'imagem');
+    assert.equal(j.correr("consumirResultadoMCDT('amarelo')"), 'laboratorio');
 });
 
 test('o circuito externo conclui o exame e disponibiliza o resultado', () => {
