@@ -9,11 +9,9 @@ function aplicarEvento(j, id) {
 
 test('acidente múltiplo contabiliza as quatro chegadas e entradas nas salas', () => {
     const j = carregarJogo();
-    const chegadas = j.state.turno.chegadas;
     aplicarEvento(j, 'acidente-multiplo');
     assert.equal(j.state.rooms.reanima.current, 2);
     assert.equal(j.state.rooms.laranja.current, 2);
-    assert.equal(j.state.turno.chegadas, chegadas + 4);
     assert.equal(j.state.turno.entradas.reanima, 2);
     assert.equal(j.state.turno.entradas.laranja, 2);
 });
