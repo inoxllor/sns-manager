@@ -231,7 +231,14 @@ function _setPatientZone(p, zoneId, vel) {
     moverPara(p, pt.x, pt.y, vel != null ? vel : velDoenteZona(zoneId));
     if (p.el) {
         p.el.style.background = COR_TRIAGEM[zoneId] || '#94a3b8';
-        p.el.classList.remove('ed-prioridade-reanima', 'ed-prioridade-laranja', 'ed-prioridade-amarelo', 'ed-prioridade-verde', 'ed-prioridade-entrada', 'ed-prioridade-triagem');
+        p.el.classList.remove(
+            'ed-prioridade-reanima',
+            'ed-prioridade-laranja',
+            'ed-prioridade-amarelo',
+            'ed-prioridade-verde',
+            'ed-prioridade-entrada',
+            'ed-prioridade-triagem',
+        );
         p.el.classList.add(`ed-prioridade-${zoneId}`);
     }
 }
