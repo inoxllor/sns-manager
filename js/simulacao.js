@@ -186,6 +186,8 @@ function processarAtendimento() {
         if (emTratamento <= 0) return;
 
         let ritmo = ritmoAtendimento(sala);
+        const imagensDisponiveis = state.mcdt.resultados[sala]?.imagem || 0;
+        ritmo += Math.min(imagensDisponiveis, emTratamento) * MCDT.bonusRitmoImagem;
         ritmo *= 0.7 + 0.3 * mcdt; // MCDT acelera o desfecho clínico
         if (semStock) ritmo *= FARMACIA.ritmoSemStock; // sem medicamentos tudo demora mais
 
@@ -212,7 +214,13 @@ function processarAtendimento() {
             state.turno.espera[sala].saidas++;
             consumirFarmacia(sala);
             const resultadoDisponivel = consumirResultadoMCDT(sala);
-            const riscoErro = resultadoDisponivel ? pErro * MCDT.reducaoErroComResultado : pErro;
+            const reducaoErro =
+                resultadoDisponivel === 'laboratorio'
+                    ? MCDT.reducaoErroLaboratorio
+                    : resultadoDisponivel === 'imagem'
+                      ? MCDT.reducaoErroImagem
+                      : 1;
+            const riscoErro = pErro * reducaoErro;
             if (aleatorio() < riscoErro) registarEventoAdverso(sala);
             const pInt = sala === 'reanima' ? 0.45 : sala === 'laranja' ? 0.22 : sala === 'amarelo' ? 0.08 : 0.01;
             if (aleatorio() < pInt) {
