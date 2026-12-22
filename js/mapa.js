@@ -166,7 +166,8 @@ function construirLegenda() {
 function _spawnPatientDot(zoneId) {
     const map = document.getElementById('ed-map');
     const el = document.createElement('div');
-    el.className = 'ed-agent ed-patient';
+    el.className = `ed-agent ed-patient ed-prioridade-${zoneId}`;
+    el.setAttribute('aria-hidden', 'true');
     const start = pontoNaZona(MAP_ZONES['entrada']);
     const p = {
         el,
@@ -228,7 +229,11 @@ function _setPatientZone(p, zoneId, vel) {
     p.zone = zoneId;
     const pt = pontoNaZona(MAP_ZONES[zoneId]);
     moverPara(p, pt.x, pt.y, vel != null ? vel : velDoenteZona(zoneId));
-    if (p.el) p.el.style.background = COR_TRIAGEM[zoneId] || '#94a3b8';
+    if (p.el) {
+        p.el.style.background = COR_TRIAGEM[zoneId] || '#94a3b8';
+        p.el.classList.remove('ed-prioridade-reanima', 'ed-prioridade-laranja', 'ed-prioridade-amarelo', 'ed-prioridade-verde', 'ed-prioridade-entrada', 'ed-prioridade-triagem');
+        p.el.classList.add(`ed-prioridade-${zoneId}`);
+    }
 }
 
 function sincronizarMapa() {
