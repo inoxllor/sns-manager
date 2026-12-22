@@ -23,4 +23,34 @@ const EVENTOS = [
             s.reputation = Math.min(100, s.reputation + 2);
         },
     },
+    {
+        id: 'pico-afluencia',
+        probabilidade: 0.004,
+        texto: '🚑 Pico súbito de afluência: chegam mais 3 doentes à admissão.',
+        tipo: 'warn',
+        aplicar(s) {
+            s.flow.admissao += 3;
+            s.turno.chegadas += 3;
+        },
+    },
+    {
+        id: 'interrupcao-mcdt',
+        probabilidade: 0.002,
+        texto: '🔬 Interrupção técnica no MCDT: os exames em processamento sofrem um passo adicional de espera.',
+        tipo: 'warn',
+        aplicar(s) {
+            s.mcdt.emCurso.forEach((pedido) => {
+                pedido.passosRestantes++;
+            });
+        },
+    },
+    {
+        id: 'reforco-farmacia',
+        probabilidade: 0.002,
+        texto: '💊 Reforço extraordinário de medicamentos: a farmácia recebe 10 pontos de stock.',
+        tipo: 'success',
+        aplicar(s) {
+            s.upgrades.pharmaStock = Math.min(100, s.upgrades.pharmaStock + 10);
+        },
+    },
 ];
