@@ -32,7 +32,10 @@ test('a planta respeita movimento reduzido', () => {
 
 test('estados das salas são anunciados com ocupação, equipa e alertas', () => {
     assert.match(mapa, /room\.setAttribute\('aria-pressed', String\(selecionada\)\)/);
-    assert.match(mapa, /room\.setAttribute\([\s\S]*?'aria-label'[\s\S]*?ocupacao[\s\S]*?op\.equipa\.length[\s\S]*?op\.fadigaMedia[\s\S]*?alertas/);
+    assert.match(
+        mapa,
+        /room\\.setAttribute\\([\\s\\S]*?'aria-label'[\\s\\S]*?ocupacao[\\s\\S]*?op\\.equipa\\.length[\\s\\S]*?op\\.fadigaMedia[\\s\\S]*?alertas/,
+    );
     assert.match(mapa, /state\.mcdt\.fila\.length/);
     assert.match(mapa, /state\.mcdt\.emCurso\.length/);
 });
