@@ -466,6 +466,22 @@ function setRelatorioAuto(v) {
 
 // Chamado por concluirTurno() (js/turno.js) com o relatório de fecharTurno()
 function mostrarRelatorioTurno(r) {
+    const pedidosMCDT = [...state.mcdt.fila, ...state.mcdt.emCurso];
+    const resultadosMCDT = Object.values(state.mcdt.resultados).reduce(
+        (total, sala) => ({
+            laboratorio: total.laboratorio + sala.laboratorio,
+            imagem: total.imagem + sala.imagem,
+        }),
+        { laboratorio: 0, imagem: 0 },
+    );
+    r.mcdtResumo = {
+        emFila: state.mcdt.fila.length,
+        emCurso: state.mcdt.emCurso.length,
+        atrasados: pedidosMCDT.filter((pedido) => pedido.alertaAtraso).length,
+        maiorEspera: pedidosMCDT.reduce((maior, pedido) => Math.max(maior, (pedido.passosEspera || 0) * 15), 0),
+        concluidos: state.mcdt.concluidos,
+        resultados: resultadosMCDT,
+    };
     ultimoRelatorio = r;
     // Fim de cenário: entra nos recordes do browser e o relatório abre sempre
     if (r.cenario?.terminado && r.cenario.posicao === undefined) {
@@ -507,6 +523,23 @@ function htmlVariacao(delta, melhor, formato = (v) => v.toLocaleString('pt-PT'))
     const bom = melhor === null ? null : delta > 0 === (melhor === 'mais');
     const classe = bom === null ? '' : bom ? 'rel-bom' : 'rel-mau';
     return `<td class="rel-var ${classe}">${delta > 0 ? '+' : '−'}${formato(Math.abs(delta))}</td>`;
+}
+
+function htmlMcdtResumo(mcdt) {
+    if (!mcdt) return '';
+    const pendentes = mcdt.emFila + mcdt.emCurso;
+    const totalResultados = mcdt.resultados.laboratorio + mcdt.resultados.imagem;
+    return `
+        <section class="rel-mcdt">
+            <h3>🔬 Circuito MCDT no fecho do turno</h3>
+            <div class="rel-grelha">
+                <p><strong>${pendentes}</strong> pedido(s) pendente(s) · ${mcdt.emFila} em fila · ${mcdt.emCurso} em processamento</p>
+                <p><strong>${mcdt.atrasados}</strong> pedido(s) com alerta de atraso · maior espera ${mcdt.maiorEspera} min</p>
+                <p><strong>${mcdt.concluidos}</strong> exame(s) concluído(s) desde o início da partida</p>
+                <p><strong>${totalResultados}</strong> resultado(s) disponíveis · análises ${mcdt.resultados.laboratorio} · imagiologia ${mcdt.resultados.imagem}</p>
+            </div>
+            <small>Os atrasos são indicadores operacionais e não significam, por si só, dano clínico. Os resultados continuam agregados por sala.</small>
+        </section>`;
 }
 
 function htmlRelatorio(r, cmp) {
@@ -581,6 +614,7 @@ function htmlRelatorio(r, cmp) {
         (r.tutela?.fimDeEpoca ? htmlEpocaRelatorio(r.tutela.fimDeEpoca) : '') + (r.cenario ? htmlCenarioRelatorio(r.cenario) : '');
     return `
         ${htmlCenario}
+        ${htmlMcdtResumo(r.mcdtResumo)}
         <p class="rel-sub">Turno ${ind.turno} (${turnoTipo}) · ${ind.chegadas} chegadas · ${ind.altas} altas · ${ind.internados} internamentos</p>
         <div class="rel-grelha">
             <table class="rel-tabela"><caption>Receitas</caption>${receitas}<tr class="rel-total"><td>Total</td><td class="rel-num">${euros(r.receitaTotal)}</td></tr></table>
