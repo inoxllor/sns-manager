@@ -87,14 +87,55 @@ function abrirMenuInicial() {
 }
 
 // --- AJUDA / REGRAS (pausa o jogo enquanto aberta) ---
+let elementoAntesAjuda = null;
+
 function abrirAjuda() {
-    document.getElementById('help-overlay').style.display = 'flex';
+    const overlay = document.getElementById('help-overlay');
+    if (overlay.style.display === 'flex') return;
+    elementoAntesAjuda = document.activeElement;
+    overlay.style.display = 'flex';
     pausarSimulacao();
+    const primeiro = overlay.querySelector('button, a[href], input, select, textarea, [tabindex]:not([tabindex="-1"])');
+    (primeiro || overlay).focus();
 }
 
 function fecharAjuda() {
-    document.getElementById('help-overlay').style.display = 'none';
+    const overlay = document.getElementById('help-overlay');
+    if (overlay.style.display !== 'flex') return;
+    overlay.style.display = 'none';
     if (!pausaManual) retomarSimulacao(); // se o jogador pôs em pausa, continua em pausa
+    if (elementoAntesAjuda?.isConnected) elementoAntesAjuda.focus();
+    elementoAntesAjuda = null;
+}
+
+function gerirTecladoAjuda(evento) {
+    const overlay = document.getElementById('help-overlay');
+    if (overlay.style.display !== 'flex') return;
+
+    if (evento.key === 'Escape') {
+        evento.preventDefault();
+        fecharAjuda();
+        return;
+    }
+    if (evento.key !== 'Tab') return;
+
+    const focaveis = [...overlay.querySelectorAll('a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])')]
+        .filter((elemento) => elemento.getClientRects().length > 0);
+    if (!focaveis.length) {
+        evento.preventDefault();
+        overlay.focus();
+        return;
+    }
+
+    const primeiro = focaveis[0];
+    const ultimo = focaveis[focaveis.length - 1];
+    if (evento.shiftKey && (document.activeElement === primeiro || document.activeElement === overlay)) {
+        evento.preventDefault();
+        ultimo.focus();
+    } else if (!evento.shiftKey && document.activeElement === ultimo) {
+        evento.preventDefault();
+        primeiro.focus();
+    }
 }
 
 // --- SUÍTE DE TESTES ---
@@ -177,6 +218,7 @@ window.onload = () => {
     preencherModosJogo();
     aplicarPreferenciaAutoFluxo();
     prepararFerramentasTeste();
+    document.addEventListener('keydown', gerirTecladoAjuda);
     document.addEventListener('keydown', (e) => {
         if (e.key === 'Escape' && !document.getElementById('relatorio-overlay').hidden) fecharRelatorio();
         if (e.key === 'Escape' && !document.getElementById('ficha-overlay').hidden) fecharFicha();
