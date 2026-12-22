@@ -64,10 +64,10 @@ Este ficheiro é a regra comum para Claude, Copilot, OpenCode, Codex, Jules e An
 npm install          # uma vez (só instala o Biome)
 npm test             # testes node:test, sem browser
 npm run simular      # 20 turnos com semente 1; opções: -- --turnos 10 --semente 7 --json
-npx biome check --write .   # formatar e corrigir estilo antes de cada commit
+npm run biome:fix    # aplicar correcções seguras de formato e lint antes de cada commit
 ```
 
-Antes de entregar: `npm test` e `npx biome ci .` sem erros. Se mexeres na interface,
+Se o Biome falhar na CI, o job tenta automaticamente `biome check --write .` e publica o patch seguro como artefacto `biome-fix-patch` (retenção de 7 dias). Aplica o patch no branch e aguarda nova CI; se não for gerado artefacto, a falha exige correcção manual. O job original continua vermelho até o código corrigido ser enviado.\n\nAntes de entregar: `npm test` e `npx biome ci .` sem erros. Se mexeres na interface,
 corre também `npm run testar:browser` (se o Playwright existir na máquina) ou abre o jogo
 no browser e confirma que a consola não tem erros. Se mudares o equilíbrio,
 mostra o resumo de `npm run simular` antes e depois.
