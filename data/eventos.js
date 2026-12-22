@@ -12,7 +12,6 @@ const EVENTOS = [
         aplicar(s) {
             s.rooms.reanima.current = Math.min(s.rooms.reanima.max, s.rooms.reanima.current + 2);
             s.rooms.laranja.current = Math.min(s.rooms.laranja.max, s.rooms.laranja.current + 2);
-            s.turno.chegadas += 4;
             s.turno.entradas.reanima += 2;
             s.turno.entradas.laranja += 2;
         },
