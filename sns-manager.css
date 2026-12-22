@@ -1657,3 +1657,44 @@ body.theme-retro .ed-patient.ed-estado-pendente { animation: none; outline-style
         animation: none !important;
     }
 }
+
+
+/* --- Fase 11D: sinalética funcional das salas --- */
+.ed-room .ed-room-label {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+}
+.ed-room .ed-room-label::before {
+    display: inline-grid;
+    width: 15px;
+    height: 15px;
+    flex: 0 0 15px;
+    place-items: center;
+    border: 1px solid currentColor;
+    border-radius: 4px;
+    font-size: 0.62rem;
+    font-weight: 900;
+    line-height: 1;
+}
+.ed-room-label-entrada::before { content: "↘"; }
+.ed-room-label-triagem::before { content: "≋"; }
+.ed-room-label-reanima::before { content: "+"; border-radius: 50% !important; }
+.ed-room-label-laranja::before { content: "!"; }
+.ed-room-label-amarelo::before { content: "○"; }
+.ed-room-label-verde::before { content: "✓"; }
+.ed-room-label-mcdt::before { content: "⚙"; }
+.ed-room-label-altas::before { content: "→"; }
+.ed-room-label-pessoal::before { content: "◇"; }
+body.theme-hospital .ed-room .ed-room-label::before {
+    color: #0f172a;
+    background: #e2e8f0;
+}
+body.theme-retro .ed-room .ed-room-label::before {
+    border-radius: 0;
+    border-width: 2px;
+}
+@media (max-width: 700px) {
+    .ed-room .ed-room-label { gap: 2px; }
+    .ed-room .ed-room-label::before { width: 12px; height: 12px; flex-basis: 12px; }
+}

@@ -29,3 +29,13 @@ test('a planta respeita movimento reduzido', () => {
     assert.match(css, /prefers-reduced-motion:\s*reduce/);
     assert.match(mapa, /prefers-reduced-motion:\s*reduce/);
 });
+
+test('sinalética das salas usa símbolos funcionais e mantém nomes legíveis', () => {
+    const labels = ['entrada', 'triagem', 'reanima', 'laranja', 'amarelo', 'verde', 'mcdt', 'altas', 'pessoal'];
+    assert.ok(mapa.includes('ed-room-label-${id}'), 'o JavaScript deve gerar a classe a partir do identificador da sala');
+    for (const sala of labels) {
+        assert.ok(css.includes(`.ed-room-label-${sala}::before`), `falta o pictograma CSS da sala ${sala}`);
+    }
+    assert.ok(css.includes('body.theme-hospital .ed-room .ed-room-label::before'));
+    assert.ok(css.includes('body.theme-retro .ed-room .ed-room-label::before'));
+});

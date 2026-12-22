@@ -3,15 +3,15 @@
 // ============================================================
 // Zonas em coordenadas percentuais (x,y = canto superior esquerdo; w,h = dimensão)
 const MAP_ZONES = {
-    entrada: { x: 2, y: 40, w: 15, h: 26, label: '🚑 Entrada' },
-    triagem: { x: 19, y: 40, w: 14, h: 26, label: '🚨 Triagem' },
-    reanima: { x: 37, y: 4, w: 24, h: 20, label: '🔴 Reanimação' },
-    laranja: { x: 37, y: 26, w: 24, h: 16, label: '🟠 Laranja' },
-    amarelo: { x: 37, y: 44, w: 24, h: 16, label: '🟡 Amarelo' },
-    verde: { x: 37, y: 62, w: 24, h: 18, label: '🟢 Verde' },
-    mcdt: { x: 64, y: 4, w: 21, h: 24, label: '🔬 MCDT' },
-    altas: { x: 64, y: 44, w: 21, h: 16, label: '✅ Altas' },
-    pessoal: { x: 64, y: 64, w: 21, h: 16, label: '☕ Sala de Pessoal' },
+    entrada: { x: 2, y: 40, w: 15, h: 26, label: 'Entrada' },
+    triagem: { x: 19, y: 40, w: 14, h: 26, label: 'Triagem' },
+    reanima: { x: 37, y: 4, w: 24, h: 20, label: 'Reanimação' },
+    laranja: { x: 37, y: 26, w: 24, h: 16, label: 'Laranja' },
+    amarelo: { x: 37, y: 44, w: 24, h: 16, label: 'Amarelo' },
+    verde: { x: 37, y: 62, w: 24, h: 18, label: 'Verde' },
+    mcdt: { x: 64, y: 4, w: 21, h: 24, label: 'MCDT' },
+    altas: { x: 64, y: 44, w: 21, h: 16, label: 'Altas' },
+    pessoal: { x: 64, y: 64, w: 21, h: 16, label: 'Sala de Pessoal' },
 };
 
 const COR_TRIAGEM = {
@@ -119,7 +119,7 @@ function inicializarMapa() {
             room.style.top = z.y + '%';
             room.style.width = z.w + '%';
             room.style.height = z.h + '%';
-            room.innerHTML = `<span class="ed-room-label">${z.label}</span><span class="ed-room-count" id="edcount-${id}"></span><span class="ed-room-info" id="edinfo-${id}"></span>`;
+            room.innerHTML = `<span class="ed-room-label ed-room-label-${id}">${z.label}</span><span class="ed-room-count" id="edcount-${id}"></span><span class="ed-room-info" id="edinfo-${id}"></span>`;
             map.appendChild(room);
         });
         construirLegenda();

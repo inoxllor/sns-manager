@@ -18,6 +18,7 @@ jobs:
       - run: npm ci
       - name: Biome (formato e lint)
         id: biome
+        continue-on-error: true
         run: npx biome ci . --diagnostic-level=error
       - name: Preparar correcção automática do Biome
         id: biome_fix
@@ -29,14 +30,14 @@ jobs:
           if [ -s "$RUNNER_TEMP/biome-fix.patch" ]; then
             echo "patch_created=true" >> "$GITHUB_OUTPUT"
             echo "### Mitigação automática do Biome" >> "$GITHUB_STEP_SUMMARY"
-            echo "Foi gerado um patch com as correcções seguras do Biome. Descarrega o artefacto `biome-fix-patch`, aplica-o no branch e deixa a CI repetir." >> "$GITHUB_STEP_SUMMARY"
+            printf '%s\n' 'Foi gerado um patch com as correcções seguras do Biome. Descarrega o artefacto biome-fix-patch, aplica-o no branch e deixa a CI repetir.' >> "$GITHUB_STEP_SUMMARY"
             if [ "$biome_fix_status" -ne 0 ]; then
               echo "O Biome ainda reporta problemas depois das correcções automáticas; o patch não garante que todos os erros estejam resolvidos." >> "$GITHUB_STEP_SUMMARY"
             fi
           else
             echo "patch_created=false" >> "$GITHUB_OUTPUT"
             echo "### Biome: sem correcção automática segura" >> "$GITHUB_STEP_SUMMARY"
-            echo "O Biome falhou, mas `biome check --write` não produziu alterações. É necessária correcção manual." >> "$GITHUB_STEP_SUMMARY"
+            printf '%s\n' 'O Biome falhou, mas biome check --write não produziu alterações. É necessária correcção manual.' >> "$GITHUB_STEP_SUMMARY"
           fi
       - name: Disponibilizar patch do Biome
         if: always() && steps.biome_fix.outputs.patch_created == 'true'
@@ -46,13 +47,32 @@ jobs:
           path: ${{ runner.temp }}/biome-fix.patch
           if-no-files-found: error
           retention-days: 7
-      - name: Testes
+      - name: Testes Node
+        id: testes_node
+        continue-on-error: true
         run: npm test
       - name: Simulação de 20 turnos
+        id: simulacao
+        if: always()
+        continue-on-error: true
         run: npm run simular
+      - name: Bloquear integração se alguma validação falhar
+        if: always()
+        env:
+          BIOME_OUTCOME: ${{ steps.biome.outcome }}
+          TESTES_OUTCOME: ${{ steps.testes_node.outcome }}
+          SIMULACAO_OUTCOME: ${{ steps.simulacao.outcome }}
+        run: |
+          echo "### Resumo das validações" >> "$GITHUB_STEP_SUMMARY"
+          echo "- Biome: $BIOME_OUTCOME" >> "$GITHUB_STEP_SUMMARY"
+          echo "- Testes Node: $TESTES_OUTCOME" >> "$GITHUB_STEP_SUMMARY"
+          echo "- Simulação: $SIMULACAO_OUTCOME" >> "$GITHUB_STEP_SUMMARY"
+          if [ "$BIOME_OUTCOME" != "success" ] || [ "$TESTES_OUTCOME" != "success" ] || [ "$SIMULACAO_OUTCOME" != "success" ]; then
+            echo "Uma ou mais validações falharam. A integração fica bloqueada até nova execução verde." >> "$GITHUB_STEP_SUMMARY"
+            exit 1
+          fi
 
   browser:
-    needs: testes
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
