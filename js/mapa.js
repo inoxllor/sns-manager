@@ -155,18 +155,18 @@ function construirLegenda() {
     leg.innerHTML = `
         <div class="leg-group">
             <div class="leg-title">● Doentes (por prioridade)</div>
-            ${doentes.map((d) => `<div class="leg-item"><span class="leg-dot" style="background:${COR_TRIAGEM[d[0]]}"></span>${d[1]}</div>`).join('')}
+            ${doentes.map((d) => `<div class="leg-item"><span class="leg-dot leg-prioridade-${d[0]}" style="background:${COR_TRIAGEM[d[0]]}"></span>${d[1]}</div>`).join('')}
         </div>
         <div class="leg-group">
             <div class="leg-title">◆ Profissionais (por função)</div>
-            ${staff.map((s) => `<div class="leg-item"><span class="leg-sq" style="background:${COR_STAFF[s[0]]}"></span>${s[1]}</div>`).join('')}
+            ${staff.map((s) => `<div class="leg-item"><span class="leg-sq leg-prof-${s[0]}" style="background:${COR_STAFF[s[0]]}"></span>${s[1]}</div>`).join('')}
         </div>`;
 }
 
 function _spawnPatientDot(zoneId) {
     const map = document.getElementById('ed-map');
     const el = document.createElement('div');
-    el.className = `ed-agent ed-patient ed-prioridade-${zoneId}`;
+    el.className = `ed-agent ed-patient ed-prioridade-${zoneId} ed-estado-${zoneId}`;
     el.setAttribute('aria-hidden', 'true');
     const start = pontoNaZona(MAP_ZONES['entrada']);
     const p = {
@@ -205,7 +205,10 @@ function marcarPendente(p, destino) {
     p.pendente = true;
     p.destino = destino;
     p.pendenteDesde = performance.now();
-    if (p.el) p.el.style.outline = '2px solid rgba(255,255,255,0.55)'; // realce subtil de "a aguardar"
+    if (p.el) {
+        p.el.classList.add('ed-estado-pendente');
+        p.el.style.outline = '2px solid rgba(255,255,255,0.55)';
+    }
 }
 
 // Executa a transição do doente (após toque de um profissional ou por limite de tempo).
@@ -215,7 +218,10 @@ function libertarDoente(p) {
     const origem = p.zone;
     p.pendente = false;
     p.destino = null;
-    if (p.el) p.el.style.outline = 'none';
+    if (p.el) {
+        p.el.style.outline = 'none';
+        p.el.classList.remove('ed-estado-pendente');
+    }
     if (destino === 'altas') {
         p.dead = true;
         // Já estabilizado ao sair de qualquer sala → segue para a alta a ritmo normal
@@ -240,6 +246,8 @@ function _setPatientZone(p, zoneId, vel) {
             'ed-prioridade-triagem',
         );
         p.el.classList.add(`ed-prioridade-${zoneId}`);
+        p.el.classList.remove('ed-estado-entrada', 'ed-estado-triagem', 'ed-estado-reanima', 'ed-estado-laranja', 'ed-estado-amarelo', 'ed-estado-verde', 'ed-estado-mcdt', 'ed-estado-altas');
+        p.el.classList.add(`ed-estado-${zoneId}`);
     }
 }
 
@@ -321,7 +329,8 @@ function sincronizarMapa() {
         const zoneId = s.assignedSector && MAP_ZONES[s.assignedSector] ? s.assignedSector : 'pessoal';
         if (!m) {
             const el = document.createElement('div');
-            el.className = 'ed-agent ed-staff';
+            el.className = `ed-agent ed-staff ed-prof-${s.role}`;
+            el.setAttribute('role', 'img');
             el.style.background = COR_STAFF[s.role] || '#fff';
             el.draggable = true;
             el.addEventListener('dragstart', (e) => e.dataTransfer.setData('text/plain', String(s.id)));
@@ -352,6 +361,7 @@ function sincronizarMapa() {
         m.el.classList.toggle('ed-exausto', s.fatigue > ESCALA.baixaLimiar);
         m.el.classList.toggle('ed-tarefeiro', !!s.tarefeiro);
         m.el.title = `${s.name} (${NOME_ROLE[s.role] || s.role}) · fadiga ${Math.round(s.fatigue)}%${s.tarefeiro ? ' · tarefeiro' : ''} · arrasta para outra sala`;
+        m.el.setAttribute('aria-label', m.el.title);
         // Só reposiciona quando o sector ATRIBUÍDO muda (não interfere com pausas/tratamentos)
         if (m.sector !== zoneId) {
             m.sector = zoneId;
