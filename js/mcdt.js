@@ -12,7 +12,7 @@ function estadoMCDT() {
             fila: [],
             emCurso: [],
             aguardam: { reanima: 0, laranja: 0, amarelo: 0, verde: 0 },
-            resultados: { reanima: 0, laranja: 0, amarelo: 0, verde: 0 },
+            resultados: Object.fromEntries(SALAS_MCDT.map((sala) => [sala, { laboratorio: 0, imagem: 0 }])),
             concluidos: 0,
         };
     }
@@ -82,7 +82,7 @@ function processarMCDT() {
     estado.emCurso = estado.emCurso.filter((pedido) => pedido.passosRestantes > 0);
     concluidos.forEach((pedido) => {
         estado.aguardam[pedido.sala] = Math.max(0, estado.aguardam[pedido.sala] - 1);
-        estado.resultados[pedido.sala]++;
+        estado.resultados[pedido.sala][pedido.exame]++;
         estado.concluidos++;
     });
     const total = concluidos.length;
@@ -92,7 +92,15 @@ function processarMCDT() {
 
 function consumirResultadoMCDT(sala) {
     const estado = estadoMCDT();
-    if (estado.resultados[sala] <= 0) return false;
-    estado.resultados[sala]--;
-    return true;
+    const resultados = estado.resultados[sala];
+    if (!resultados) return null;
+    if (resultados.imagem > 0) {
+        resultados.imagem--;
+        return 'imagem';
+    }
+    if (resultados.laboratorio > 0) {
+        resultados.laboratorio--;
+        return 'laboratorio';
+    }
+    return null;
 }

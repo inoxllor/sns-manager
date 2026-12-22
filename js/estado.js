@@ -64,7 +64,7 @@ const state = {
         fila: [],
         emCurso: [],
         aguardam: { reanima: 0, laranja: 0, amarelo: 0, verde: 0 },
-        resultados: { reanima: 0, laranja: 0, amarelo: 0, verde: 0 },
+        resultados: Object.fromEntries(SALAS.map((sala) => [sala, { laboratorio: 0, imagem: 0 }])),
         concluidos: 0,
     },
     // Doentes com decisão de internamento à espera de cama, por sala (ocupam macas; js/simulacao.js)
