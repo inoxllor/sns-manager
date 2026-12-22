@@ -30,6 +30,16 @@ test('a planta respeita movimento reduzido', () => {
     assert.match(mapa, /prefers-reduced-motion:\s*reduce/);
 });
 
+test('estados das salas são anunciados com ocupação, equipa e alertas', () => {
+    assert.match(mapa, /room\.setAttribute\('aria-pressed', String\(selecionada\)\)/);
+    assert.match(
+        mapa,
+        /room\.setAttribute\([\s\S]*?'aria-label'[\s\S]*?ocupacao[\s\S]*?op\.equipa\.length[\s\S]*?op\.fadigaMedia[\s\S]*?alertas/,
+    );
+    assert.match(mapa, /state\.mcdt\.fila\.length/);
+    assert.match(mapa, /state\.mcdt\.emCurso\.length/);
+});
+
 test('sinalética das salas usa símbolos funcionais e mantém nomes legíveis', () => {
     const labels = ['entrada', 'triagem', 'reanima', 'laranja', 'amarelo', 'verde', 'mcdt', 'altas', 'pessoal'];
     assert.ok(mapa.includes('ed-room-label-${id}'), 'o JavaScript deve gerar a classe a partir do identificador da sala');

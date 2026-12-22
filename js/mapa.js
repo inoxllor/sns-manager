@@ -411,12 +411,18 @@ function sincronizarMapa() {
         const op = estadoOperacional(id);
         const room = document.getElementById('edroom-' + id);
         if (room) {
+            const selecionada = ZONA_SECTOR[zonaSelecionada] === id;
+            const sala = state.rooms[id];
+            const ocupacao = sala ? `${sala.current} de ${sala.max} lugares ocupados` : '';
+            const filaMCDT = id === 'mcdt' ? `; ${state.mcdt.fila.length} exames em fila e ${state.mcdt.emCurso.length} em curso` : '';
+            const alertas = op.alertas.map((a) => a.texto).join(', ') || 'sem alertas';
             room.classList.toggle('ed-overload', op.gravidade === 'grave');
             room.classList.toggle('ed-aviso', op.gravidade === 'aviso');
-            room.classList.toggle('ed-selecionada', ZONA_SECTOR[zonaSelecionada] === id);
+            room.classList.toggle('ed-selecionada', selecionada);
+            room.setAttribute('aria-pressed', String(selecionada));
             room.setAttribute(
                 'aria-label',
-                `${SECTORS[id].nome}: ${op.alertas.map((a) => a.texto).join(', ') || 'sem alertas'}. Abrir painel.`,
+                `${SECTORS[id].nome}: ${ocupacao}; ${op.equipa.length} profissionais; fadiga média ${op.fadigaMedia} por cento; ${alertas}${filaMCDT}. Abrir painel.`,
             );
         }
         const info = document.getElementById('edinfo-' + id);
