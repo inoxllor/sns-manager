@@ -65,8 +65,10 @@ test('os efeitos dos resultados distinguem análises de imagiologia', () => {
 test('o circuito externo conclui o exame e disponibiliza o resultado', () => {
     const j = carregarJogo({ semente: 14 });
     j.correr("MCDT.probabilidade.verde = 1; solicitarMCDT('verde')");
+    const exame = j.state.mcdt.fila[0].exame;
     for (let i = 0; i < 12; i++) j.correr('processarMCDT()');
     assert.equal(j.correr("aguardamMCDT('verde')"), 0);
-    assert.equal(j.state.mcdt.resultados.verde.laboratorio + j.state.mcdt.resultados.verde.imagem, 1);
+    assert.equal(j.state.mcdt.resultados.verde[exame], 1);
+    assert.equal(j.state.mcdt.resultados.verde[exame === 'laboratorio' ? 'imagem' : 'laboratorio'], 0);
     assert.equal(j.state.mcdt.concluidos, 1);
 });
