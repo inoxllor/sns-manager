@@ -12,45 +12,24 @@ const EVENTOS = [
         aplicar(s) {
             s.rooms.reanima.current = Math.min(s.rooms.reanima.max, s.rooms.reanima.current + 2);
             s.rooms.laranja.current = Math.min(s.rooms.laranja.max, s.rooms.laranja.current + 2);
+            s.turno.chegadas += 4;
+            s.turno.entradas.reanima += 2;
+            s.turno.entradas.laranja += 2;
         },
     },
     {
         id: 'inspecao-igas',
         probabilidade: 0.02,
-        texto: '🔍 Inspeção da IGAS realizada ao serviço de urgência. Avaliação positiva!',
+        texto: '🔍 Inspeção operacional da IGAS: avaliação positiva ao serviço de urgência.',
         tipo: 'success',
         aplicar(s) {
             s.reputation = Math.min(100, s.reputation + 2);
+            const pedidos = [...s.mcdt.fila, ...s.mcdt.emCurso];
+            const atrasados = pedidos.filter((pedido) => pedido.alertaAtraso).length;
+            logConsole(
+                `📋 Auditoria operacional: ${pedidos.length} pedido(s) MCDT pendente(s), ${atrasados} com atraso; stock da farmácia ${Math.round(s.upgrades.pharmaStock)}%.`,
+                'info',
+            );
         },
     },
-    {
-        id: 'pico-afluencia',
-        probabilidade: 0.004,
-        texto: '🚑 Pico súbito de afluência: chegam mais 3 doentes à admissão.',
-        tipo: 'warn',
-        aplicar(s) {
-            s.flow.admissao += 3;
-            s.turno.chegadas += 3;
-        },
-    },
-    {
-        id: 'interrupcao-mcdt',
-        probabilidade: 0.002,
-        texto: '🔬 Interrupção técnica no MCDT: os exames em processamento sofrem um passo adicional de espera.',
-        tipo: 'warn',
-        aplicar(s) {
-            s.mcdt.emCurso.forEach((pedido) => {
-                pedido.passosRestantes++;
-            });
-        },
-    },
-    {
-        id: 'reforco-farmacia',
-        probabilidade: 0.002,
-        texto: '💊 Reforço extraordinário de medicamentos: a farmácia recebe 10 pontos de stock.',
-        tipo: 'success',
-        aplicar(s) {
-            s.upgrades.pharmaStock = Math.min(100, s.upgrades.pharmaStock + 10);
-        },
-    },
-];
+ ];
