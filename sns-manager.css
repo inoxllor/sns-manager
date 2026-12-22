@@ -1610,3 +1610,50 @@ body.theme-retro .ed-patient.ed-estado-pendente { animation: none; outline-style
 @media (prefers-reduced-motion: reduce) {
     .ed-patient.ed-estado-pendente { animation: none !important; outline-style: double !important; }
 }
+
+
+/* --- Fase 11C: feedback operacional de chegada, intervenção e mudança de sala --- */
+.ed-agent.ed-feedback-chegada {
+    animation: ed-feedback-chegada .48s ease-out both;
+}
+.ed-agent.ed-feedback-transicao {
+    animation: ed-feedback-transicao .58s ease-out both;
+}
+.ed-agent.ed-feedback-tratamento {
+    animation: ed-feedback-tratamento .62s ease-out both;
+}
+.ed-staff.ed-feedback-intervencao {
+    animation: ed-feedback-intervencao .52s ease-out both;
+}
+.ed-room.ed-feedback-sala {
+    animation: ed-feedback-sala .62s ease-out both;
+}
+@keyframes ed-feedback-chegada {
+    0% { opacity: .15; filter: brightness(1.8); }
+    100% { opacity: 1; filter: brightness(1); }
+}
+@keyframes ed-feedback-transicao {
+    0% { filter: brightness(1.9); }
+    100% { filter: brightness(1); }
+}
+@keyframes ed-feedback-tratamento {
+    0% { filter: brightness(2); outline: 3px solid rgba(255,255,255,.9); }
+    100% { filter: brightness(1); outline-color: transparent; }
+}
+@keyframes ed-feedback-intervencao {
+    0%, 100% { filter: brightness(1); }
+    45% { filter: brightness(1.9); }
+}
+@keyframes ed-feedback-sala {
+    0%, 100% { box-shadow: inset 0 1px 0 rgba(255,255,255,.1), 0 3px 10px rgba(0,0,0,.12); }
+    45% { box-shadow: inset 0 0 0 2px var(--accent-cyan), 0 0 18px rgba(56,189,248,.42); }
+}
+@media (prefers-reduced-motion: reduce) {
+    .ed-agent.ed-feedback-chegada,
+    .ed-agent.ed-feedback-transicao,
+    .ed-agent.ed-feedback-tratamento,
+    .ed-staff.ed-feedback-intervencao,
+    .ed-room.ed-feedback-sala {
+        animation: none !important;
+    }
+}
