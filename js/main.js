@@ -119,8 +119,11 @@ function gerirTecladoAjuda(evento) {
     }
     if (evento.key !== 'Tab') return;
 
-    const focaveis = [...overlay.querySelectorAll('a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])')]
-        .filter((elemento) => elemento.getClientRects().length > 0);
+    const focaveis = [
+        ...overlay.querySelectorAll(
+            'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])',
+        ),
+    ].filter((elemento) => elemento.getClientRects().length > 0);
     if (!focaveis.length) {
         evento.preventDefault();
         overlay.focus();
