@@ -39,7 +39,7 @@ function aplicarCompatibilidade(s) {
             fila: [],
             emCurso: [],
             aguardam: { reanima: 0, laranja: 0, amarelo: 0, verde: 0 },
-            resultados: { reanima: 0, laranja: 0, amarelo: 0, verde: 0 },
+            resultados: Object.fromEntries(['reanima', 'laranja', 'amarelo', 'verde'].map((sala) => [sala, { laboratorio: 0, imagem: 0 }])),
             concluidos: 0,
         };
     if (!Array.isArray(s.mcdt.fila)) s.mcdt.fila = [];
@@ -53,8 +53,16 @@ function aplicarCompatibilidade(s) {
     if (typeof s.mcdt.concluidos !== 'number') s.mcdt.concluidos = 0;
     ['reanima', 'laranja', 'amarelo', 'verde'].forEach((sala) => {
         if (!s.mcdt.aguardam || typeof s.mcdt.aguardam[sala] !== 'number') s.mcdt.aguardam = { ...(s.mcdt.aguardam || {}), [sala]: 0 };
-        if (!s.mcdt.resultados || typeof s.mcdt.resultados[sala] !== 'number')
-            s.mcdt.resultados = { ...(s.mcdt.resultados || {}), [sala]: 0 };
+        const resultadoAntigo = s.mcdt.resultados && s.mcdt.resultados[sala];
+        // Saves antigos guardavam apenas uma contagem; preserva-se como resultado laboratorial.
+        if (typeof resultadoAntigo === 'number') {
+            s.mcdt.resultados[sala] = { laboratorio: resultadoAntigo, imagem: 0 };
+        } else {
+            s.mcdt.resultados[sala] = {
+                laboratorio: typeof resultadoAntigo?.laboratorio === 'number' ? resultadoAntigo.laboratorio : 0,
+                imagem: typeof resultadoAntigo?.imagem === 'number' ? resultadoAntigo.imagem : 0,
+            };
+        }
     });
     if (typeof s.autoAbrirFluxo !== 'boolean') s.autoAbrirFluxo = false;
     if (!s.gabinete) s.gabinete = { caixa: [], historico: [], seq: 1 };
