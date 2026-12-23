@@ -151,8 +151,14 @@ async function main() {
     await page.emulateMedia({ media: 'screen' });
     await captura('05-hospital');
 
-    // A navegação de gestão volta a estar disponível entre turnos.
-    for (const s of ['simulacao', 'gabinete', 'tactical', 'lideranca', 'mercado', 'alocacao', 'ranking', 'testes']) {
+    // Liderança e escalas são uma secção do Gabinete, não uma vista autónoma.
+    await page.evaluate(() => switchTab('gabinete'));
+    verificar(await ativo('gabinete'), 'O Gabinete do Diretor não abriu.');
+    verificar(await page.locator('#tab-lideranca').isVisible(), 'Liderança e escalas não estão integradas no Gabinete.');
+    verificar(await page.locator('#select-chefe-medico').isVisible(), 'A gestão de chefias não está disponível no Gabinete.');
+
+    // As restantes áreas continuam acessíveis como vistas próprias.
+    for (const s of ['simulacao', 'gabinete', 'tactical', 'mercado', 'alocacao', 'ranking', 'testes']) {
         await page.evaluate((id) => switchTab(id), s);
         verificar(await ativo(s), `Não foi possível abrir o separador ${s} entre turnos.`);
     }
