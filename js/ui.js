@@ -663,3 +663,21 @@ function atualizarCenarioBadge() {
     el.hidden = !c;
     if (c) el.textContent = `${c.emoji} ${c.nome} · turno ${state.cenario.jogados + 1} de ${c.turnos}`;
 }
+
+
+// Atalhos 1–4 para as quatro áreas principais. Não intercepta escrita nem controlos.
+document.addEventListener('keydown', (event) => {
+    if (event.defaultPrevented || event.repeat || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+    const target = event.target;
+    if (target instanceof HTMLElement && (
+        target.isContentEditable ||
+        target.closest('input, textarea, select, [contenteditable="true"], [role="textbox"]')
+    )) return;
+    const tabs = { '1': 'simulacao', '2': 'gabinete', '3': 'alocacao', '4': 'ranking' };
+    const tabId = tabs[event.key];
+    if (!tabId) return;
+    const button = document.querySelector(`.nav-list .tab-btn[onclick="switchTab('${tabId}')"]`);
+    if (!button || button.disabled || button.hidden) return;
+    event.preventDefault();
+    switchTab(tabId);
+});
