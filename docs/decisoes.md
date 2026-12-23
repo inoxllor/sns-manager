@@ -206,3 +206,5 @@ Lista curta para não voltar a discutir. Acrescentar uma linha por decisão nova
 - 2026-12-23: A auditoria visual deixa de depender do evento `workflow_run`, que por vezes era
   disparado para execuções de PR e ficava ignorado. Passa a arrancar em `push` para `main`, localizar
   a execução CI do mesmo SHA e aguardar pela conclusão verde antes de descarregar as capturas.
+
+- 2026-12-23: Fase 12B (diagnóstico de CI por Supervisor IA) cancelada por decisão do RG. O workflow autónomo e os testes exclusivos foram removidos; a CI determinística mantém Biome, Node, simulação e Chromium, e a revisão técnica Gemini continua no último job da própria CI.
