@@ -188,3 +188,10 @@ Lista curta para não voltar a discutir. Acrescentar uma linha por decisão nova
 - 2026-12-23: Segunda mitigação da Fase 12C: o JSON multimodal completo também é escrito num ficheiro
   temporário e enviado com `curl --data-binary @ficheiro`, evitando o limite de argumentos no processo
   HTTP. A auditoria só termina com sucesso quando todas as capturas recebem uma resposta analisável.
+
+- 2026-12-23: Fase 12D (auditoria de equilíbrio por épocas): cada PR com alterações ao motor/dados compara
+  base e PR em épocas completas de 56 turnos, três sementes e duas políticas (sem gestão/escala automática).
+  Mede saldo, mortalidade, erros, espera Laranja, eficácia, Liga, MCDT, objetivos da tutela, confiança,
+  despedimento e dimensão final da equipa. Só declara uma estratégia dominante se não for pior nos indicadores
+  clínicos e operacionais comparados; regressões acima dos limiares bloqueiam a integração. A auditoria não
+  corrige automaticamente parâmetros clínicos ou económicos.

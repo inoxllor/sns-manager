@@ -1,0 +1,41 @@
+name: Equilíbrio de épocas completas
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
+    paths:
+      - "js/**"
+      - "data/**"
+      - "tools/simular.js"
+      - "tools/carregar-jogo.js"
+      - "tools/auditar-epocas.js"
+      - "package.json"
+      - ".github/workflows/equilibrio-epocas.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: equilibrio-epocas-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  auditar:
+    if: >-
+      github.event.pull_request.head.repo.full_name == github.repository &&
+      !github.event.pull_request.draft
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout do PR
+        uses: actions/checkout@v7
+      - name: Checkout da base
+        uses: actions/checkout@v7
+        with:
+          ref: ${{ github.event.pull_request.base.sha }}
+          path: _base
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      - name: Comparar épocas completas em três sementes e duas políticas
+        run: node tools/auditar-epocas.js --base-dir _base --pr-dir . --turnos 56 --sementes 1,7,42 --bloquear-regressao
