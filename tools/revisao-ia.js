@@ -1,5 +1,5 @@
-// Revisão automática de PRs por Gemini e Groq, corrida pelo GitHub Actions
-// (.github/workflows/revisao-pr.yml). Lê o diff do PR, pede um parecer a cada fornecedor
+// Revisão técnica automática de PRs por Gemini, corrida pelo GitHub Actions
+// (.github/workflows/ci.yml). Lê o diff do PR e pede um parecer independente ao Gemini
 // e publica um único comentário no PR, atualizado a cada push.
 //
 // Os pareceres são só conselhos: não bloqueiam o merge nem alteram código. Quem decide é o CI.
@@ -18,9 +18,8 @@ const RAIZ = path.join(__dirname, '..');
 // Marcador escondido que identifica o comentário da revisão, para o atualizar em vez de criar outro.
 const MARCADOR = '<!-- revisao-ia -->';
 
-// Limites de tamanho do diff por fornecedor (em caracteres; ~4 caracteres por token).
-// O Gemini aceita muito contexto e revê o diff inteiro; o Groq recebe só o início do diff.
-const LIMITE_DIFF = { gemini: 400000, groq: 18000 };
+// O Gemini recebe o diff completo (excepto ficheiros gerados ou muito grandes).
+const LIMITE_DIFF = 400000;
 
 // Ficheiros que não vale a pena mandar para a IA (gerados ou enormes).
 const IGNORAR = [/^package-lock\.json$/, /^node_modules\//, /\.min\.(js|css)$/];
@@ -36,22 +35,12 @@ const FORNECEDORES = [
     {
         id: 'gemini',
         nome: 'Gemini',
-        papel: 'revisão completa do diff',
+        papel: 'revisão técnica independente do diff completo',
         chave: 'GEMINI_API_KEY',
         // Alias estável da Google para o Flash mais recente; troca-se com REVISAO_MODELO_GEMINI.
         modelo: process.env.REVISAO_MODELO_GEMINI || 'gemini-flash-latest',
         // Se o modelo principal estiver sobrecarregado (HTTP 503) ou não existir, tenta este.
         alternativo: 'gemini-flash-lite-latest',
-    },
-    {
-        id: 'groq',
-        nome: 'Groq',
-        papel: 'parecer rápido',
-        chave: 'GROQ_API_KEY',
-        url: 'https://api.groq.com/openai/v1/chat/completions',
-        modelo: process.env.REVISAO_MODELO_GROQ || 'openai/gpt-oss-120b',
-        extra: { reasoning_effort: 'low' },
-        curto: true,
     },
 ];
 
@@ -126,8 +115,7 @@ function instrucoes(convencoes, curto, cortado = false) {
 
 /** Monta o pedido HTTP para um fornecedor. Devolve { url, headers, body }. */
 function montarPedido(fornecedor, chave, sistema, conteudo) {
-    if (fornecedor.id === 'gemini') {
-        return {
+    return {
             url: `https://generativelanguage.googleapis.com/v1beta/models/${fornecedor.modelo}:generateContent`,
             headers: { 'x-goog-api-key': chave, 'Content-Type': 'application/json' },
             body: {
@@ -136,34 +124,16 @@ function montarPedido(fornecedor, chave, sistema, conteudo) {
                 generationConfig: { temperature: 0.2, maxOutputTokens: 4000 },
             },
         };
-    }
-    return {
-        url: fornecedor.url,
-        headers: { Authorization: `Bearer ${chave}`, 'Content-Type': 'application/json' },
-        body: {
-            model: fornecedor.modelo,
-            messages: [
-                { role: 'system', content: sistema },
-                { role: 'user', content: conteudo },
-            ],
-            temperature: 0.2,
-            max_tokens: 1500,
-            ...(fornecedor.extra || {}),
-        },
-    };
 }
 
 /** Extrai o texto da resposta JSON de um fornecedor (ou '' se não houver). */
 function extrairTexto(fornecedor, json) {
-    if (fornecedor.id === 'gemini') {
-        const partes = json?.candidates?.[0]?.content?.parts || [];
-        return partes
-            .filter((p) => !p.thought)
-            .map((p) => p.text || '')
-            .join('\n')
-            .trim();
-    }
-    return (json?.choices?.[0]?.message?.content || '').trim();
+    const partes = json?.candidates?.[0]?.content?.parts || [];
+    return partes
+        .filter((p) => !p.thought)
+        .map((p) => p.text || '')
+        .join('\n')
+        .trim();
 }
 
 /**
@@ -244,7 +214,7 @@ async function rever(diff, fetchFn = fetch, contextoCI = '') {
     const convencoes = lerConvencoes();
     return Promise.all(
         FORNECEDORES.map(async (f) => {
-            const { texto, cortado } = cortar(diff, LIMITE_DIFF[f.id]);
+            const { texto, cortado } = cortar(diff, LIMITE_DIFF);
             const r = await consultar(
                 f,
                 instrucoes(convencoes, Boolean(f.curto), cortado),
