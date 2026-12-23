@@ -16,7 +16,14 @@ test('o supervisor recolhe logs por job e não só o fim do log agregado', () =>
 });
 
 test('o diagnóstico classifica os principais grupos de validação', () => {
-    for (const categoria of ['Biome/lint', 'testes Node', 'simulação/equilíbrio', 'browser/Chromium', 'publicação/Pages', 'infraestrutura']) {
+    for (const categoria of [
+        'Biome/lint',
+        'testes Node',
+        'simulação/equilíbrio',
+        'browser/Chromium',
+        'publicação/Pages',
+        'infraestrutura',
+    ]) {
         assert.ok(workflow.includes(categoria), `Categoria em falta: ${categoria}`);
     }
 });
