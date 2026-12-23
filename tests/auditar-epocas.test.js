@@ -80,14 +80,20 @@ test('detetarDominancia só declara vencedor sem compromissos entre métricas', 
     const melhor = { mortesPorTurno: 0.8, saldoPorTurno: 100, tempoLaranja: 60, eficacia: 40, taxaMcdt: 90 };
     assert.match(auditoria.detetarDominancia(base, melhor), /Escala automática domina/);
     assert.match(auditoria.detetarDominancia(melhor, base), /Sem gestão domina/);
-    assert.match(
-        auditoria.detetarDominancia(base, { ...melhor, saldoPorTurno: -200 }),
-        /Não há dominância clara/,
-    );
+    assert.match(auditoria.detetarDominancia(base, { ...melhor, saldoPorTurno: -200 }), /Não há dominância clara/);
 });
 
 test('avaliarRegressoes assinala mortalidade, saldo e eficácia acima dos limiares', () => {
-    const bom = { mortesPorTurno: 0.2, saldoPorTurno: 1000, tempoLaranja: 40, eficacia: 70, taxaMcdt: 95, objetivosCumpridos: 4, posicaoLiga: 2, despedidoPct: 0 };
+    const bom = {
+        mortesPorTurno: 0.2,
+        saldoPorTurno: 1000,
+        tempoLaranja: 40,
+        eficacia: 70,
+        taxaMcdt: 95,
+        objetivosCumpridos: 4,
+        posicaoLiga: 2,
+        despedidoPct: 0,
+    };
     const mau = { ...bom, mortesPorTurno: 0.4, saldoPorTurno: 0, eficacia: 60 };
     const comparacoes = {
         semGestao: { base: bom, pr: mau },
