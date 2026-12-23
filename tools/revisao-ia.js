@@ -116,14 +116,14 @@ function instrucoes(convencoes, curto, cortado = false) {
 /** Monta o pedido HTTP para um fornecedor. Devolve { url, headers, body }. */
 function montarPedido(fornecedor, chave, sistema, conteudo) {
     return {
-            url: `https://generativelanguage.googleapis.com/v1beta/models/${fornecedor.modelo}:generateContent`,
-            headers: { 'x-goog-api-key': chave, 'Content-Type': 'application/json' },
-            body: {
-                systemInstruction: { parts: [{ text: sistema }] },
-                contents: [{ role: 'user', parts: [{ text: conteudo }] }],
-                generationConfig: { temperature: 0.2, maxOutputTokens: 4000 },
-            },
-        };
+        url: `https://generativelanguage.googleapis.com/v1beta/models/${fornecedor.modelo}:generateContent`,
+        headers: { 'x-goog-api-key': chave, 'Content-Type': 'application/json' },
+        body: {
+            systemInstruction: { parts: [{ text: sistema }] },
+            contents: [{ role: 'user', parts: [{ text: conteudo }] }],
+            generationConfig: { temperature: 0.2, maxOutputTokens: 4000 },
+        },
+    };
 }
 
 /** Extrai o texto da resposta JSON de um fornecedor (ou '' se não houver). */
@@ -196,9 +196,9 @@ async function pedirUmaVez(fornecedor, chave, sistema, conteudo, fetchFn) {
 function montarComentario(pareceres, info) {
     const linhas = [
         MARCADOR,
-        '## Revisão automática por IA',
+        '## Revisão técnica automática — Gemini',
         '',
-        `_Conselhos de IAs grátis${info.sha ? ` sobre o commit \`${info.sha.slice(0, 7)}\`` : ''}. Não bloqueiam o merge: quem decide é o CI (testes, Biome e simulação)._`,
+        `_Revisão independente do Gemini${info.sha ? ` sobre o commit \`${info.sha.slice(0, 7)}\`` : ''}. É consultiva; a integração depende das validações obrigatórias do CI._`,
     ];
     if (info.ignorados?.length) linhas.push('', `Ficheiros não enviados às IAs: ${info.ignorados.join(', ')}.`);
     for (const p of pareceres) {
