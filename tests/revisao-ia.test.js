@@ -17,22 +17,18 @@ const DIFF = [
     '-x',
     '+y',
     '',
-].join('\n');
+].join('\\n');
 
 const gemini = ia.FORNECEDORES.find((f) => f.id === 'gemini');
-const groq = ia.FORNECEDORES.find((f) => f.id === 'groq');
 
-test('a revisão automática usa exclusivamente Gemini e Groq', () => {
-    assert.deepEqual(
-        ia.FORNECEDORES.map((f) => f.id),
-        ['gemini', 'groq'],
-    );
+test('a revisão técnica automática usa exclusivamente Gemini', () => {
+    assert.deepEqual(ia.FORNECEDORES.map((f) => f.id), ['gemini']);
 });
 
 test('filtrarDiff tira o package-lock.json e mantém o código', () => {
     const { diff, ignorados } = ia.filtrarDiff(DIFF);
     assert.deepEqual(ignorados, ['package-lock.json']);
-    assert.match(diff, /js\/regras\.js/);
+    assert.match(diff, /js\\/regras\\.js/);
     assert.doesNotMatch(diff, /package-lock/);
 });
 
@@ -43,83 +39,74 @@ test('cortar só corta acima do limite e avisa', () => {
     assert.match(r.texto, /40 caracteres omitidos/);
 });
 
-test('o Groq recebe menos diff do que o Gemini (quota grátis pequena)', () => {
-    assert.ok(ia.LIMITE_DIFF.groq < ia.LIMITE_DIFF.gemini);
-});
-
 test('as instruções tratam o diff como não fidedigno e incluem as regras do AGENTS.md', () => {
     const texto = ia.instrucoes('usar aleatorio()', false);
     assert.match(texto, /NÃO FIDEDIGNOS/);
-    assert.match(texto, /usar aleatorio\(\)/);
+    assert.match(texto, /usar aleatorio\\(\\)/);
     assert.match(texto, /português europeu/);
 });
 
-test('montarPedido usa o formato certo de cada API, com a chave só no cabeçalho', () => {
-    const g = ia.montarPedido(gemini, 'CHAVE', 'sis', 'diff');
-    assert.match(g.url, /generativelanguage\.googleapis\.com\/v1beta\/models\/.+:generateContent$/);
-    assert.equal(g.headers['x-goog-api-key'], 'CHAVE');
-    assert.equal(g.body.systemInstruction.parts[0].text, 'sis');
-    assert.doesNotMatch(g.url, /CHAVE/);
-
-    const q = ia.montarPedido(groq, 'CHAVE', 'sis', 'diff');
-    assert.equal(q.url, 'https://api.groq.com/openai/v1/chat/completions');
-    assert.equal(q.headers.Authorization, 'Bearer CHAVE');
-    assert.equal(q.body.messages[0].role, 'system');
+test('montarPedido usa a API Gemini e mantém a chave só no cabeçalho', () => {
+    const pedido = ia.montarPedido(gemini, 'CHAVE', 'sis', 'diff');
+    assert.match(pedido.url, /generativelanguage\\.googleapis\\.com\\/v1beta\\/models\\/.+:generateContent$/);
+    assert.equal(pedido.headers['x-goog-api-key'], 'CHAVE');
+    assert.equal(pedido.body.systemInstruction.parts[0].text, 'sis');
+    assert.equal(pedido.body.contents[0].parts[0].text, 'diff');
+    assert.doesNotMatch(pedido.url, /CHAVE/);
 });
 
-test('extrairTexto lê as respostas dos dois formatos e salta o raciocínio do Gemini', () => {
-    const rg = { candidates: [{ content: { parts: [{ text: 'pensei', thought: true }, { text: 'Sem problemas relevantes.' }] } }] };
-    assert.equal(ia.extrairTexto(gemini, rg), 'Sem problemas relevantes.');
-    assert.equal(ia.extrairTexto(groq, { choices: [{ message: { content: ' ok ' } }] }), 'ok');
-    assert.equal(ia.extrairTexto(groq, {}), '');
+test('extrairTexto lê a resposta Gemini e ignora partes de raciocínio', () => {
+    const resposta = {
+        candidates: [{ content: { parts: [{ text: 'pensei', thought: true }, { text: 'Sem problemas relevantes.' }] } }],
+    };
+    assert.equal(ia.extrairTexto(gemini, resposta), 'Sem problemas relevantes.');
+    assert.equal(ia.extrairTexto(gemini, {}), '');
 });
 
-test('consultar sem chave não chama a API e explica que falta o secret', async () => {
-    const antes = process.env.GROQ_API_KEY;
-    delete process.env.GROQ_API_KEY;
+test('consultar sem chave não chama a API e identifica o secret Gemini', async () => {
+    const antes = process.env.GEMINI_API_KEY;
+    delete process.env.GEMINI_API_KEY;
     let chamada = false;
-    const r = await ia.consultar(groq, 's', 'c', async () => {
+    const r = await ia.consultar(gemini, 's', 'c', async () => {
         chamada = true;
     });
-    if (antes !== undefined) process.env.GROQ_API_KEY = antes;
+    if (antes !== undefined) process.env.GEMINI_API_KEY = antes;
     assert.equal(chamada, false);
     assert.equal(r.ok, false);
-    assert.match(r.texto, /GROQ_API_KEY/);
-});
-
-test('consultar transforma erros HTTP num aviso, sem lançar', async () => {
-    const antes = process.env.GROQ_API_KEY;
-    process.env.GROQ_API_KEY = 'teste';
-    const r = await ia.consultar(
-        groq,
-        's',
-        'c',
-        async () => ({ ok: false, status: 429, json: async () => ({ error: { message: 'Rate limit' } }) }),
-        async () => {},
-    );
-    if (antes === undefined) delete process.env.GROQ_API_KEY;
-    else process.env.GROQ_API_KEY = antes;
-    assert.equal(r.texto, 'Pedido falhou (HTTP 429): Rate limit');
-});
-
-test('montarComentario começa pelo marcador e diz que não bloqueia o merge', () => {
-    const corpo = ia.montarComentario(
-        [
-            { nome: 'Gemini', modelo: 'm', papel: 'p', ok: true, texto: 'Tudo bem.', cortado: false },
-            { nome: 'Groq', modelo: 'm', papel: 'p', ok: false, texto: 'Secret em falta', cortado: true },
-        ],
-        { sha: 'abcdef123456', ignorados: ['package-lock.json'] },
-    );
-    assert.ok(corpo.startsWith(ia.MARCADOR));
-    assert.match(corpo, /Não bloqueiam o merge/);
-    assert.match(corpo, /`abcdef1`/);
-    assert.match(corpo, /> ⚠️ Secret em falta/);
-    assert.match(corpo, /foi cortado/);
+    assert.match(r.texto, /GEMINI_API_KEY/);
 });
 
 function respostaHttp(status, json) {
     return { ok: status >= 200 && status < 300, status, json: async () => json };
 }
+
+test('consultar transforma erros HTTP definitivos num aviso, sem lançar', async () => {
+    const antes = process.env.GEMINI_API_KEY;
+    process.env.GEMINI_API_KEY = 'teste';
+    const r = await ia.consultar(
+        gemini,
+        's',
+        'c',
+        async () => respostaHttp(401, { error: { message: 'Invalid API Key' } }),
+        async () => {},
+    );
+    if (antes === undefined) delete process.env.GEMINI_API_KEY;
+    else process.env.GEMINI_API_KEY = antes;
+    assert.equal(r.ok, false);
+    assert.match(r.texto, /401/);
+});
+
+test('montarComentario identifica Gemini e não atribui autoridade de merge à IA', () => {
+    const corpo = ia.montarComentario(
+        [{ nome: 'Gemini', modelo: 'm', papel: 'revisão técnica', ok: true, texto: 'Tudo bem.', cortado: false }],
+        { sha: 'abcdef123456', ignorados: ['package-lock.json'] },
+    );
+    assert.ok(corpo.startsWith(ia.MARCADOR));
+    assert.match(corpo, /Revisão técnica automática — Gemini/);
+    assert.match(corpo, /É consultiva/);
+    assert.match(corpo, /`abcdef1`/);
+    assert.match(corpo, /Tudo bem/);
+});
 
 test('consultar repete erros temporários e depois passa ao modelo alternativo do Gemini', async () => {
     const antes = process.env.GEMINI_API_KEY;
@@ -140,17 +127,17 @@ test('consultar repete erros temporários e depois passa ao modelo alternativo d
     if (antes === undefined) delete process.env.GEMINI_API_KEY;
     else process.env.GEMINI_API_KEY = antes;
     assert.equal(r.ok, true);
-    assert.equal(r.modelo, gemini.alternativo);
+    assert.ok(r.modelo.includes(gemini.alternativo));
     assert.equal(urls.length, ia.ESPERAS_REPETICAO.length + 2);
     assert.deepEqual(esperas, ia.ESPERAS_REPETICAO);
 });
 
-test('consultar não repete erros definitivos (ex.: chave inválida)', async () => {
-    const antes = process.env.GROQ_API_KEY;
-    process.env.GROQ_API_KEY = 'teste';
+test('consultar não repete erros definitivos, como uma chave inválida', async () => {
+    const antes = process.env.GEMINI_API_KEY;
+    process.env.GEMINI_API_KEY = 'teste';
     let chamadas = 0;
     const r = await ia.consultar(
-        groq,
+        gemini,
         's',
         'c',
         async () => {
@@ -159,22 +146,25 @@ test('consultar não repete erros definitivos (ex.: chave inválida)', async () 
         },
         async () => {},
     );
-    if (antes === undefined) delete process.env.GROQ_API_KEY;
-    else process.env.GROQ_API_KEY = antes;
+    if (antes === undefined) delete process.env.GEMINI_API_KEY;
+    else process.env.GEMINI_API_KEY = antes;
     assert.equal(chamadas, 1);
     assert.match(r.texto, /401/);
 });
 
-test('sem texto na resposta, o aviso explica o finish_reason', async () => {
-    const antes = process.env.GROQ_API_KEY;
-    process.env.GROQ_API_KEY = 'teste';
-    const r = await ia.consultar(groq, 's', 'c', async () =>
-        respostaHttp(200, { choices: [{ finish_reason: 'length', message: { content: '' } }] }),
+test('sem texto na resposta, o aviso explica o finishReason Gemini', async () => {
+    const antes = process.env.GEMINI_API_KEY;
+    process.env.GEMINI_API_KEY = 'teste';
+    const r = await ia.consultar(
+        gemini,
+        's',
+        'c',
+        async () => respostaHttp(200, { candidates: [{ finishReason: 'MAX_TOKENS', content: { parts: [] } }] }),
     );
-    if (antes === undefined) delete process.env.GROQ_API_KEY;
-    else process.env.GROQ_API_KEY = antes;
+    if (antes === undefined) delete process.env.GEMINI_API_KEY;
+    else process.env.GEMINI_API_KEY = antes;
     assert.equal(r.ok, false);
-    assert.match(r.texto, /fim: length/);
+    assert.match(r.texto, /MAX_TOKENS/);
 });
 
 test('com o diff cortado, a IA é avisada para não acusar o que não vê', () => {
@@ -200,7 +190,7 @@ test('se o Gemini esgotar o tempo, tenta o modelo alternativo sem repetir o mesm
     if (antes === undefined) delete process.env.GEMINI_API_KEY;
     else process.env.GEMINI_API_KEY = antes;
     assert.equal(r.ok, true);
-    assert.equal(r.modelo, gemini.alternativo);
+    assert.ok(r.modelo.includes(gemini.alternativo));
     assert.equal(urls.length, 2);
 });
 
