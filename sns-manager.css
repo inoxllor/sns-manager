@@ -1777,3 +1777,38 @@ body.theme-retro .ed-room .ed-room-label::before {
 @media (max-width: 480px) {
     .map-context-link { padding: 6px 8px; font-size: .72rem; }
 }
+
+
+/* PR3 — resumo executivo composto apenas por indicadores já existentes. */
+.director-overview-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 10px;
+}
+.director-overview-item {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    min-width: 0;
+    padding: 12px;
+    border: 1px solid var(--border-color);
+    border-radius: 8px;
+    background: var(--bg-color);
+}
+.director-overview-item span {
+    color: var(--text-muted);
+    font-size: .72rem;
+}
+.director-overview-item strong {
+    color: var(--text-main);
+    font-size: 1.15rem;
+    font-variant-numeric: tabular-nums;
+}
+.director-overview-note {
+    margin: 10px 0 0;
+    color: var(--text-muted);
+    font-size: .72rem;
+}
+@media (max-width: 620px) {
+    .director-overview-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
