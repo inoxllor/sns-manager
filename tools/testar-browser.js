@@ -196,6 +196,7 @@ async function main() {
     await page.reload();
     await page.locator('#btn-load-game').click();
     await page.waitForFunction(() => document.getElementById('main-menu-overlay').style.display === 'none');
+    verificar((await page.locator('#ed-map .ed-room').count()) === 9, 'A planta não foi reconstruída com as nove salas depois de carregar o jogo.');
     const recuperado = await page.evaluate(() => ({
         turnCount: state.turnCount,
         budget: state.budget,
@@ -217,6 +218,9 @@ async function main() {
         `A página tem overflow horizontal em mobile (${largura.pagina}px > ${largura.viewport}px).`,
     );
     verificar(await page.locator('.nav-list').isVisible(), 'A navegação não está visível em mobile.');
+    await page.evaluate(() => switchTab('simulacao'));
+    verificar((await page.locator('#ed-map .ed-room').count()) === 9, 'A planta perdeu salas ao abrir a urgência em mobile.');
+    verificar(await page.locator('#ed-map').evaluate((el) => el.getBoundingClientRect().width > 0), 'A planta não tem largura visível em mobile.');
     await captura('07-mobile');
 
     await browser.close();
