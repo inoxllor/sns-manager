@@ -32,3 +32,13 @@ test('logs são dados não fidedignos e o supervisor não recebe permissão de e
     assert.match(workflow, /contents: read/);
     assert.doesNotMatch(workflow, /^\s+pull-requests: write$/m);
 });
+
+test('o job do supervisor é sempre criado e as condições ficam nos passos', () => {
+    const job = workflow.match(/jobs:\s*\n  analisar:([\s\S]*?)(?=\n  [a-zA-Z0-9_-]+:|$)/)?.[1] || '';
+    assert.ok(job, 'Job analisar não encontrado');
+    assert.doesNotMatch(job.split('steps:')[0], /^\s+if:/m);
+    assert.match(job, /name: Registar CI sem falhas/);
+    assert.match(job, /conclusion != 'failure'/);
+    assert.match(job, /name: Analisar falha com Gemini e Groq/);
+    assert.match(job, /workflow_dispatch.*workflow_run\.conclusion == 'failure'/s);
+});
