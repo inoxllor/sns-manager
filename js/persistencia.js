@@ -157,6 +157,9 @@ function carregarJogoSalvo() {
             btnPausa.setAttribute('aria-pressed', 'false');
         }
         atualizarUI();
+        // Reconstrói/actualiza a planta depois de substituir o estado por um jogo gravado.
+        // A função é idempotente: se o mapa já existir, apenas sincroniza a representação.
+        if (typeof inicializarMapa === 'function') inicializarMapa();
         if (retomarTurno) state.timerId = setInterval(tickSimulacao, state.speed);
         sincronizarBotoesTurno();
         mostrarToast('📂 Jogo Carregado com Sucesso!');
