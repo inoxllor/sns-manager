@@ -4,10 +4,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 
-const workflow = fs.readFileSync(
-    path.join(__dirname, '..', '.github', 'workflows', 'gemini-supervisor.yml'),
-    'utf8',
-);
+const workflow = fs.readFileSync(path.join(__dirname, '..', '.github', 'workflows', 'gemini-supervisor.yml'), 'utf8');
 
 test('o supervisor recolhe logs por job e não só o fim do log agregado', () => {
     assert.match(workflow, /--json name,event,headBranch,headSha,conclusion,jobs/);
