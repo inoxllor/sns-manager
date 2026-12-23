@@ -184,3 +184,7 @@ Lista curta para não voltar a discutir. Acrescentar uma linha por decisão nova
 - 2026-12-23: Mitigação da Fase 12C: as imagens são codificadas em ficheiro temporário e lidas por
   `jq --rawfile`, evitando exceder o limite de argumentos do sistema com capturas PNG grandes.
   A API recebe o mesmo conteúdo multimodal; os bytes não são escritos no log nem no resumo da execução.
+
+- 2026-12-23: Segunda mitigação da Fase 12C: o JSON multimodal completo também é escrito num ficheiro
+  temporário e enviado com `curl --data-binary @ficheiro`, evitando o limite de argumentos no processo
+  HTTP. A auditoria só termina com sucesso quando todas as capturas recebem uma resposta analisável.
