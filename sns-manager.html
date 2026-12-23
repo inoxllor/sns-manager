@@ -199,8 +199,8 @@
             <button class="tab-btn" type="button" onclick="switchTab('gabinete')" aria-label="Abrir Gabinete do Diretor">
                 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h18v12H3zM3 7l9 7 9-7"/></svg>Gabinete do Diretor <span id="gabinete-n" class="alert-count">0</span>
             </button>
-            <button class="tab-btn" type="button" onclick="switchTab('alocacao')" aria-label="Abrir Recursos Humanos e Logísticos">
-                <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="4"/><path d="M2 21c0-4 3-6 7-6s7 2 7 6M17 11a3 3 0 1 0 0-6M22 21c0-3-2-5-5-5"/></svg>Recursos Humanos e Logísticos <span id="recursos-alertas-n" class="alert-count" hidden>0</span>
+            <button class="tab-btn" type="button" onclick="switchTab('mercado')" aria-label="Abrir Contratação">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="4"/><path d="M2 21c0-4 3-6 7-6s7 2 7 6M17 11a3 3 0 1 0 0-6M22 21c0-3-2-5-5-5"/></svg>Contratação <span id="recursos-alertas-n" class="alert-count" hidden>0</span>
             </button>
             <button class="tab-btn" type="button" onclick="switchTab('ranking')" aria-label="Abrir Liga SNS">
                 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0z"/></svg>Liga SNS
@@ -211,14 +211,8 @@
         </div>
 
         <div class="nav-secondary" aria-label="Vistas operacionais e de gestão">
-            <div class="nav-secondary-group">
-                <span class="nav-secondary-label">Operação</span>
-                <button class="tab-btn nav-secondary-btn" type="button" onclick="switchTab('tactical')" aria-label="Abrir Mapa tático">🗺️ Mapa tático</button>
-            </div>
-            <div class="nav-secondary-group">
-                <span class="nav-secondary-label">Pessoas e contratação</span>
+            <div class="nav-secondary-group"><span class="nav-secondary-label">Gestão de pessoas</span>
                 <button class="tab-btn nav-secondary-btn" type="button" onclick="switchTab('lideranca')" aria-label="Abrir Liderança e escalas">🗓️ Liderança e escalas</button>
-                <button class="tab-btn nav-secondary-btn" type="button" onclick="switchTab('mercado')" aria-label="Abrir Mercado e internato">💼 Mercado e internato</button>
             </div>
         </div>
 
@@ -296,7 +290,7 @@
             <div class="ops-main">
                 <div class="section-head">
                     <h2>Salas por prioridade (Manchester)</h2>
-                    <span>Aloca pessoal em <a href="#" onclick="switchTab('alocacao'); return false;">Alocação e equipamentos</a></span>
+                    <span><a href="#tab-alocacao">Gerir recursos humanos e logísticos</a></span>
                 </div>
                 <div class="heatmap-grid">
                     <div class="room-card" id="room-reanima">
@@ -387,11 +381,7 @@
                 </section>
             </aside>
         </div>
-    </div>
-
-    <!-- TAB 2: FLUXO TÁTICO -->
-    <div id="tab-tactical" class="tab-content">
-        <div class="card">
+    <section id="tab-tactical" class="ops-integrated-section" aria-labelledby="ops-map-title"><div class="section-head"><h2 id="ops-map-title">Mapa táctico e fluxo em tempo real</h2><span>Operação da urgência</span></div><div class="card">
             <div class="card-header">
                 <span>🗺️ Mapa do Serviço de Urgência — Fluxo em Tempo Real</span>
                 <span id="ed-clock" class="ed-clock">⏱️ 00:00 / 12:00</span>
@@ -488,12 +478,26 @@ var(--border-highlight); border-radius:10px; padding:15px; display:flex; flex-di
                     </div>
                 </div>
             </div>
-        </div>
-    </div>
+        </div></section><section id="tab-alocacao" class="ops-integrated-section" aria-labelledby="ops-resources-title"><div class="section-head"><h2 id="ops-resources-title">Recursos humanos e logísticos</h2><span>Alocação operacional por sector</span></div><div class="grid-2"><div class="card">
+                <div class="card-header">
+                    <span>👥 Alocação de Pessoal por Sector</span>
+                    <span style="font-size:0.7rem; color:var(--accent-emerald);">Vários profissionais por sector · rácio e capacidade</span>
+                </div>
+                <div style="display:flex; flex-direction:column; gap:12px;" id="allocation-form">
+                    <!-- Gerado dinamicamente via JS -->
+                </div>
+            </div><div class="card">
+                <div class="card-header">
+                    <span>🛠️ Equipamentos & Farmácia</span>
+                    <span style="font-size:0.7rem; color:var(--text-muted);">Equipamento disponível para distribuir pelos sectores</span>
+                </div>
 
-    <!-- TAB 3: RANKING SNS -->
-    <!-- GABINETE DO DIRETOR: assuntos com decisões (js/gabinete.js) -->
-    <div id="tab-gabinete" class="tab-content">
+                
+
+                <div style="font-size:0.8rem; font-weight:800; color:var(--accent-cyan); text-transform:uppercase; margin-top:6px;">📦 Inventário & Alocação</div>
+                <div style="display:flex; flex-direction:column; gap:8px;" id="equip-inventory"></div>
+            </div>
+        </div></div></section></div><div id="tab-gabinete" class="tab-content">
         <section class="card director-overview" aria-labelledby="director-overview-title">
             <div class="card-header"><span id="director-overview-title">Visão global do Diretor</span><span class="liga-regra">Resumo do estado actual</span></div>
             <div class="director-overview-grid">
@@ -534,9 +538,7 @@ var(--border-highlight); border-radius:10px; padding:15px; display:flex; flex-di
                 </div>
             </div>
         </div>
-    </div>
-
-    <div id="tab-ranking" class="tab-content">
+    </div><div id="tab-ranking" class="tab-content">
         <div class="card">
             <div class="card-header">
                 <span>🏆 Liga SNS · <span id="liga-mes">mês 1</span></span>
@@ -570,10 +572,7 @@ var(--border-highlight); border-radius:10px; padding:15px; display:flex; flex-di
             <div id="indicadores-resumo" class="indicadores-resumo"></div>
             <div id="indicadores-graficos" class="indicadores-graficos"></div>
         </div>
-    </div>
-
-    <!-- TAB 4: LIDERANÇA -->
-    <div id="tab-lideranca" class="tab-content">
+    </div><div id="tab-lideranca" class="tab-content">
         <div class="grid-2">
             <div class="card">
                 <div class="card-header"><span>👑 Nomeação de Chefes de Equipa</span></div>
@@ -671,11 +670,7 @@ var(--border-highlight); border-radius:10px; padding:15px; display:flex; flex-di
             </div>
             <div id="escala-tarefeiros" style="display:flex; gap:8px; flex-wrap:wrap; margin-top:12px;"></div>
         </div>
-    </div>
-
-    <!-- TAB 5: MERCADO DE TRABALHO -->
-    <div id="tab-mercado" class="tab-content">
-        <div class="card">
+    </div><div id="tab-mercado" class="tab-content"><div class="section-head"><h2>Contratação e aquisição</h2><span>Mercados de pessoal, equipamentos e produtos farmacêuticos</span></div><div class="card">
             <div class="card-header">
                 <span>💼 Mercado de Contratação de Profissionais de Saúde</span>
                 <span style="font-size:0.75rem; color:var(--text-muted);">Chegam candidatos novos no fim de cada turno; os outros podem desistir</span>
@@ -688,47 +683,7 @@ var(--border-highlight); border-radius:10px; padding:15px; display:flex; flex-di
                 <span id="internato-resumo" style="font-size:0.75rem; color:var(--text-muted);"></span>
             </div>
             <div id="internato-lista" class="grid-2"></div>
-        </div>
-    </div>
-
-    <!-- TAB 6: ALOCAÇÃO & EQUIPAMENTOS -->
-    <div id="tab-alocacao" class="tab-content">
-        <div class="grid-2">
-            <div class="card">
-                <div class="card-header">
-                    <span>👥 Alocação de Pessoal por Sector</span>
-                    <span style="font-size:0.7rem; color:var(--accent-emerald);">Vários profissionais por sector · rácio e capacidade</span>
-                </div>
-                <div style="display:flex; flex-direction:column; gap:12px;" id="allocation-form">
-                    <!-- Gerado dinamicamente via JS -->
-                </div>
-            </div>
-
-            <div class="card">
-                <div class="card-header">
-                    <span>🛠️ Equipamentos & Farmácia</span>
-                    <span style="font-size:0.7rem; color:var(--text-muted);">Comprar → alocar a sectores</span>
-                </div>
-
-                <div style="background:var(--bg-color); padding:12px; border-radius:8px; border:1px solid var(--border-color); display:flex; justify-content:space-between; align-items:center;">
-                    <div>
-                        <strong>💊 Stock Farmacêutico Global: <span id="farmacia-stock">100%</span></strong>
-                        <div style="font-size:0.75rem; color:var(--text-muted);">Cada doente tratado gasta stock; esgotada, as salas abrandam e erram mais</div>
-                    </div>
-                    <button class="btn-success" onclick="reabastecerFarmacia()">Reabastecer (€15.000)</button>
-                </div>
-
-                <div style="font-size:0.8rem; font-weight:800; color:var(--accent-cyan); text-transform:uppercase; margin-top:6px;">🏬 Loja de Equipamentos</div>
-                <div style="display:flex; flex-direction:column; gap:8px;" id="equip-shop"></div>
-
-                <div style="font-size:0.8rem; font-weight:800; color:var(--accent-cyan); text-transform:uppercase; margin-top:6px;">📦 Inventário & Alocação</div>
-                <div style="display:flex; flex-direction:column; gap:8px;" id="equip-inventory"></div>
-            </div>
-        </div>
-    </div>
-
-    <!-- TAB 7: SUÍTE DE TESTES -->
-    <div id="tab-testes" class="tab-content">
+        </div><div class="card"><div class="card-header"><span>🛠️ Aquisição de equipamentos e produtos farmacêuticos</span><span class="liga-regra">Compras para reforçar a capacidade da urgência</span></div><div style="background:var(--bg-color); padding:12px; border-radius:8px; border:1px solid var(--border-color); display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap;"><div><strong>💊 Stock Farmacêutico Global: <span id="farmacia-stock">100%</span></strong><div style="font-size:0.75rem; color:var(--text-muted);">Cada doente tratado gasta stock; esgotada, as salas abrandam e erram mais.</div></div><button class="btn-success" onclick="reabastecerFarmacia()">Reabastecer (€15.000)</button></div><div style="font-size:0.8rem; font-weight:800; color:var(--accent-cyan); text-transform:uppercase; margin-top:6px;">🏬 Mercado de equipamentos</div><div style="display:flex; flex-direction:column; gap:8px;" id="equip-shop"></div></div></div><div id="tab-testes" class="tab-content">
         <div class="card">
             <div class="card-header"><span>🧪 Suíte Integrada de Diagnóstico & Testes do Sistema</span></div>
             <div style="display:flex; flex-direction:column; gap:12px;">
