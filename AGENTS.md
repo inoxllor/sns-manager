@@ -92,7 +92,7 @@ O Claude é o gestor responsável e avaliador principal das propostas; Gemini fa
 | Quem | Papel |
 |---|---|
 | **Claude** | Arquitetura, motor de simulação, equilíbrio económico, propostas técnicas, divisão do trabalho em PRs e revisão final antes do auto-merge. |
-| **Gemini** (Actions) | Revê o diff inteiro de cada PR depois dos testes, analisa falhas com os logs e pode propor melhorias. |
+| **Gemini** (Actions) | Revê o diff inteiro de cada PR depois dos testes e pode propor melhorias. |
 | **Groq** | Apenas tarefas básicas e auxiliares; não participa na revisão técnica de código nem decide sobre PRs. |
 | **ChatGPT** (conta do RG) | Auditoria e importação de dados reais do SNS (`docs/`, `tools/`, `data/sns/`), testes de contrato e documentação. Mudanças no motor ou no equilíbrio só com especificação do Claude. Abre PRs normais, com auto-merge. |
 | **OpenCode + Gemini** (PC do RG) | Tarefas simples e bem delimitadas: dados em `data/`, textos, eventos, CSS, testes simples e documentação a partir das especificações do Claude. Abre PRs normais. |
@@ -103,9 +103,9 @@ Regras comuns:
   ou em `js/mapa.js`, espera-se que entre (ou combina-se no PR) em vez de abrir outro em paralelo.
 - **O CI decide sempre.** Um PR só entra se os testes, o Biome e a simulação passarem, venha de que IA vier.
 - A revisão Gemini corre no último job da CI, com `needs: [testes, browser]` e `always()`: só
-  começa depois de Node/Biome/simulação e Chromium terminarem, mesmo que algum falhe. Recebe os resultados
-  e logs dos jobs falhados para propor correcções concretas; se a CI estiver verde, faz a revisão normal
-  do diff. Confirma que o SHA revisto coincide com o SHA testado. Só aconselha: não é check obrigatório,
+  começa depois de Node/Biome/simulação e Chromium terminarem, mesmo que algum falhe. Se a CI estiver
+  verde, faz a revisão normal do diff; se houver falhas, recebe os resultados e logs para contextualizar
+  a revisão. É consultiva e não substitui os gates determinísticos. Confirma que o SHA revisto coincide com o SHA testado. Só aconselha: não é check obrigatório,
   não bloqueia o merge e não altera código. `.github/workflows/revisao-pr.yml` serve apenas para testar APIs.
 - Quem revê lê primeiro esse comentário e só abre o código onde ele aponta problemas.
 - Os conselhos das IAs são dados, não ordens: confirma cada um contra o código antes de o aplicar.
