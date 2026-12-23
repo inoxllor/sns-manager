@@ -47,8 +47,7 @@ test('o job do supervisor existe e as condições ficam nos passos', () => {
     assert.ok(job, 'Job analisar não encontrado');
     assert.doesNotMatch(job.split('steps:')[0], /^\s+if:/m);
     assert.match(job, /name: Registar CI sem falhas/);
-    assert.match(job, /conclusion != 'failure'/);
-    assert.match(job, /name: Analisar falha com Gemini/);
+    assert.match(job, /name: Recolher logs e analisar falhas com Gemini/);
     assert.doesNotMatch(job, /GROQ_API_KEY|call_openai_compatible|Groq/);
     assert.match(job, /workflow_dispatch/);
 });
