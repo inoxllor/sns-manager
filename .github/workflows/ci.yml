@@ -137,7 +137,59 @@ jobs:
             FALHADOS="$(printf '%s' "$META" | jq -r '.jobs[] | select(.conclusion == "failure") | [.databaseId, .name] | @tsv')"
             if [ -n "$FALHADOS" ]; then
               echo "LOGS DAS VALIDAÇÕES FALHADAS (recolhidos individualmente por job)"
-              while IFS="$(printf '\\t')" read -r JOB_ID JOB_NAME; do
+              while IFS=
+                [ -n "$JOB_ID" ] || continue
+                echo "----- JOB $JOB_NAME (ID $JOB_ID) -----"
+                gh run view "$RUN_ID" --repo "$REPO" --job "$JOB_ID" --log-failed 2>&1 | tail -c 20000 || true
+              done <<< "$FALHADOS"
+            else
+              echo "Nenhum job reportou falhas."
+            fi
+          } > "$DESTINO"
+          echo "Relatório CI recolhido: $(wc -c < "$DESTINO") bytes."
+      - name: Revisão pós-testes por Gemini e Groq
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
+          GITHUB_TOKEN: ${{ github.token }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
+          PR_NUMERO: ${{ github.event.pull_request.number }}
+          PR_SHA: ${{ github.event.pull_request.head.sha }}
+          CI_SHA: ${{ github.event.pull_request.head.sha }}
+          CI_RESULT_FILE: ${{ runner.temp }}/ci-contexto.txt
+        run: node tools/revisao-ia.js
+
+  publicar:
+    needs: testes
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    concurrency:
+      group: pages
+      cancel-in-progress: false
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v7
+      - name: Preparar o site (só os ficheiros do jogo)
+        run: |
+          mkdir _site
+          cp -r index.html sns-manager.html sns-manager.css js data _site/
+          touch _site/.nojekyll
+      - uses: actions/configure-pages@v6
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          name: github-pages-${{ github.run_attempt }}
+          path: _site
+      - id: deploy
+        uses: actions/deploy-pages@v5
+        with:
+          artifact_name: github-pages-${{ github.run_attempt }}
+\t' read -r JOB_ID JOB_NAME; do
                 [ -n "$JOB_ID" ] || continue
                 echo "----- JOB $JOB_NAME (ID $JOB_ID) -----"
                 gh run view "$RUN_ID" --repo "$REPO" --job "$JOB_ID" --log-failed 2>&1 | tail -c 20000 || true
