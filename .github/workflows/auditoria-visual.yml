@@ -1,14 +1,13 @@
 name: Auditoria visual IA
 
 on:
-  workflow_run:
-    workflows: ["CI"]
-    types: [completed]
+  push:
+    branches: [main]
   workflow_dispatch:
     inputs:
       run_id:
-        description: "ID da execução CI com o artefacto browser-capturas"
-        required: true
+        description: "ID da execução CI com o artefacto browser-capturas (opcional)"
+        required: false
         type: string
 
 permissions:
@@ -17,21 +16,56 @@ permissions:
 
 jobs:
   auditar:
-    if: >-
-      github.event_name == 'workflow_dispatch' ||
-      (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.head_branch == 'main')
+    if: github.event_name == 'workflow_dispatch' || github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 20
     steps:
+      - name: Localizar a execução CI deste commit
+        id: localizar
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN_ID_MANUAL: ${{ inputs.run_id }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          run_id="$RUN_ID_MANUAL"
+          conclusao="missing"
+
+          for tentativa in $(seq 1 60); do
+            if [ -n "$run_id" ]; then
+              info="$(gh run view "$run_id" --repo "$GITHUB_REPOSITORY" --json status,conclusion)"
+            else
+              info="$(gh run list --repo "$GITHUB_REPOSITORY" --workflow ci.yml --commit "$GITHUB_SHA" --limit 10 --json databaseId,status,conclusion | jq -c 'sort_by(.databaseId) | last // empty')"
+              if [ -n "$info" ]; then run_id="$(printf '%s' "$info" | jq -r '.databaseId')"; fi
+            fi
+
+            if [ -n "$info" ]; then
+              estado="$(printf '%s' "$info" | jq -r '.status')"
+              if [ "$estado" = "completed" ]; then
+                conclusao="$(printf '%s' "$info" | jq -r '.conclusion')"
+                break
+              fi
+            fi
+            sleep 10
+          done
+
+          echo "run_id=$run_id" >> "$GITHUB_OUTPUT"
+          echo "ci_conclusion=$conclusao" >> "$GITHUB_OUTPUT"
+          if [ "$conclusao" != "success" ]; then
+            echo "Auditoria visual não executada: CI correspondente terminou com '$conclusao'." >> "$GITHUB_STEP_SUMMARY"
+          fi
+
       - name: Obter capturas do Chromium
+        if: steps.localizar.outputs.ci_conclusion == 'success'
         uses: actions/download-artifact@v5
         with:
           name: browser-capturas
           path: capturas
-          run-id: ${{ github.event_name == 'workflow_dispatch' && inputs.run_id || github.event.workflow_run.id }}
+          run-id: ${{ steps.localizar.outputs.run_id }}
           github-token: ${{ github.token }}
 
       - name: Analisar capturas com Gemini Vision
+        if: steps.localizar.outputs.ci_conclusion == 'success'
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
         shell: bash
@@ -59,7 +93,7 @@ jobs:
             base64 -w 0 "$file" > "$imagem_b64"
             body_file="$RUNNER_TEMP/gemini-visual-request-$count.json"
             response="$RUNNER_TEMP/gemini-visual-response-$count.json"
-            jq -n --arg prompt "$PROMPT" --arg nome "$nome" --rawfile data "$imagem_b64" '{contents:[{role:"user",parts:[{text:($prompt + "\nCaptura: " + $nome)},{inline_data:{mime_type:"image/jpeg",data:$data}}]}],generationConfig:{temperature:0.2,maxOutputTokens:1400}}' > "$body_file"
+            jq -n --arg prompt "$PROMPT" --arg nome "$nome" --rawfile data "$imagem_b64" '{contents:[{role:"user",parts:[{text:($prompt + "\\nCaptura: " + $nome)},{inline_data:{mime_type:"image/jpeg",data:$data}}]}],generationConfig:{temperature:0.2,maxOutputTokens:1400}}' > "$body_file"
             http_code=""
             model=""
             for model in gemini-flash-lite-latest gemini-3.8-flash gemini-flash-latest; do
@@ -76,7 +110,7 @@ jobs:
               falhas=$((falhas + 1))
               continue
             fi
-            report="$(jq -r '[.candidates[0].content.parts[]?.text // empty] | join("\n")' "$response" 2>/dev/null || true)"
+            report="$(jq -r '[.candidates[0].content.parts[]?.text // empty] | join("\\n")' "$response" 2>/dev/null || true)"
             if [ -z "$report" ]; then
               echo "A API respondeu sem relatório de texto." >> "$GITHUB_STEP_SUMMARY"
               falhas=$((falhas + 1))
@@ -88,9 +122,9 @@ jobs:
 
           if [ "$count" -eq 0 ]; then
             echo "Não foram encontradas capturas JPEG seleccionadas para auditar." >> "$GITHUB_STEP_SUMMARY"
-          else
-            echo "" >> "$GITHUB_STEP_SUMMARY"
-            echo "Capturas seleccionadas: $count; auditorias concluídas: $sucessos; indisponíveis: $falhas." >> "$GITHUB_STEP_SUMMARY"
-            if [ "$sucessos" -eq 0 ]; then exit 1; fi
-            if [ "$falhas" -gt 0 ]; then echo "Auditoria parcial: consultar as imagens indisponíveis acima." >> "$GITHUB_STEP_SUMMARY"; fi
+            exit 1
           fi
+          echo "" >> "$GITHUB_STEP_SUMMARY"
+          echo "Capturas seleccionadas: $count; auditorias concluídas: $sucessos; indisponíveis: $falhas." >> "$GITHUB_STEP_SUMMARY"
+          if [ "$sucessos" -eq 0 ]; then exit 1; fi
+          if [ "$falhas" -gt 0 ]; then echo "Auditoria parcial: consultar as imagens indisponíveis acima." >> "$GITHUB_STEP_SUMMARY"; fi
