@@ -88,10 +88,7 @@ async function main() {
             alterarVelocidade(20);
         });
         verificar(await page.evaluate(() => state.shiftRunning), `O turno ${t} não arrancou.`);
-        verificar(
-            await page.locator('#tab-tactical').isVisible(),
-            'O início do turno não abriu o mapa táctico.',
-        );
+        verificar(await page.locator('#tab-tactical').isVisible(), 'O início do turno não abriu o mapa táctico.');
 
         // A navegação principal tem quatro áreas; o bloqueio de meta-gestão continua a ser
         // verificado através do contrato público switchTab(), não de botões internos removidos.
