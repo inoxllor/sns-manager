@@ -147,10 +147,9 @@ jobs:
             fi
           } > "$DESTINO"
           echo "Relatório CI recolhido: $(wc -c < "$DESTINO") bytes."
-      - name: Revisão pós-testes por Gemini e Groq
+      - name: Revisão técnica pós-testes por Gemini
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
-          GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
           GITHUB_TOKEN: ${{ github.token }}
           GITHUB_REPOSITORY: ${{ github.repository }}
           PR_NUMERO: ${{ github.event.pull_request.number }}
@@ -199,10 +198,9 @@ jobs:
             fi
           } > "$DESTINO"
           echo "Relatório CI recolhido: $(wc -c < "$DESTINO") bytes."
-      - name: Revisão pós-testes por Gemini e Groq
+      - name: Revisão técnica pós-testes por Gemini
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
-          GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
           GITHUB_TOKEN: ${{ github.token }}
           GITHUB_REPOSITORY: ${{ github.repository }}
           PR_NUMERO: ${{ github.event.pull_request.number }}
