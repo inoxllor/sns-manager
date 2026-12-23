@@ -60,7 +60,7 @@ test('Gemini e Groq só revêem depois de Node/Biome/simulação e Chromium', ()
 
 test('a revisão IA recebe resultados CI e dá prioridade aos erros reais', () => {
     const revisao = fs.readFileSync(path.join(__dirname, '..', 'tools', 'revisao-ia.js'), 'utf8');
-    assert.match(revisao, //resultado dos jobs de validação executados para o SHA exacto//);
+    assert.match(revisao, /resultados dos jobs de validação executados para o SHA exacto/);
     assert.match(revisao, /Se houver falhas, começa por diagnosticar cada validação falhada/);
     assert.match(revisao, /CI_SHA/);
     assert.match(revisao, /resultados_ci/);
