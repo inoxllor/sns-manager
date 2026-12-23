@@ -1,6 +1,6 @@
 name: Revisão IA — teste de ligação
 
-# Execução manual apenas para verificar a disponibilidade das APIs.
+# Execução manual apenas para verificar a disponibilidade da API Gemini.
 # A revisão de PR é feita no job final da CI, depois de todas as validações.
 on:
   workflow_dispatch:
@@ -16,8 +16,7 @@ jobs:
       - uses: actions/setup-node@v7
         with:
           node-version: 22
-      - name: Testar ligação às APIs
+      - name: Testar ligação à API Gemini
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
-          GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
         run: node tools/revisao-ia.js --testar-ligacao
