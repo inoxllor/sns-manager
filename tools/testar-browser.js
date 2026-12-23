@@ -45,7 +45,7 @@ async function main() {
     const captura = async (nome) => {
         if (!pastaCapturas) return;
         fs.mkdirSync(pastaCapturas, { recursive: true });
-        await page.screenshot({ path: path.join(pastaCapturas, `${nome}.png`), fullPage: true });
+        await page.screenshot({ path: path.join(pastaCapturas, `${nome}.jpg`), fullPage: true, type: 'jpeg', quality: 60 });
     };
     const ativo = async (id) => page.locator(`#tab-${id}`).evaluate((el) => el.classList.contains('active'));
 
