@@ -669,11 +669,12 @@ function atualizarCenarioBadge() {
 document.addEventListener('keydown', (event) => {
     if (event.defaultPrevented || event.repeat || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
     const target = event.target;
-    if (target instanceof HTMLElement && (
-        target.isContentEditable ||
-        target.closest('input, textarea, select, [contenteditable="true"], [role="textbox"]')
-    )) return;
-    const tabs = { '1': 'simulacao', '2': 'gabinete', '3': 'alocacao', '4': 'ranking' };
+    if (
+        target instanceof HTMLElement &&
+        (target.isContentEditable || target.closest('input, textarea, select, [contenteditable="true"], [role="textbox"]'))
+    )
+        return;
+    const tabs = { 1: 'simulacao', 2: 'gabinete', 3: 'alocacao', 4: 'ranking' };
     const tabId = tabs[event.key];
     if (!tabId) return;
     const button = document.querySelector(`.nav-list .tab-btn[onclick="switchTab('${tabId}')"]`);
