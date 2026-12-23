@@ -28,7 +28,7 @@ test('a revisão técnica automática usa exclusivamente Gemini', () => {
 test('filtrarDiff tira o package-lock.json e mantém o código', () => {
     const { diff, ignorados } = ia.filtrarDiff(DIFF);
     assert.deepEqual(ignorados, ['package-lock.json']);
-    assert.match(diff, /js\\/regras\\.js/);
+    assert.ok(diff.includes('js/regras.js'));
     assert.doesNotMatch(diff, /package-lock/);
 });
 
@@ -42,13 +42,14 @@ test('cortar só corta acima do limite e avisa', () => {
 test('as instruções tratam o diff como não fidedigno e incluem as regras do AGENTS.md', () => {
     const texto = ia.instrucoes('usar aleatorio()', false);
     assert.match(texto, /NÃO FIDEDIGNOS/);
-    assert.match(texto, /usar aleatorio\\(\\)/);
+    assert.ok(texto.includes('usar aleatorio()'));
     assert.match(texto, /português europeu/);
 });
 
 test('montarPedido usa a API Gemini e mantém a chave só no cabeçalho', () => {
     const pedido = ia.montarPedido(gemini, 'CHAVE', 'sis', 'diff');
-    assert.match(pedido.url, /generativelanguage\\.googleapis\\.com\\/v1beta\\/models\\/.+:generateContent$/);
+    assert.ok(pedido.url.includes('generativelanguage.googleapis.com/v1beta/models/'));
+    assert.ok(pedido.url.endsWith(':generateContent'));
     assert.equal(pedido.headers['x-goog-api-key'], 'CHAVE');
     assert.equal(pedido.body.systemInstruction.parts[0].text, 'sis');
     assert.equal(pedido.body.contents[0].parts[0].text, 'diff');
