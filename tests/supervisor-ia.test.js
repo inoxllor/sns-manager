@@ -34,7 +34,7 @@ test('logs são dados não fidedignos e o supervisor não recebe permissão de e
 });
 
 test('o job do supervisor é sempre criado e as condições ficam nos passos', () => {
-    const job = workflow.match(/jobs:\s*\n {2}analisar:([\s\S]*?)(?=\n {2}[a-zA-Z0-9_-]+:|$)/)?.[1] || '';|$)/)?.[1] || '';
+    const job = workflow.match(/jobs:\s*\n {2}analisar:([\s\S]*?)(?=\n {2}[a-zA-Z0-9_-]+:|$)/)?.[1] || '';
     assert.ok(job, 'Job analisar não encontrado');
     assert.doesNotMatch(job.split('steps:')[0], /^\s+if:/m);
     assert.match(job, /name: Registar CI sem falhas/);
@@ -60,7 +60,7 @@ test('Gemini e Groq só revêem depois de Node/Biome/simulação e Chromium', ()
 
 test('a revisão IA recebe resultados CI e dá prioridade aos erros reais', () => {
     const revisao = fs.readFileSync(path.join(__dirname, '..', 'tools', 'revisao-ia.js'), 'utf8');
-    assert.match(revisao, /resultado da CI executada para o SHA exacto/);
+    assert.match(revisao, //resultado dos jobs de validação executados para o SHA exacto//);
     assert.match(revisao, /Se houver falhas, começa por diagnosticar cada validação falhada/);
     assert.match(revisao, /CI_SHA/);
     assert.match(revisao, /resultados_ci/);
