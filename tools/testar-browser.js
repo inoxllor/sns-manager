@@ -89,7 +89,7 @@ async function main() {
         });
         verificar(await page.evaluate(() => state.shiftRunning), `O turno ${t} não arrancou.`);
         verificar(
-            await page.locator('#tab-tactical').evaluate((el) => el.classList.contains('active')),
+            await page.locator('#tab-tactical').isVisible(),
             'O início do turno não abriu o mapa táctico.',
         );
 
