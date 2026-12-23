@@ -158,6 +158,7 @@ function carregarJogoSalvo() {
         }
         atualizarUI();
         if (retomarTurno) state.timerId = setInterval(tickSimulacao, state.speed);
+        sincronizarBotoesTurno();
         mostrarToast('📂 Jogo Carregado com Sucesso!');
     } else {
         mostrarToast('⚠️ Nenhum jogo salvo encontrado!');
