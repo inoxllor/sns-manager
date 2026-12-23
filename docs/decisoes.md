@@ -164,3 +164,9 @@ Lista curta para não voltar a discutir. Acrescentar uma linha por decisão nova
 - 2026-12-22: Fase 11D (sinalética das salas): os nomes das nove zonas deixam de depender de emojis e passam a usar pictogramas tipográficos consistentes, com formas distintas e nome textual sempre visível. A sinalética adapta-se aos temas Hospital e Retro e reduz a dimensão em mobile. Os símbolos são decorativos; os nomes continuam disponíveis para leitura e acessibilidade. Sem alterações ao motor, simulação, RNG ou persistência.
 
 - 2026-12-22: Fase 11E (auditoria visual e acessibilidade operacional): os botões das salas expõem também o estado seleccionado através de `aria-pressed`; a descrição acessível agrega ocupação/capacidade, dimensão da equipa, fadiga média, alertas e, no MCDT, exames em fila e em curso. A informação visual e a descrição usam os mesmos dados operacionais, sem alterar regras clínicas, estado, RNG ou persistência.
+
+- 2026-12-23: Fase 12A (revisão IA independente): Gemini e Groq recebem critérios explícitos para rever
+  arquitectura, contratos entre módulos, persistência/defaults, compatibilidade com saves antigos, segurança,
+  aleatoriedade e equilíbrio. Cada achado exige evidência, ficheiro/linha, gravidade, impacto e correção mínima;
+  o parecer termina com BLOQUEAR, CORRIGIR ou APROVAR COM NOTAS. Os pareceres continuam consultivos e não
+  substituem CI nem autorização humana para decisões críticas.
