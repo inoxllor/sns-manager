@@ -34,7 +34,7 @@ test('logs são dados não fidedignos e o supervisor não recebe permissão de e
 });
 
 test('o job do supervisor é sempre criado e as condições ficam nos passos', () => {
-    const job = workflow.match(/jobs:\s*\n  analisar:([\s\S]*?)(?=\n  [a-zA-Z0-9_-]+:|$)/)?.[1] || '';
+    const job = workflow.match(/jobs:\s*\n {2}analisar:([\s\S]*?)(?=\n {2}[a-zA-Z0-9_-]+:|$)/)?.[1] || '';|$)/)?.[1] || '';
     assert.ok(job, 'Job analisar não encontrado');
     assert.doesNotMatch(job.split('steps:')[0], /^\s+if:/m);
     assert.match(job, /name: Registar CI sem falhas/);
@@ -42,7 +42,6 @@ test('o job do supervisor é sempre criado e as condições ficam nos passos', (
     assert.match(job, /name: Analisar falha com Gemini e Groq/);
     assert.match(job, /workflow_dispatch.*workflow_run\.conclusion == 'failure'/s);
 });
-
 
 test('Gemini e Groq só revêem depois de Node/Biome/simulação e Chromium', () => {
     const ci = fs.readFileSync(path.join(__dirname, '..', '.github', 'workflows', 'ci.yml'), 'utf8');
@@ -53,7 +52,8 @@ test('Gemini e Groq só revêem depois de Node/Biome/simulação e Chromium', ()
     assert.ok(job.includes('needs: [testes, browser]'));
     assert.ok(job.includes('always()'));
     assert.ok(job.includes('Recolher resultados e logs de todas as validações'));
-    assert.ok(job.includes('--log-failed'));
+    assert.ok(job.includes('--job "$JOB_ID" --log-failed'));
+    assert.ok(job.includes('.databaseId'));
     assert.ok(job.includes('CI_RESULT_FILE:'));
     assert.ok(job.includes('run: node tools/revisao-ia.js'));
 });
@@ -69,6 +69,6 @@ test('a revisão IA recebe resultados CI e dá prioridade aos erros reais', () =
 test('a revisão IA manual só testa a ligação e não revê PR antes da CI', () => {
     const workflow = fs.readFileSync(path.join(__dirname, '..', '.github', 'workflows', 'revisao-pr.yml'), 'utf8');
     assert.match(workflow, /workflow_dispatch/);
-    assert.doesNotMatch(workflow, /^  pull_request:/m);
+    assert.doesNotMatch(workflow, /^ {2}pull_request:/m);
     assert.match(workflow, /--testar-ligacao/);
 });
