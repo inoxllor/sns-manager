@@ -664,7 +664,6 @@ function atualizarCenarioBadge() {
     if (c) el.textContent = `${c.emoji} ${c.nome} · turno ${state.cenario.jogados + 1} de ${c.turnos}`;
 }
 
-
 // Atalhos 1–4 para as quatro áreas principais. Não intercepta escrita nem controlos.
 document.addEventListener('keydown', (event) => {
     if (event.defaultPrevented || event.repeat || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
