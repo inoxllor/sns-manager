@@ -99,6 +99,65 @@ jobs:
 
   # Publica o jogo no GitHub Pages, só em main e só depois de os testes passarem.
   # Em Settings → Pages, a Source tem de ser "GitHub Actions".
+  # A revisão por IA é o último passo: só arranca depois de Node/Biome/simulação e Chromium terminarem.
+  revisao_ia:
+    needs: [testes, browser]
+    if: >-
+      always() &&
+      github.event_name == 'pull_request' &&
+      github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    permissions:
+      actions: read
+      contents: read
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      - name: Recolher resultados e logs de todas as validações
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN_ID: ${{ github.run_id }}
+          REPO: ${{ github.repository }}
+          CI_SHA: ${{ github.event.pull_request.head.sha }}
+          DESTINO: ${{ runner.temp }}/ci-contexto.txt
+        run: |
+          set -euo pipefail
+          META="$(gh run view "$RUN_ID" --repo "$REPO" --json name,headSha,conclusion,jobs)"
+          {
+            echo "RESULTADO DA CI"
+            echo "SHA testado: $CI_SHA"
+            echo "Conclusão global: $(printf '%s' "$META" | jq -r '.conclusion')"
+            echo "RESULTADOS POR JOB (nome | conclusão | passos falhados):"
+            printf '%s' "$META" | jq -r '.jobs[] | [.name, (.conclusion // .status), ([.steps[]? | select(.conclusion == "failure") | .name] | join(","))] | @tsv'
+            echo
+            FALHADOS="$(printf '%s' "$META" | jq -r '.jobs[] | select(.conclusion == "failure") | [.databaseId, .name] | @tsv')"
+            if [ -n "$FALHADOS" ]; then
+              echo "LOGS DAS VALIDAÇÕES FALHADAS (recolhidos individualmente por job)"
+              while read -r JOB_ID JOB_NAME; do
+                [ -n "$JOB_ID" ] || continue
+                echo "----- JOB $JOB_NAME (ID $JOB_ID) -----"
+                gh run view "$RUN_ID" --repo "$REPO" --job "$JOB_ID" --log-failed 2>&1 | tail -c 20000 || true
+              done <<< "$FALHADOS"
+            else
+              echo "Nenhum job reportou falhas."
+            fi
+          } > "$DESTINO"
+          echo "Relatório CI recolhido: $(wc -c < "$DESTINO") bytes."
+      - name: Revisão técnica pós-testes por Gemini
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GITHUB_TOKEN: ${{ github.token }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
+          PR_NUMERO: ${{ github.event.pull_request.number }}
+          PR_SHA: ${{ github.event.pull_request.head.sha }}
+          CI_SHA: ${{ github.event.pull_request.head.sha }}
+          CI_RESULT_FILE: ${{ runner.temp }}/ci-contexto.txt
+        run: node tools/revisao-ia.js
+
   publicar:
     needs: testes
     if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'

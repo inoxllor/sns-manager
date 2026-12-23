@@ -284,6 +284,11 @@
             <span class="gargalo-label">Gargalo</span><span id="gargalo-texto">—</span>
         </button>
 
+        <details id="turno-registo" class="card log-card turno-registo-sticky" open>
+            <summary class="card-header"><span>Registo do turno</span><span class="registo-hint">Recolher / expandir</span></summary>
+            <div class="console-box" id="console-log" role="log" aria-live="polite" aria-relevant="additions"></div>
+        </details>
+
         <div class="app-content">
     <!-- TAB 1: URGÊNCIA AO VIVO -->
     <div id="tab-simulacao" class="tab-content active">
@@ -375,10 +380,6 @@
                 <section class="card">
                     <div class="card-header"><span>Alertas</span><span id="ops-alertas-n" class="alert-count">0</span></div>
                     <ul id="ops-alertas" class="alert-list"></ul>
-                </section>
-                <section class="card log-card">
-                    <div class="card-header"><span>Registo do turno</span></div>
-                    <div class="console-box" id="console-log"></div>
                 </section>
             </aside>
         </div>
