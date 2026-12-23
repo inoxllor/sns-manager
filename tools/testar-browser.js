@@ -88,7 +88,7 @@ async function main() {
         });
         verificar(await page.locator('#btn-play').isEnabled(), 'O botão Play devia estar disponível antes do turno.');
         verificar(
-            (await page.locator('#btn-play').evaluate((el) => el.compareDocumentPosition(document.getElementById('btn-pausa')))) & Node.DOCUMENT_POSITION_FOLLOWING,
+            await page.locator('#btn-play').evaluate((el) => !!(el.compareDocumentPosition(document.getElementById('btn-pausa')) & Node.DOCUMENT_POSITION_FOLLOWING)),
             'O botão Play não está imediatamente antes do botão Pausa.',
         );
         await page.locator('#btn-play').click();
