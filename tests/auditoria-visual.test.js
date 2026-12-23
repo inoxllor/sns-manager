@@ -40,5 +40,8 @@ test('a auditoria envia imagens reais ao Gemini e é consultiva', () => {
     assert.match(auditoria, /01-inicio\.jpg\|02-mapa-turno-1\.jpg\|04-retro\.jpg\|05-hospital\.jpg\|07-mobile\.jpg/);
     assert.match(auditoria, /GEMINI_API_KEY/);
     assert.match(auditoria, /não alteram código nem bloqueiam a CI/);
-    assert.match(auditoria, /workflow_run/);
+    assert.match(auditoria, /push:/);
+    assert.ok(auditoria.includes('--workflow ci.yml --commit'));
+    assert.ok(auditoria.includes('steps.localizar.outputs.run_id'));
+    assert.doesNotMatch(auditoria, /workflow_run:/);
 });
