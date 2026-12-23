@@ -15,6 +15,36 @@ function iniciarTurno() {
     logConsole('▶️ Turno de 12 horas iniciado. Entrada de urgências ativa.', 'success');
     if (!state.pausado) state.timerId = setInterval(tickSimulacao, state.speed);
     if (state.autoAbrirFluxo) switchTab('simulacao');
+    sincronizarBotoesTurno();
+}
+
+// Play inicia um turno novo ou retoma o turno actual, sem criar temporizadores duplicados.
+function iniciarOuRetomarTurno() {
+    if (!state.shiftRunning) {
+        iniciarTurno();
+        return;
+    }
+    if (!state.pausado) return;
+    retomarSimulacao();
+    pausaManual = false;
+    logConsole('▶️ Turno retomado.', 'success');
+    sincronizarBotoesTurno();
+}
+
+// Mantém os controlos do cabeçalho coerentes com o estado real da simulação.
+function sincronizarBotoesTurno() {
+    const play = document.getElementById('btn-play');
+    const pausa = document.getElementById('btn-pausa');
+    if (play) {
+        play.disabled = !!state.shiftRunning && !state.pausado;
+        play.setAttribute('aria-label', state.shiftRunning ? 'Retomar turno' : 'Iniciar turno');
+        play.title = state.shiftRunning ? 'Retomar turno' : 'Iniciar turno';
+    }
+    if (pausa) {
+        pausa.disabled = !state.shiftRunning;
+        pausa.classList.toggle('active', !!state.shiftRunning && !!state.pausado);
+        pausa.setAttribute('aria-pressed', String(!!state.shiftRunning && !!state.pausado));
+    }
 }
 
 function tickSimulacao() {
@@ -32,6 +62,7 @@ function tickSimulacao() {
         selecionarZona(diagnostico.zona);
         logConsole(`⏸️ Pausa inteligente: ${diagnostico.motivo} ${diagnostico.acao}`, 'warn');
         mostrarToast(`⏸️ ${diagnostico.motivo} ${diagnostico.acao}`);
+        sincronizarBotoesTurno();
     }
     atualizarUI();
 
@@ -115,6 +146,7 @@ function concluirTurno() {
 
     mostrarToast(`🏁 Turno finalizado · Saldo ${r.saldoTurno >= 0 ? '+' : ''}€${r.saldoTurno.toLocaleString()}`);
     document.getElementById('btn-start').disabled = false;
+    sincronizarBotoesTurno();
     atualizarUI();
     mostrarRelatorioTurno(r);
 }
@@ -130,6 +162,7 @@ function pausarSimulacao() {
         clearInterval(state.timerId);
         state.timerId = null;
     }
+    sincronizarBotoesTurno();
 }
 
 function retomarSimulacao() {
@@ -144,7 +177,8 @@ function retomarSimulacao() {
         a.t0 += delta;
     });
     state.pausado = false;
-    if (state.shiftRunning) state.timerId = setInterval(tickSimulacao, state.speed);
+    if (state.shiftRunning && !state.timerId) state.timerId = setInterval(tickSimulacao, state.speed);
+    sincronizarBotoesTurno();
 }
 
 function alternarPausa() {
@@ -154,4 +188,5 @@ function alternarPausa() {
     const btn = document.getElementById('btn-pausa');
     btn.classList.toggle('active', pausaManual);
     btn.setAttribute('aria-pressed', String(pausaManual));
+    sincronizarBotoesTurno();
 }
