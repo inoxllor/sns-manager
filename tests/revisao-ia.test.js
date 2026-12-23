@@ -22,7 +22,10 @@ const DIFF = [
 const gemini = ia.FORNECEDORES.find((f) => f.id === 'gemini');
 
 test('a revisão técnica automática usa exclusivamente Gemini', () => {
-    assert.deepEqual(ia.FORNECEDORES.map((f) => f.id), ['gemini']);
+    assert.deepEqual(
+        ia.FORNECEDORES.map((f) => f.id),
+        ['gemini'],
+    );
 });
 
 test('filtrarDiff tira o package-lock.json e mantém o código', () => {
@@ -156,11 +159,8 @@ test('consultar não repete erros definitivos, como uma chave inválida', async 
 test('sem texto na resposta, o aviso explica o finishReason Gemini', async () => {
     const antes = process.env.GEMINI_API_KEY;
     process.env.GEMINI_API_KEY = 'teste';
-    const r = await ia.consultar(
-        gemini,
-        's',
-        'c',
-        async () => respostaHttp(200, { candidates: [{ finishReason: 'MAX_TOKENS', content: { parts: [] } }] }),
+    const r = await ia.consultar(gemini, 's', 'c', async () =>
+        respostaHttp(200, { candidates: [{ finishReason: 'MAX_TOKENS', content: { parts: [] } }] }),
     );
     if (antes === undefined) delete process.env.GEMINI_API_KEY;
     else process.env.GEMINI_API_KEY = antes;
