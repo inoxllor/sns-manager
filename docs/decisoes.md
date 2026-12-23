@@ -207,3 +207,7 @@ Lista curta para não voltar a discutir. Acrescentar uma linha por decisão nova
 - 2026-12-23: Fallback adicional da auditoria visual: quando Gemini devolve 503 por procura elevada,
   tenta também o modelo `gemini-3.8-flash`. Uma falha isolada de imagem passa a produzir relatório parcial
   explícito, sem apagar os resultados das outras capturas; a execução só falha se nenhuma imagem for analisada.
+
+- 2026-12-23: A auditoria visual deixa de depender do evento `workflow_run`, que por vezes era
+  disparado para execuções de PR e ficava ignorado. Passa a arrancar em `push` para `main`, localizar
+  a execução CI do mesmo SHA e aguardar pela conclusão verde antes de descarregar as capturas.
