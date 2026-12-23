@@ -43,7 +43,7 @@ test('o job do supervisor é sempre criado e as condições ficam nos passos', (
     assert.match(job, /workflow_dispatch.*workflow_run\.conclusion == 'failure'/s);
 });
 
-test('Gemini e Groq só revêem depois de Node/Biome/simulação e Chromium', () => {
+test('Gemini só revê depois de Node/Biome/simulação e Chromium', () => {
     const ci = fs.readFileSync(path.join(__dirname, '..', '.github', 'workflows', 'ci.yml'), 'utf8');
     const inicio = ci.indexOf('  revisao_ia:\n');
     const fim = ci.indexOf('\n  publicar:', inicio);
@@ -56,6 +56,9 @@ test('Gemini e Groq só revêem depois de Node/Biome/simulação e Chromium', ()
     assert.ok(job.includes('.databaseId'));
     assert.ok(job.includes('CI_RESULT_FILE:'));
     assert.ok(job.includes('run: node tools/revisao-ia.js'));
+    assert.ok(job.includes('GEMINI_API_KEY:'));
+    assert.ok(!job.includes('GROQ_API_KEY'));
+    assert.ok(!job.includes('Groq'));
 });
 
 test('a revisão IA recebe resultados CI e dá prioridade aos erros reais', () => {
