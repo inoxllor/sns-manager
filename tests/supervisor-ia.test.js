@@ -46,8 +46,8 @@ test('o job do supervisor é sempre criado e as condições ficam nos passos', (
 
 test('Gemini e Groq só revêem depois de Node/Biome/simulação e Chromium', () => {
     const ci = fs.readFileSync(path.join(__dirname, '..', '.github', 'workflows', 'ci.yml'), 'utf8');
-    const inicio = ci.indexOf('  revisao_ia:\\n');
-    const fim = ci.indexOf('\\n  publicar:', inicio);
+    const inicio = ci.indexOf('  revisao_ia:\n');
+    const fim = ci.indexOf('\n  publicar:', inicio);
     const job = inicio >= 0 && fim > inicio ? ci.slice(inicio, fim) : '';
     assert.ok(job, 'Job revisao_ia não encontrado');
     assert.ok(job.includes('needs: [testes, browser]'));
