@@ -1,6 +1,8 @@
 // Testes da revisão automática de PRs (tools/revisao-ia.js), sem chamar as APIs.
 const test = require('node:test');
 const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
 const ia = require('../tools/revisao-ia.js');
 
 const DIFF = [
