@@ -9,7 +9,7 @@
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500;600&family=IBM+Plex+Sans:wght@400;500;600;700&family=Press+Start+2P&family=VT323&display=swap">
     <link rel="stylesheet" href="sns-manager.css">
 </head>
-<body class="theme-comando">
+<body class="theme-noite">
 
 <div id="toast-container"></div>
 
@@ -31,12 +31,19 @@
 
             <label style="font-size:0.8rem; font-weight:700; color:var(--text-muted);">TEMA VISUAL INICIAL:</label>
             <select id="select-theme" onchange="mudarTema(this.value)">
-                <option value="theme-comando">Sala de Comando (escuro, recomendado)</option>
-                <option value="theme-cyberpunk">Cyberpunk / Dark Mode Moderno</option>
-                <option value="theme-hospital">Clássico Hospitalar (Clean Light)</option>
-                <option value="theme-retro">Retro Arcade 8-Bit</option>
-                <option value="theme-emerald">Esmeralda Clínico (Soberano)</option>
-                <option value="theme-contraste">Alto Contraste (acessibilidade)</option>
+                <optgroup label="Escuros">
+                    <option value="theme-noite">Noite (recomendado)</option>
+                    <option value="theme-grafite">Grafite</option>
+                    <option value="theme-cyberpunk">Cyberpunk</option>
+                    <option value="theme-emerald">Esmeralda</option>
+                    <option value="theme-retro">Retro</option>
+                    <option value="theme-contraste">Alto contraste</option>
+                </optgroup>
+                <optgroup label="Claros">
+                    <option value="theme-hospital">Hospital</option>
+                    <option value="theme-mar">Mar</option>
+                    <option value="theme-papel">Papel</option>
+                </optgroup>
             </select>
 
             <label style="font-size:0.8rem; font-weight:700; color:var(--text-muted);" for="select-modo">MODO DE JOGO:</label>
@@ -228,14 +235,21 @@
             </div>
             <label class="sidebar-label" for="theme-selector-ingame">Tema</label>
             <select id="theme-selector-ingame" onchange="mudarTema(this.value)">
-                <option value="theme-comando">Sala de Comando</option>
-                <option value="theme-cyberpunk">Cyberpunk</option>
-                <option value="theme-hospital">Clean Light</option>
-                <option value="theme-retro">Retro 8-Bit</option>
-                <option value="theme-emerald">Esmeralda</option>
-                <option value="theme-contraste">Alto contraste</option>
+                <optgroup label="Escuros">
+                    <option value="theme-noite">Noite</option>
+                    <option value="theme-grafite">Grafite</option>
+                    <option value="theme-cyberpunk">Cyberpunk</option>
+                    <option value="theme-emerald">Esmeralda</option>
+                    <option value="theme-retro">Retro</option>
+                    <option value="theme-contraste">Alto contraste</option>
+                </optgroup>
+                <optgroup label="Claros">
+                    <option value="theme-hospital">Hospital</option>
+                    <option value="theme-mar">Mar</option>
+                    <option value="theme-papel">Papel</option>
+                </optgroup>
             </select>
-            <div id="theme-description" class="sidebar-label" aria-live="polite">Sala de Comando: leitura nocturna, contraste moderado e foco nos alertas.</div>
+            <div id="theme-description" class="sidebar-label" aria-live="polite">Noite: azul fechado, texto claro e acento teal. Leitura longa.</div>
             <div class="sidebar-actions">
                 <button class="btn-secondary" onclick="salvarJogo()">Guardar</button>
                 <button class="btn-secondary" onclick="abrirAjuda()" aria-label="Ajuda e regras do jogo">?</button>

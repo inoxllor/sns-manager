@@ -45,39 +45,39 @@
    - botões: --btn-primary-*, --btn-secondary-*, --btn-danger-*
    - --glow: brilho dos acentos quando há sobrecarga (none para desligar) */
 
+/* Noite: tema por omissão. Azul-noite fechado, texto claro, acento teal contido. */
 :root,
-body.theme-comando {
-    /* Tema por omissão "Sala de Comando" (proposta A, 2026-12-20) */
-    --bg-color: #0b1220;
-    --panel-bg: #0f172a;
-    --card-bg: #121a2b;
-    --card-hover: #1e293b;
-    --border-color: #1f2a40;
-    --border-highlight: #334155;
-    --text-main: #e6eaf2;
-    --text-muted: #a9b6c9;
-    --accent-cyan: #22d3ee;
-    --accent-emerald: #4ade80;
-    --accent-indigo: #818cf8;
-    --accent-rose: #f87171;
-    --accent-2: #818cf8;
+body.theme-noite {
+    --bg-color: #070b14;
+    --panel-bg: #101826;
+    --card-bg: #162033;
+    --card-hover: #1d2a42;
+    --border-color: #2a3a55;
+    --border-highlight: #3d5274;
+    --text-main: #eef3fb;
+    --text-muted: #b7c4d6;
+    --accent-cyan: #5eead4;
+    --accent-emerald: #34d399;
+    --accent-indigo: #93c5fd;
+    --accent-rose: #fb7185;
+    --accent-2: #93c5fd;
 
-    --ok: #4ade80;
-    --warn: #f59e0b;
-    --crit: #f87171;
+    --ok: #34d399;
+    --warn: #fbbf24;
+    --crit: #fb7185;
     --neutral: #94a3b8;
-    --on-ok: #052e16;
-    --on-warn: #1c1003;
-    --on-crit: #1f0707;
-    --on-accent: #04121a;
+    --on-ok: #022c22;
+    --on-warn: #1c1404;
+    --on-crit: #1f070c;
+    --on-accent: #04201c;
 
-    --glow: 0 0 10px;
+    --glow: 0 0 12px;
 
-    --heat-low: #22c55e;
-    --heat-mid: #f59e0b;
-    --heat-high: #f97316;
-    --heat-critical: #ef4444;
-    --pitch-bg: radial-gradient(circle, #0f2a3a 0%, #0b1220 100%);
+    --heat-low: #34d399;
+    --heat-mid: #fbbf24;
+    --heat-high: #fb923c;
+    --heat-critical: #f43f5e;
+    --pitch-bg: radial-gradient(circle, #132033 0%, #070b14 100%);
 }
 
 /* Tokens derivados: ficam em body (e não em :root) para que var() se resolva com as cores do tema ativo.
@@ -265,6 +265,122 @@ body.theme-emerald {
     --heat-high: #f59e0b;
     --heat-critical: #f87171;
     --pitch-bg: radial-gradient(circle, #065f46 0%, #022c22 100%);
+}
+
+/* Grafite: escuro neutro, sem azul. Para quem quer pouco acento. */
+body.theme-grafite {
+    --bg-color: #121212;
+    --panel-bg: #1a1a1a;
+    --card-bg: #222222;
+    --card-hover: #2c2c2c;
+    --border-color: #3a3a3a;
+    --border-highlight: #5c5c5c;
+    --text-main: #f4f4f5;
+    --text-muted: #c4c4c8;
+    --accent-cyan: #e4e4e7;
+    --accent-emerald: #86efac;
+    --accent-indigo: #d4d4d8;
+    --accent-rose: #fda4af;
+    --accent-2: #d4d4d8;
+
+    --ok: #86efac;
+    --warn: #fcd34d;
+    --crit: #fda4af;
+    --neutral: #a1a1aa;
+    --on-ok: #052e16;
+    --on-warn: #1c1404;
+    --on-crit: #1f070c;
+    --on-accent: #18181b;
+
+    --glow: 0 0 0;
+
+    --heat-low: #4ade80;
+    --heat-mid: #fbbf24;
+    --heat-high: #fb923c;
+    --heat-critical: #f87171;
+    --pitch-bg: #181818;
+}
+
+/* Papel: claro quente, para sessões longas com luz ambiente. */
+body.theme-papel {
+    --bg-color: #f6f1e7;
+    --panel-bg: #fbf7f0;
+    --card-bg: #fffdf8;
+    --card-hover: #efe6d6;
+    --border-color: #e2d5c0;
+    --border-highlight: #b9a88a;
+    --text-main: #2a2118;
+    --text-muted: #5c5146;
+    --accent-cyan: #9a3412;
+    --accent-emerald: #3f6212;
+    --accent-indigo: #7c2d12;
+    --accent-rose: #9f1239;
+    --accent-2: #9a3412;
+
+    --ok: #3f6212;
+    --warn: #9a3412;
+    --crit: #9f1239;
+    --neutral: #5c5146;
+    --on-ok: #ffffff;
+    --on-warn: #ffffff;
+    --on-crit: #ffffff;
+    --on-accent: #ffffff;
+
+    --btn-secondary-bg: #fffdf8;
+    --btn-secondary-fg: #2a2118;
+    --btn-secondary-border: #b9a88a;
+
+    --shadow-1: 0 1px 2px rgba(42, 33, 24, 0.06);
+    --shadow-2: 0 8px 20px rgba(42, 33, 24, 0.06);
+    --shadow-3: 0 20px 40px -16px rgba(42, 33, 24, 0.2);
+    --glow: 0 0 0;
+
+    --heat-low: #3f6212;
+    --heat-mid: #a16207;
+    --heat-high: #c2410c;
+    --heat-critical: #be123c;
+    --pitch-bg: radial-gradient(circle, #efe4d0 0%, #f6f1e7 100%);
+}
+
+/* Mar: claro frio, mais branco do que o hospital, acento azul. */
+body.theme-mar {
+    --bg-color: #f3f7fb;
+    --panel-bg: #ffffff;
+    --card-bg: #ffffff;
+    --card-hover: #e7f0f8;
+    --border-color: #d3e0ec;
+    --border-highlight: #7aa0c4;
+    --text-main: #0c1b2a;
+    --text-muted: #3d5166;
+    --accent-cyan: #075985;
+    --accent-emerald: #0f766e;
+    --accent-indigo: #1d4ed8;
+    --accent-rose: #be123c;
+    --accent-2: #1d4ed8;
+
+    --ok: #0f766e;
+    --warn: #b45309;
+    --crit: #be123c;
+    --neutral: #3d5166;
+    --on-ok: #ffffff;
+    --on-warn: #ffffff;
+    --on-crit: #ffffff;
+    --on-accent: #ffffff;
+
+    --btn-secondary-bg: #ffffff;
+    --btn-secondary-fg: #0c1b2a;
+    --btn-secondary-border: #7aa0c4;
+
+    --shadow-1: 0 1px 2px rgba(12, 27, 42, 0.05);
+    --shadow-2: 0 8px 24px rgba(12, 27, 42, 0.06);
+    --shadow-3: 0 20px 40px -16px rgba(12, 27, 42, 0.18);
+    --glow: 0 0 0;
+
+    --heat-low: #15803d;
+    --heat-mid: #b45309;
+    --heat-high: #c2410c;
+    --heat-critical: #b91c1c;
+    --pitch-bg: radial-gradient(circle, #e3eef8 0%, #f3f7fb 100%);
 }
 
 /* Alto contraste: acessibilidade e luz variável. Sem transparências, texto branco, bordas fortes. */
@@ -960,22 +1076,21 @@ body:has(.room-card.overload, .ed-room.ed-overload) .tab-btn.active svg { filter
 body:has(.room-card.overload, .ed-room.ed-overload) .kpi-good { text-shadow: var(--glow) var(--accent-emerald); }
 body:has(.room-card.overload, .ed-room.ed-overload) .ed-clock.running { box-shadow: var(--glow) var(--accent-emerald); }
 
-/* --- Clean Light: clínico premium --- */
-body.theme-hospital #main-menu-overlay { background: linear-gradient(135deg, rgba(226, 233, 242, 0.95) 0%, rgba(203, 215, 229, 0.97) 100%); }
-body.theme-hospital .relatorio-overlay { background: rgba(203, 215, 229, 0.8); }
-body.theme-hospital .sidebar { box-shadow: 1px 0 0 var(--border-color), 4px 0 16px rgba(15, 27, 45, 0.04); }
-body.theme-hospital .topbar { background: var(--panel-bg); box-shadow: var(--shadow-1); }
-body.theme-hospital .tab-btn.active { background: #dbe7f3; color: var(--accent-cyan); box-shadow: inset 3px 0 0 var(--accent-cyan); }
-body.theme-hospital input[type="text"],
-body.theme-hospital select { background-color: var(--card-bg); }
-body.theme-hospital .pixel-avatar { border-color: var(--border-color); }
-/* Manchester bem visível: faixa de cor por sala e pontos com contorno (o amarelo não se perde no claro) */
-body.theme-hospital .room-card:has(.tri-reanima) { border-top: 4px solid var(--tri-reanima); }
-body.theme-hospital .room-card:has(.tri-laranja) { border-top: 4px solid var(--tri-laranja); }
-body.theme-hospital .room-card:has(.tri-amarelo) { border-top: 4px solid var(--tri-amarelo); }
-body.theme-hospital .room-card:has(.tri-verde) { border-top: 4px solid var(--tri-verde); }
-body.theme-hospital .tri-dot { box-shadow: 0 0 0 1px rgba(15, 27, 45, 0.35); }
-body.theme-hospital .heat-indicator { box-shadow: inset 0 0 0 1px var(--border-color); }
+/* --- Temas claros: menu e cartões sem o véu escuro do tema nocturno --- */
+body:is(.theme-hospital, .theme-papel, .theme-mar) #main-menu-overlay { background: linear-gradient(135deg, color-mix(in srgb, var(--bg-color) 92%, white) 0%, color-mix(in srgb, var(--panel-bg) 96%, white) 100%); }
+body:is(.theme-hospital, .theme-papel, .theme-mar) .relatorio-overlay { background: color-mix(in srgb, var(--bg-color) 80%, white); }
+body:is(.theme-hospital, .theme-papel, .theme-mar) .sidebar { box-shadow: 1px 0 0 var(--border-color), 4px 0 16px rgba(15, 27, 45, 0.04); }
+body:is(.theme-hospital, .theme-papel, .theme-mar) .topbar { background: var(--panel-bg); box-shadow: var(--shadow-1); }
+body:is(.theme-hospital, .theme-papel, .theme-mar) .tab-btn.active { background: var(--card-hover); color: var(--accent-cyan); box-shadow: inset 3px 0 0 var(--accent-cyan); }
+body:is(.theme-hospital, .theme-papel, .theme-mar) input[type="text"],
+body:is(.theme-hospital, .theme-papel, .theme-mar) select { background-color: var(--card-bg); }
+body:is(.theme-hospital, .theme-papel, .theme-mar) .pixel-avatar { border-color: var(--border-color); }
+body:is(.theme-hospital, .theme-papel, .theme-mar) .room-card:has(.tri-reanima) { border-top: 4px solid var(--tri-reanima); }
+body:is(.theme-hospital, .theme-papel, .theme-mar) .room-card:has(.tri-laranja) { border-top: 4px solid var(--tri-laranja); }
+body:is(.theme-hospital, .theme-papel, .theme-mar) .room-card:has(.tri-amarelo) { border-top: 4px solid var(--tri-amarelo); }
+body:is(.theme-hospital, .theme-papel, .theme-mar) .room-card:has(.tri-verde) { border-top: 4px solid var(--tri-verde); }
+body:is(.theme-hospital, .theme-papel, .theme-mar) .tri-dot { box-shadow: 0 0 0 1px rgba(15, 27, 45, 0.35); }
+body:is(.theme-hospital, .theme-papel, .theme-mar) .heat-indicator { box-shadow: inset 0 0 0 1px var(--border-color); }
 
 /* --- Cyberpunk: neon, cantos secos, grelha de fundo e scanlines --- */
 body.theme-cyberpunk {
