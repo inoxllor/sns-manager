@@ -17,7 +17,7 @@ const DIFF = [
     '-x',
     '+y',
     '',
-].join('\\n');
+].join('\n');
 
 const gemini = ia.FORNECEDORES.find((f) => f.id === 'gemini');
 
