@@ -480,6 +480,18 @@ var(--border-highlight); border-radius:10px; padding:15px; display:flex; flex-di
     <!-- TAB 3: RANKING SNS -->
     <!-- GABINETE DO DIRETOR: assuntos com decisões (js/gabinete.js) -->
     <div id="tab-gabinete" class="tab-content">
+        <section class="card director-overview" aria-labelledby="director-overview-title">
+            <div class="card-header"><span id="director-overview-title">Visão global do Diretor</span><span class="liga-regra">Resumo do estado actual</span></div>
+            <div class="director-overview-grid">
+                <div class="director-overview-item"><span>Orçamento</span><strong id="director-overview-budget">—</strong></div>
+                <div class="director-overview-item"><span>Reputação</span><strong id="director-overview-reputation">—</strong></div>
+                <div class="director-overview-item"><span>Posição na Liga</span><strong id="director-overview-ranking">—</strong></div>
+                <div class="director-overview-item"><span>Doentes em atendimento</span><strong id="director-overview-patients">—</strong></div>
+                <div class="director-overview-item"><span>À espera de cama</span><strong id="director-overview-beds">—</strong></div>
+                <div class="director-overview-item"><span>Stock da farmácia</span><strong id="director-overview-pharmacy">—</strong></div>
+            </div>
+            <p class="director-overview-note">Indicadores existentes no jogo; os valores são actualizados com a interface e não introduzem novas regras de avaliação.</p>
+        </section>
         <div class="grid-2">
             <div class="card">
                 <div class="card-header">
