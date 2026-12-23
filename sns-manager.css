@@ -1767,3 +1767,13 @@ body.theme-retro .ed-room .ed-room-label::before {
         flex: 1 1 150px;
     }
 }
+
+
+/* PR6 — ligação contextual entre o fluxo ao vivo e o mapa operacional. */
+.map-context-link {
+    min-height: 32px;
+    white-space: nowrap;
+}
+@media (max-width: 480px) {
+    .map-context-link { padding: 6px 8px; font-size: .72rem; }
+}
