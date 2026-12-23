@@ -39,7 +39,7 @@ jobs:
           REPO: ${{ github.repository }}
         run: |
           set -euo pipefail
-          PR_NUMERO="$(gh api "repos/$REPO/commits/$CI_SHA/pulls" --jq --arg sha "$CI_SHA" --arg repo "$REPO" '[.[] | select(.state == "open" and .head.sha == $sha and .base.ref == "main" and .head.repo.full_name == $repo)] | first | .number // empty')"
+          PR_NUMERO="$(gh api "repos/$REPO/commits/$CI_SHA/pulls" | jq -r --arg sha "$CI_SHA" --arg repo "$REPO" '[.[] | select(.state == "open" and .head.sha == $sha and .base.ref == "main" and .head.repo.full_name == $repo)] | first | .number // empty')"
           echo "numero=$PR_NUMERO" >> "$GITHUB_OUTPUT"
           if [ -z "$PR_NUMERO" ]; then
             echo "Não existe PR aberta da branch principal para o SHA testado; revisão ignorada."
@@ -59,11 +59,11 @@ jobs:
           META="$(gh run view "$RUN_ID" --repo "$REPO" --json name,event,headBranch,headSha,conclusion,jobs)"
           {
             echo "RESULTADO DA CI"
-            echo "Workflow: $(printf '%s' "$META" | jq -r '.name')"
+            printf '%s' "$META" | jq -r '.jobs[] | "- \\(.name): \\(.conclusion // .status) (passos falhados: ([.steps[]? | select(.conclusion == \"failure\") | .name] | join(", \")) )"'
             echo "SHA testado: $CI_SHA"
             echo "Conclusão global: $CI_CONCLUSION (tentativa $CI_ATTEMPT)"
             echo "RESULTADOS POR JOB:"
-            printf '%s' "$META" | jq -r '.jobs[] | "- (.name): (.conclusion // .status) (passos falhados: ([.steps[]? | select(.conclusion == "failure") | .name] | join(", ")) )"'
+            printf '%s' "$META" | jq -r '.jobs[] | "- \\(.name): \\(.conclusion // .status) (passos falhados: ([.steps[]? | select(.conclusion == \"failure\") | .name] | join(", \")) )"'
             echo
             if [ "$CI_CONCLUSION" != "success" ]; then
               echo "LOGS DOS JOBS FALHADOS"
