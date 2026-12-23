@@ -210,9 +210,9 @@
             </button>
         </div>
 
-        <div class="nav-secondary" aria-label="Vistas operacionais e de gestão">
-            <div class="nav-secondary-group"><span class="nav-secondary-label">Gestão de pessoas</span>
-                <button class="tab-btn nav-secondary-btn" type="button" onclick="switchTab('lideranca')" aria-label="Abrir Liderança e escalas">🗓️ Liderança e escalas</button>
+        <div class="nav-secondary" aria-label="Vistas do Gabinete do Diretor">
+            <div class="nav-secondary-group"><span class="nav-secondary-label">Gabinete do Diretor</span>
+                <button class="tab-btn nav-secondary-btn" type="button" onclick="switchTab('gabinete')" aria-label="Abrir o Gabinete do Diretor, incluindo Liderança e escalas">🗓️ Liderança e escalas</button>
             </div>
         </div>
 
@@ -350,7 +350,7 @@
                 </div>
 
                 <div class="card">
-                    <div class="card-header"><span>Equipa de serviço</span><a href="#" onclick="switchTab('lideranca'); return false;">Ver escalas</a></div>
+                    <div class="card-header"><span>Equipa de serviço</span><a href="#" onclick="switchTab('gabinete'); return false;">Ver escalas</a></div>
                     <div id="active-staff" class="staff-grid"></div>
                 </div>
             </div>
@@ -539,41 +539,8 @@ var(--border-highlight); border-radius:10px; padding:15px; display:flex; flex-di
                 </div>
             </div>
         </div>
-    </div><div id="tab-ranking" class="tab-content">
-        <div class="card">
-            <div class="card-header">
-                <span>🏆 Liga SNS · <span id="liga-mes">mês 1</span></span>
-                <span id="liga-regra" class="liga-regra"></span>
-            </div>
-            <div style="overflow-x:auto;">
-                <table class="ranking-table">
-                    <thead>
-                        <tr>
-                            <th>Posição</th>
-                            <th>Unidade Hospitalar / ULS</th>
-                            <th>Diretor Clínico</th>
-                            <th>Turnos</th>
-                            <th>Eficazes</th>
-                            <th>Reputação</th>
-                            <th>Pontos</th>
-                        </tr>
-                    </thead>
-                    <tbody id="ranking-table-body"></tbody>
-                </table>
-            </div>
-            <p class="liga-nota">Pontos por turno: reputação ÷ 10, +3 se o turno for eficaz (reputação ≥ 80, nenhum crítico perdido e Laranja dentro da meta), −2 por cada crítico perdido. Os rivais pontuam com a mesma fórmula.</p>
-            <ul id="liga-resultados" class="liga-resultados"></ul>
-        </div>
-        <div class="card">
-            <div class="card-header">
-                <span>📊 Indicadores</span>
-                <span id="indicadores-sub" class="liga-regra"></span>
-                <button id="btn-ultimo-relatorio" class="btn-secondary btn-mini" onclick="abrirRelatorio()" hidden>📋 Relatório do último turno</button>
-            </div>
-            <div id="indicadores-resumo" class="indicadores-resumo"></div>
-            <div id="indicadores-graficos" class="indicadores-graficos"></div>
-        </div>
-    </div><div id="tab-lideranca" class="tab-content">
+
+        <section id="tab-lideranca" class="director-leadership-section">
         <div class="grid-2">
             <div class="card">
                 <div class="card-header"><span>👑 Nomeação de Chefes de Equipa</span></div>
@@ -670,6 +637,41 @@ var(--border-highlight); border-radius:10px; padding:15px; display:flex; flex-di
                 </table>
             </div>
             <div id="escala-tarefeiros" style="display:flex; gap:8px; flex-wrap:wrap; margin-top:12px;"></div>
+        </div>
+    </section>
+    </div><div id="tab-ranking" class="tab-content">
+        <div class="card">
+            <div class="card-header">
+                <span>🏆 Liga SNS · <span id="liga-mes">mês 1</span></span>
+                <span id="liga-regra" class="liga-regra"></span>
+            </div>
+            <div style="overflow-x:auto;">
+                <table class="ranking-table">
+                    <thead>
+                        <tr>
+                            <th>Posição</th>
+                            <th>Unidade Hospitalar / ULS</th>
+                            <th>Diretor Clínico</th>
+                            <th>Turnos</th>
+                            <th>Eficazes</th>
+                            <th>Reputação</th>
+                            <th>Pontos</th>
+                        </tr>
+                    </thead>
+                    <tbody id="ranking-table-body"></tbody>
+                </table>
+            </div>
+            <p class="liga-nota">Pontos por turno: reputação ÷ 10, +3 se o turno for eficaz (reputação ≥ 80, nenhum crítico perdido e Laranja dentro da meta), −2 por cada crítico perdido. Os rivais pontuam com a mesma fórmula.</p>
+            <ul id="liga-resultados" class="liga-resultados"></ul>
+        </div>
+        <div class="card">
+            <div class="card-header">
+                <span>📊 Indicadores</span>
+                <span id="indicadores-sub" class="liga-regra"></span>
+                <button id="btn-ultimo-relatorio" class="btn-secondary btn-mini" onclick="abrirRelatorio()" hidden>📋 Relatório do último turno</button>
+            </div>
+            <div id="indicadores-resumo" class="indicadores-resumo"></div>
+            <div id="indicadores-graficos" class="indicadores-graficos"></div>
         </div>
     </div><div id="tab-mercado" class="tab-content"><div class="section-head"><h2>Contratação e aquisição</h2><span>Mercados de pessoal, equipamentos e produtos farmacêuticos</span></div><div class="card">
             <div class="card-header">
