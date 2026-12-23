@@ -203,3 +203,7 @@ Lista curta para não voltar a discutir. Acrescentar uma linha por decisão nova
 - 2026-12-23: Ajuste da Fase 12C: a contagem de capturas é feita depois do filtro das cinco vistas,
   evitando contar ficheiros intencionalmente ignorados. Erros HTTP/modelo passam a surgir também nos logs
   da execução, para distinguir indisponibilidade, quota e payload inválido.
+
+- 2026-12-23: Fallback adicional da auditoria visual: quando Gemini devolve 503 por procura elevada,
+  tenta também o modelo `gemini-3.8-flash`. Uma falha isolada de imagem passa a produzir relatório parcial
+  explícito, sem apagar os resultados das outras capturas; a execução só falha se nenhuma imagem for analisada.
