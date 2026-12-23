@@ -46,14 +46,16 @@ test('o job do supervisor é sempre criado e as condições ficam nos passos', (
 
 test('Gemini e Groq só revêem depois de Node/Biome/simulação e Chromium', () => {
     const ci = fs.readFileSync(path.join(__dirname, '..', '.github', 'workflows', 'ci.yml'), 'utf8');
-    const job = ci.match(/  revisao_ia:([\\s\\S]*?)(?=\\n  [a-zA-Z0-9_-]+:|$)/)?.[1] || '';
+    const inicio = ci.indexOf('  revisao_ia:\\n');
+    const fim = ci.indexOf('\\n  publicar:', inicio);
+    const job = inicio >= 0 && fim > inicio ? ci.slice(inicio, fim) : '';
     assert.ok(job, 'Job revisao_ia não encontrado');
-    assert.match(job, /needs: \\[testes, browser\\]/);
-    assert.match(job, /if: >-[\\s\\S]*always\\(\\)/);
-    assert.match(job, /Recolher resultados e logs de todas as validações/);
-    assert.match(job, /--log-failed/);
-    assert.match(job, /CI_RESULT_FILE:/);
-    assert.match(job, /run: node tools\\/revisao-ia\\.js/);
+    assert.ok(job.includes('needs: [testes, browser]'));
+    assert.ok(job.includes('always()'));
+    assert.ok(job.includes('Recolher resultados e logs de todas as validações'));
+    assert.ok(job.includes('--log-failed'));
+    assert.ok(job.includes('CI_RESULT_FILE:'));
+    assert.ok(job.includes('run: node tools/revisao-ia.js'));
 });
 
 test('a revisão IA recebe resultados CI e dá prioridade aos erros reais', () => {
