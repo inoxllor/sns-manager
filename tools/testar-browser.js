@@ -83,16 +83,18 @@ async function main() {
     verificar(await page.locator('#tab-tactical').isVisible(), 'O mapa táctico não está integrado na Urgência ao Vivo.');
     verificar(await page.locator('#tab-alocacao').isVisible(), 'A alocação de recursos não está integrada na Urgência ao Vivo.');
 
-    verificar(await page.locator('#turno-registo').count() === 1, 'O Registo do Turno deve existir numa única caixa.');
+    verificar((await page.locator('#turno-registo').count()) === 1, 'O Registo do Turno deve existir numa única caixa.');
     verificar(
-        await page.locator('#turno-registo').evaluate((el) => el.compareDocumentPosition(document.getElementById('gargalo-bar')) & Node.DOCUMENT_POSITION_PRECEDING),
+        await page
+            .locator('#turno-registo')
+            .evaluate((el) => el.compareDocumentPosition(document.getElementById('gargalo-bar')) & Node.DOCUMENT_POSITION_PRECEDING),
         'O Registo do Turno deve aparecer imediatamente depois da informação Gargalo.',
     );
     verificar(
         await page.locator('#turno-registo').evaluate((el) => getComputedStyle(el).position === 'sticky'),
         'O Registo do Turno deve acompanhar o scroll com posicionamento sticky.',
     );
-    verificar(await page.locator('#console-log').getAttribute('aria-live') === 'polite', 'O registo deve anunciar novas ocorrências sem interromper a leitura.');
+    verificar((await page.locator('#console-log').getAttribute('aria-live')) === 'polite', 'O registo deve anunciar novas ocorrências sem interromper a leitura.');
     await page.locator('#turno-registo > summary').click();
     verificar(!(await page.locator('#turno-registo').evaluate((el) => el.open)), 'O Registo do Turno deve poder ser recolhido.');
     await page.locator('#turno-registo > summary').click();
@@ -141,7 +143,7 @@ async function main() {
         }
         await page.waitForSelector('#relatorio-overlay:not([hidden])', { timeout: 10000 });
         verificar(
-            await page.locator(`.tab-btn[onclick="switchTab('gabinete')"]`).isEnabled(),
+            await page.locator(`.nav-list[aria-label="Áreas principais"] .tab-btn[onclick="switchTab('gabinete')"]`).isEnabled(),
             'A gestão não foi reactivada no fim do turno.',
         );
         if (t === turnos) await captura('03-relatorio-final');
