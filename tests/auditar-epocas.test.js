@@ -2,6 +2,8 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const auditoria = require('../tools/auditar-epocas.js');
+const fs = require('node:fs');
+const path = require('node:path');
 
 const LINHAS = [
     {
@@ -109,4 +111,20 @@ test('montarRelatorio identifica sementes, duração e alertas', () => {
     assert.match(texto, /56 turnos/);
     assert.match(texto, /1, 7, 42/);
     assert.match(texto, /Sem regressões acima dos limiares/);
+});
+
+test('o gate compara épocas completas em três sementes e duas políticas', () => {
+    const workflow = fs.readFileSync(
+        path.join(__dirname, '..', '.github', 'workflows', 'equilibrio-epocas.yml'),
+        'utf8',
+    );
+    assert.equal(auditoria.TURNOS_EPOCA, 56);
+    assert.deepEqual(
+        auditoria.ESTRATEGIAS.map((e) => e.id),
+        ['semGestao', 'escalaAuto'],
+    );
+    assert.match(workflow, /--turnos 56/);
+    assert.match(workflow, /--sementes 1,7,42/);
+    assert.match(workflow, /--bloquear-regressao/);
+    assert.match(workflow, /--base-dir _base --pr-dir \./);
 });
