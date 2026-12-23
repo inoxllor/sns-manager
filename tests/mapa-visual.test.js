@@ -6,6 +6,7 @@ const path = require('node:path');
 
 const css = fs.readFileSync(path.join(__dirname, '..', 'sns-manager.css'), 'utf8');
 const mapa = fs.readFileSync(path.join(__dirname, '..', 'js', 'mapa.js'), 'utf8');
+const persistencia = fs.readFileSync(path.join(__dirname, '..', 'js', 'persistencia.js'), 'utf8');
 
 test('planta diferencia salas, temas e estados operacionais', () => {
     for (const sala of ['entrada', 'triagem', 'reanima', 'laranja', 'amarelo', 'verde', 'mcdt', 'altas', 'pessoal']) {
@@ -48,4 +49,13 @@ test('sinalética das salas usa símbolos funcionais e mantém nomes legíveis',
     }
     assert.ok(css.includes('body.theme-hospital .ed-room .ed-room-label::before'));
     assert.ok(css.includes('body.theme-retro .ed-room .ed-room-label::before'));
+});
+
+
+test('carregar um jogo sincroniza a planta com o estado restaurado', () => {
+    assert.match(persistencia, /if \(typeof inicializarMapa === 'function'\) inicializarMapa\(\)/);
+    assert.match(mapa, /function inicializarMapa\(\)/);
+    for (const sala of ['entrada', 'triagem', 'reanima', 'laranja', 'amarelo', 'verde', 'mcdt', 'altas', 'pessoal']) {
+        assert.match(mapa, new RegExp('edroom-' + sala + '|MAP_ZONES'));
+    }
 });
