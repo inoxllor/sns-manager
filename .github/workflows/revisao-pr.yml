@@ -59,11 +59,10 @@ jobs:
           META="$(gh run view "$RUN_ID" --repo "$REPO" --json name,event,headBranch,headSha,conclusion,jobs)"
           {
             echo "RESULTADO DA CI"
-            printf '%s' "$META" | jq -r '.jobs[] | "- \\(.name): \\(.conclusion // .status) (passos falhados: ([.steps[]? | select(.conclusion == \"failure\") | .name] | join(", \")) )"'
             echo "SHA testado: $CI_SHA"
             echo "Conclusão global: $CI_CONCLUSION (tentativa $CI_ATTEMPT)"
-            echo "RESULTADOS POR JOB:"
-            printf '%s' "$META" | jq -r '.jobs[] | "- \\(.name): \\(.conclusion // .status) (passos falhados: ([.steps[]? | select(.conclusion == \"failure\") | .name] | join(", \")) )"'
+            echo "RESULTADOS POR JOB (nome | conclusão | passos falhados):"
+            printf '%s' "$META" | jq -r '.jobs[] | [.name, (.conclusion // .status), ([.steps[]? | select(.conclusion == "failure") | .name] | join(","))] | @tsv'
             echo
             if [ "$CI_CONCLUSION" != "success" ]; then
               echo "LOGS DOS JOBS FALHADOS"
