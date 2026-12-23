@@ -165,16 +165,11 @@ Lista curta para não voltar a discutir. Acrescentar uma linha por decisão nova
 
 - 2026-12-22: Fase 11E (auditoria visual e acessibilidade operacional): os botões das salas expõem também o estado seleccionado através de `aria-pressed`; a descrição acessível agrega ocupação/capacidade, dimensão da equipa, fadiga média, alertas e, no MCDT, exames em fila e em curso. A informação visual e a descrição usam os mesmos dados operacionais, sem alterar regras clínicas, estado, RNG ou persistência.
 
-- 2026-12-23: Fase 12A (revisão IA independente): Gemini e Groq recebem critérios explícitos para rever
-  arquitectura, contratos entre módulos, persistência/defaults, compatibilidade com saves antigos, segurança,
-  aleatoriedade e equilíbrio. Cada achado exige evidência, ficheiro/linha, gravidade, impacto e correção mínima;
-  o parecer termina com BLOQUEAR, CORRIGIR ou APROVAR COM NOTAS. Os pareceres continuam consultivos e não
-  substituem CI nem autorização humana para decisões críticas.
-
-- 2026-12-23: Fase 12B (diagnóstico de CI): o Supervisor IA recolhe metadados e logs por job falhado,
-  em vez de depender apenas do fim truncado do log agregado. Gemini e Groq classificam falhas de Biome,
-  Node, simulação, Chromium, Pages e infraestrutura, separando evidência de hipótese e propondo mitigação
-  mínima. Logs são tratados como dados não fidedignos; nenhuma IA executa comandos, altera código ou faz merge.
+- 2026-12-23: Fase 12A (revisão técnica independente): Gemini revê o diff completo de cada PR depois
+  das validações Node/Biome/simulação e Chromium. Analisa arquitectura, contratos entre módulos,
+  persistência/defaults, compatibilidade com saves antigos, segurança, aleatoriedade e equilíbrio.
+  Cada achado exige evidência, ficheiro/linha, gravidade, impacto e correção mínima. O parecer é consultivo;
+  os gates determinísticos continuam a decidir se a PR pode integrar.
 
 - 2026-12-23: Fase 12C (auditoria visual): o Playwright guarda capturas reais do menu, mapa, relatório,
   temas Comando/Retro/Hospital, jogo carregado e mobile; a CI publica-as como artefacto de curta duração.
