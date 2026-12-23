@@ -112,7 +112,11 @@ async function main() {
         await page.evaluate(() => fecharRelatorio());
     }
 
-    // Os temas devem manter sincronizados o selector e a descrição contextual.
+    // Capturas dedicadas permitem auditar os três temas com o mesmo estado de jogo.
+    await page.locator('#theme-selector-ingame').selectOption('theme-retro');
+    verificar((await page.locator('body').getAttribute('class')) === 'theme-retro', 'O tema Retro não foi aplicado.');
+    await captura('04-retro');
+
     await page.locator('#theme-selector-ingame').selectOption('theme-hospital');
     verificar((await page.locator('body').getAttribute('class')) === 'theme-hospital', 'O tema Hospital não foi aplicado.');
     verificar(
@@ -125,7 +129,7 @@ async function main() {
         'A navegação lateral não foi removida no modo de impressão Hospital.',
     );
     await page.emulateMedia({ media: 'screen' });
-    await captura('04-hospital');
+    await captura('05-hospital');
 
     // A navegação de gestão volta a estar disponível entre turnos.
     for (const s of ['simulacao', 'gabinete', 'tactical', 'lideranca', 'mercado', 'alocacao', 'ranking', 'testes']) {
@@ -151,7 +155,7 @@ async function main() {
         theme: state.theme,
     }));
     assert.deepEqual(recuperado, esperado, 'O jogo carregado não preservou o estado gravado.');
-    await captura('05-jogo-carregado');
+    await captura('06-jogo-carregado');
 
     // Em mobile a navegação pode deslocar-se horizontalmente, mas não deve alargar a página.
     await page.setViewportSize({ width: 390, height: 844 });
@@ -165,7 +169,7 @@ async function main() {
         `A página tem overflow horizontal em mobile (${largura.pagina}px > ${largura.viewport}px).`,
     );
     verificar(await page.locator('.nav-list').isVisible(), 'A navegação não está visível em mobile.');
-    await captura('06-mobile');
+    await captura('07-mobile');
 
     await browser.close();
     if (erros.length) {

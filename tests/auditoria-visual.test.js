@@ -1,0 +1,32 @@
+// Verifica que a auditoria visual usa capturas reais produzidas pelo Chromium.
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+
+const ler = (ficheiro) => fs.readFileSync(path.join(__dirname, '..', ficheiro), 'utf8');
+const ci = ler('.github/workflows/ci.yml');
+const auditoria = ler('.github/workflows/auditoria-visual.yml');
+const browser = ler('tools/testar-browser.js');
+
+test('a CI publica capturas reais apenas depois de o teste de browser passar', () => {
+    assert.match(ci, /id: browser_test/);
+    assert.match(ci, /steps\.browser_test\.outcome == 'success'/);
+    assert.match(ci, /name: browser-capturas/);
+    assert.match(ci, /path: browser-capturas\/\*\.png/);
+});
+
+test('o browser captura Comando, Retro, Hospital e mobile', () => {
+    for (const nome of ['00-menu', '01-inicio', '04-retro', '05-hospital', '07-mobile']) {
+        assert.ok(browser.includes(nome), `Captura em falta: ${nome}`);
+    }
+});
+
+test('a auditoria envia imagens reais ao Gemini e é consultiva', () => {
+    assert.match(auditoria, /actions\/download-artifact/);
+    assert.match(auditoria, /inline_data/);
+    assert.match(auditoria, /mime_type:"image\/png"/);
+    assert.match(auditoria, /GEMINI_API_KEY/);
+    assert.match(auditoria, /não alteram código nem bloqueiam a CI/);
+    assert.match(auditoria, /workflow_run/);
+});

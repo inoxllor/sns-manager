@@ -175,3 +175,8 @@ Lista curta para não voltar a discutir. Acrescentar uma linha por decisão nova
   em vez de depender apenas do fim truncado do log agregado. Gemini e Groq classificam falhas de Biome,
   Node, simulação, Chromium, Pages e infraestrutura, separando evidência de hipótese e propondo mitigação
   mínima. Logs são tratados como dados não fidedignos; nenhuma IA executa comandos, altera código ou faz merge.
+
+- 2026-12-23: Fase 12C (auditoria visual): o Playwright guarda capturas reais do menu, mapa, relatório,
+  temas Comando/Retro/Hospital, jogo carregado e mobile; a CI publica-as como artefacto de curta duração.
+  Um workflow separado envia cada PNG ao Gemini Vision e regista observações com gravidade, evidência,
+  impacto e melhoria mínima. A auditoria é consultiva, não altera código nem interfere com os gates.

@@ -1,0 +1,80 @@
+name: Auditoria visual IA
+
+on:
+  workflow_run:
+    workflows: ["CI"]
+    types: [completed]
+  workflow_dispatch:
+    inputs:
+      run_id:
+        description: "ID da execução CI com o artefacto browser-capturas"
+        required: true
+        type: string
+
+permissions:
+  actions: read
+  contents: read
+
+jobs:
+  auditar:
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.head_branch == 'main')
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Obter capturas do Chromium
+        uses: actions/download-artifact@v5
+        with:
+          name: browser-capturas
+          path: capturas
+          run-id: ${{ github.event_name == 'workflow_dispatch' && inputs.run_id || github.event.workflow_run.id }}
+          github-token: ${{ github.token }}
+
+      - name: Analisar capturas com Gemini Vision
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        shell: bash
+        run: |
+          set -uo pipefail
+          echo "# Auditoria visual automática — SNS Manager" >> "$GITHUB_STEP_SUMMARY"
+          echo "As observações são consultivas; não alteram código nem bloqueiam a CI." >> "$GITHUB_STEP_SUMMARY"
+
+          if [ -z "$GEMINI_API_KEY" ]; then
+            echo "Secret GEMINI_API_KEY não configurado; auditoria visual não executada." >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+
+          PROMPT="És auditor visual independente de uma interface de jogo de gestão hospitalar em português europeu. Analisa a captura como imagem real da interface, sem inventar elementos que não vês. Avalia hierarquia visual, legibilidade, contraste, alinhamento, recortes/overflow, densidade, consistência de pictogramas e estados, sobreposição de elementos, acessibilidade visual e adequação do tema. Se for mobile, dá prioridade a legibilidade e controlos utilizáveis. Se for Retro, verifica coerência tipográfica sem sacrificar leitura. Se for Hospital, verifica clareza e impressão. Não faças inferências clínicas sobre pessoas: os símbolos são representações agregadas do jogo. Lista apenas problemas demonstráveis, cada um com gravidade (Alta/Média/Baixa), evidência visual concreta, impacto para o jogador e melhoria mínima. Se não vires problemas, diz explicitamente. Não proponhas alterações ao motor, probabilidades ou economia. Responde em português europeu, concisamente."
+
+          count=0
+          for file in capturas/*.png; do
+            [ -f "$file" ] || continue
+            count=$((count + 1))
+            nome="$(basename "$file")"
+            imagem="$(base64 -w 0 "$file")"
+            body="$(jq -n --arg prompt "$PROMPT" --arg nome "$nome" --arg data "$imagem" '{contents:[{role:"user",parts:[{text:($prompt + "\nCaptura: " + $nome)},{inline_data:{mime_type:"image/png",data:$data}}]}],generationConfig:{temperature:0.2,maxOutputTokens:1400}}')"
+            response="$RUNNER_TEMP/gemini-visual-$count.json"
+            http_code=""
+            model=""
+            for model in gemini-flash-latest gemini-flash-lite-latest; do
+              http_code="$(curl --silent --show-error --max-time 90 -o "$response" -w '%{http_code}' -H "x-goog-api-key: $GEMINI_API_KEY" -H 'Content-Type: application/json' -X POST "https://generativelanguage.googleapis.com/v1beta/models/$model:generateContent" -d "$body" || true)"
+              case "$http_code" in 429|500|502|503|504|000) sleep 5 ;; *) break ;; esac
+            done
+
+            echo "" >> "$GITHUB_STEP_SUMMARY"
+            echo "## $nome — $model" >> "$GITHUB_STEP_SUMMARY"
+            if [ "$http_code" -lt 200 ] 2>/dev/null || [ "$http_code" -ge 300 ] 2>/dev/null; then
+              echo "Auditoria indisponível (HTTP ${http_code:-sem resposta})." >> "$GITHUB_STEP_SUMMARY"
+              jq -r '.error.message // "Sem detalhe adicional da API."' "$response" 2>/dev/null >> "$GITHUB_STEP_SUMMARY" || true
+              continue
+            fi
+            jq -r '[.candidates[0].content.parts[]?.text // empty] | join("\n")' "$response" >> "$GITHUB_STEP_SUMMARY" || true
+          done
+
+          if [ "$count" -eq 0 ]; then
+            echo "Não foram encontradas capturas PNG para auditar." >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "" >> "$GITHUB_STEP_SUMMARY"
+            echo "Capturas analisadas: $count." >> "$GITHUB_STEP_SUMMARY"
+          fi
