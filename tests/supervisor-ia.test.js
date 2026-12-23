@@ -39,8 +39,15 @@ test('o job do supervisor é sempre criado e as condições ficam nos passos', (
     assert.doesNotMatch(job.split('steps:')[0], /^\s+if:/m);
     assert.match(job, /name: Registar CI sem falhas/);
     assert.match(job, /conclusion != 'failure'/);
-    assert.match(job, /name: Analisar falha com Gemini e Groq/);
+    assert.match(job, /name: Analisar falha com Gemini/);
+    assert.doesNotMatch(job, /GROQ_API_KEY|call_openai_compatible|Groq/);
     assert.match(job, /workflow_dispatch.*workflow_run\.conclusion == 'failure'/s);
+});
+
+test('o workflow CI termina limpo e sem bloco residual duplicado', () => {
+    const ci = fs.readFileSync(path.join(__dirname, '..', '.github', 'workflows', 'ci.yml'), 'utf8');
+    assert.ok(ci.trimEnd().endsWith('artifact_name: github-pages-${{ github.run_attempt }}'));
+    assert.doesNotMatch(ci, /\\\\t' read -r JOB_ID|LOGS DAS VALIDAÇÕES FALHADAS[\\s\\S]*?\\n  publicar:/);
 });
 
 test('Gemini só revê depois de Node/Biome/simulação e Chromium', () => {
