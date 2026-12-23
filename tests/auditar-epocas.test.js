@@ -16,6 +16,7 @@ const LINHAS = [
         eficaz: true,
         posicaoLiga: 2,
         mcdtAvaliados: 10,
+        mcdtPedidos: 10,
         mcdtConcluidos: 8,
         mcdtFila: 1,
         mcdtEmCurso: 1,
@@ -35,6 +36,7 @@ const LINHAS = [
         eficaz: false,
         posicaoLiga: 4,
         mcdtAvaliados: 20,
+        mcdtPedidos: 20,
         mcdtConcluidos: 18,
         mcdtFila: 1,
         mcdtEmCurso: 0,
@@ -59,6 +61,7 @@ test('resumirEpoca agrega 56-turnos sem perder taxas, médias e estado final', (
     assert.equal(r.eficazes, 1);
     assert.equal(r.eficacia, 50);
     assert.equal(r.posicaoLiga, 3);
+    assert.equal(r.mcdtPedidos, 20);
     assert.equal(r.taxaMcdt, 90);
     assert.equal(r.mcdtPendentes, 1);
     assert.equal(r.objetivosCumpridos, 3);
@@ -130,4 +133,17 @@ test('o gate compara épocas completas em três sementes e duas políticas', () 
     assert.match(workflow, /--sementes 1,7,42/);
     assert.match(workflow, /--bloquear-regressao/);
     assert.match(workflow, /--base-dir _base --pr-dir \./);
+});
+
+
+test('a taxa MCDT usa pedidos reais e não admissões avaliadas sem exame', () => {
+    const linhas = [{
+        mcdtAvaliados: 100,
+        mcdtConcluidos: 8,
+        mcdtFila: 1,
+        mcdtEmCurso: 1,
+    }];
+    const r = auditoria.resumirEpoca(linhas);
+    assert.equal(r.mcdtPedidos, 10);
+    assert.equal(r.taxaMcdt, 80);
 });
