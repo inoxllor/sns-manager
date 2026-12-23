@@ -13,7 +13,7 @@ test('a CI publica capturas reais apenas depois de o teste de browser passar', (
     assert.match(ci, /id: browser_test/);
     assert.match(ci, /steps\.browser_test\.outcome == 'success'/);
     assert.match(ci, /name: browser-capturas/);
-    assert.match(ci, /path: browser-capturas\/\*\.png/);
+    assert.match(ci, /path: browser-capturas\/\*\.jpg/);
 });
 
 test('o browser captura Comando, Retro, Hospital e mobile', () => {
@@ -29,7 +29,9 @@ test('a auditoria envia imagens reais ao Gemini e é consultiva', () => {
     assert.match(auditoria, /--data-binary/);
     assert.match(auditoria, /gemini-visual-request/);
     assert.match(auditoria, /base64 -w 0/);
-    assert.match(auditoria, /mime_type:"image\/png"/);
+    assert.match(auditoria, /mime_type:"image\/jpeg"/);
+    assert.match(auditoria, /capturas\/\*\.jpg/);
+    assert.match(auditoria, /01-inicio\.jpg\|02-mapa-turno-1\.jpg\|04-retro\.jpg\|05-hospital\.jpg\|07-mobile\.jpg/);
     assert.match(auditoria, /GEMINI_API_KEY/);
     assert.match(auditoria, /não alteram código nem bloqueiam a CI/);
     assert.match(auditoria, /workflow_run/);
