@@ -71,7 +71,7 @@ async function main() {
     for (const [label, id] of [
         ['Urgência ao vivo', 'simulacao'],
         ['Gabinete do Diretor', 'gabinete'],
-        ['Recursos Humanos e Logísticos', 'alocacao'],
+        ['Contratação', 'mercado'],
         ['Liga SNS', 'ranking'],
     ]) {
         const botao = page.locator('.nav-list[aria-label="Áreas principais"] .tab-btn').filter({ hasText: label });
@@ -96,8 +96,8 @@ async function main() {
         // A navegação principal tem quatro áreas; o bloqueio de meta-gestão continua a ser
         // verificado através do contrato público switchTab(), não de botões internos removidos.
         await page.evaluate(() => switchTab('gabinete'));
-        verificar(await ativo('tactical'), 'Foi possível entrar no Gabinete durante o turno.');
-        await page.evaluate(() => switchTab('tactical'));
+        verificar(await ativo('simulacao'), 'Foi possível entrar no Gabinete durante o turno.');
+        await page.evaluate(() => switchTab('simulacao'));
         await captura(`02-mapa-turno-${t}`);
 
         // Uma pausa inteligente é válida; o teste retoma-a para conseguir concluir o percurso.
