@@ -84,10 +84,24 @@ async function main() {
     for (let t = 1; t <= turnos; t++) {
         await page.evaluate(() => {
             state.autoAbrirFluxo = true;
-            iniciarTurno();
             alterarVelocidade(20);
         });
-        verificar(await page.evaluate(() => state.shiftRunning), `O turno ${t} não arrancou.`);
+        verificar(await page.locator('#btn-play').isEnabled(), 'O botão Play devia estar disponível antes do turno.');
+        verificar(
+            (await page.locator('#btn-play').evaluate((el) => el.compareDocumentPosition(document.getElementById('btn-pausa')))) & Node.DOCUMENT_POSITION_FOLLOWING,
+            'O botão Play não está imediatamente antes do botão Pausa.',
+        );
+        await page.locator('#btn-play').click();
+        verificar(await page.evaluate(() => state.shiftRunning), `O turno ${t} não arrancou pelo botão Play.`);
+        verificar(await page.locator('#btn-pausa').isEnabled(), 'O botão Pausa não ficou disponível durante o turno.');
+        await page.locator('#btn-pausa').click();
+        verificar(await page.evaluate(() => state.pausado), 'O botão Pausa não suspendeu o turno.');
+        verificar(await page.locator('#btn-play').isEnabled(), 'O botão Play não ficou disponível para retomar.');
+        await page.locator('#btn-play').click();
+        verificar(!(await page.evaluate(() => state.pausado)), 'O botão Play não retomou o turno.');
+        verificar(await page.evaluate(() => state.shiftRunning), 'A retoma pelo botão Play perdeu o turno.');
+        verificar(await page.locator('#btn-play').isDisabled(), 'O botão Play devia ficar inactivo durante a execução.');
+
         verificar(await page.locator('#tab-tactical').isVisible(), 'O início do turno não abriu o mapa táctico.');
 
         // A navegação principal tem quatro áreas; o bloqueio de meta-gestão continua a ser
