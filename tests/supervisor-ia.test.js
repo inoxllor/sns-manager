@@ -33,7 +33,16 @@ test('logs são dados não fidedignos e o supervisor não recebe permissão de e
     assert.doesNotMatch(workflow, /^\s+pull-requests: write$/m);
 });
 
-test('o job do supervisor é sempre criado e as condições ficam nos passos', () => {
+test('o supervisor usa push determinístico e aguarda a CI do mesmo SHA', () => {
+    assert.match(workflow, /push:\s*\n\s+branches: \[main\]/);
+    assert.match(workflow, /--workflow ci\.yml --commit "\$GITHUB_SHA"/);
+    assert.match(workflow, /headSha/);
+    assert.match(workflow, /Não foi encontrada uma CI concluída/);
+    assert.match(workflow, /steps\.localizar\.outputs\.ci_conclusion/);
+    assert.doesNotMatch(workflow, /workflow_run:/);
+});
+
+test('o job do supervisor existe e as condições ficam nos passos', () => {
     const job = workflow.match(/jobs:\s*\n {2}analisar:([\s\S]*?)(?=\n {2}[a-zA-Z0-9_-]+:|$)/)?.[1] || '';
     assert.ok(job, 'Job analisar não encontrado');
     assert.doesNotMatch(job.split('steps:')[0], /^\s+if:/m);
@@ -41,7 +50,7 @@ test('o job do supervisor é sempre criado e as condições ficam nos passos', (
     assert.match(job, /conclusion != 'failure'/);
     assert.match(job, /name: Analisar falha com Gemini/);
     assert.doesNotMatch(job, /GROQ_API_KEY|call_openai_compatible|Groq/);
-    assert.match(job, /workflow_dispatch.*workflow_run\.conclusion == 'failure'/s);
+    assert.match(job, /workflow_dispatch/);
 });
 
 test('o workflow CI termina limpo e sem bloco residual duplicado', () => {
