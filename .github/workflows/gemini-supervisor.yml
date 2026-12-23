@@ -17,10 +17,17 @@ permissions:
 
 jobs:
   analisar:
-    if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'failure'
+    # O job existe para todas as conclusões da CI. As condições ficam nos passos,
+    # evitando execuções workflow_run terminadas com zero jobs.
     runs-on: ubuntu-latest
     steps:
+      - name: Registar CI sem falhas
+        if: github.event_name == 'workflow_run' && github.event.workflow_run.conclusion != 'failure'
+        run: |
+          echo "CI concluída com '${{ github.event.workflow_run.conclusion }}'; não é necessário diagnóstico." >> "$GITHUB_STEP_SUMMARY"
+
       - name: Analisar falha com Gemini e Groq
+        if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'failure'
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
