@@ -731,7 +731,19 @@ var(--border-color); border-radius: 10px;
         .alert-list li::before { content: ''; width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; background: var(--warn); transform: translateY(-1px); }
         .alert-list li.alert-grave::before { background: var(--crit); }
         .alert-list li.alert-ok::before { background: var(--ok); }
-        .log-card .console-box { height: 320px; font-family: var(--font-mono); font-size: 0.74rem; }
+        .log-card .console-box { height: 112px; max-height: 112px; font-family: var(--font-mono); font-size: 0.74rem; overflow-y: auto; }
+        .turno-registo-sticky {
+            position: sticky; top: 88px; z-index: 45; margin: 0 24px;
+            gap: 8px; padding: 10px 14px; max-height: 176px;
+            background: var(--panel-bg); box-shadow: var(--shadow-2);
+        }
+        .turno-registo-sticky > summary { cursor: pointer; list-style: none; }
+        .turno-registo-sticky > summary::-webkit-details-marker { display: none; }
+        .turno-registo-sticky > summary::after { content: '⌄'; margin-left: auto; color: var(--text-muted); }
+        .turno-registo-sticky:not([open]) { padding-bottom: 10px; }
+        .turno-registo-sticky:not([open]) > summary::after { content: '›'; }
+        .registo-hint { color: var(--text-muted); font: 500 0.7rem var(--font-mono); }
+        .turno-registo-sticky .console-box > div { overflow-wrap: anywhere; }
 
         @media (max-width: 1180px) {
             .ops-layout { flex-direction: column; align-items: stretch; }
@@ -746,6 +758,8 @@ var(--border-color); border-radius: 10px;
             .heatmap-grid { grid-template-columns: 1fr; }
             .kpis { margin-left: 0; }
             .topbar { position: static; }
+            .turno-registo-sticky { top: 0; margin: 0; border-radius: 0; max-height: 156px; }
+            .turno-registo-sticky .console-box { height: 88px; max-height: 88px; }
         }
         @media (prefers-reduced-motion: reduce) {
             .room-card.overload { animation: none; }
