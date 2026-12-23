@@ -50,19 +50,20 @@ jobs:
           count=0
           sucessos=0
           falhas=0
-          for file in capturas/*.png; do
+          for file in capturas/*.jpg; do
             [ -f "$file" ] || continue
             count=$((count + 1))
             nome="$(basename "$file")"
+            case "$nome" in 01-inicio.jpg|02-mapa-turno-1.jpg|04-retro.jpg|05-hospital.jpg|07-mobile.jpg) ;; *) continue ;; esac
             imagem_b64="$RUNNER_TEMP/captura-$count.b64"
             base64 -w 0 "$file" > "$imagem_b64"
             body_file="$RUNNER_TEMP/gemini-visual-request-$count.json"
             response="$RUNNER_TEMP/gemini-visual-response-$count.json"
-            jq -n --arg prompt "$PROMPT" --arg nome "$nome" --rawfile data "$imagem_b64" '{contents:[{role:"user",parts:[{text:($prompt + "\nCaptura: " + $nome)},{inline_data:{mime_type:"image/png",data:$data}}]}],generationConfig:{temperature:0.2,maxOutputTokens:1400}}' > "$body_file"
+            jq -n --arg prompt "$PROMPT" --arg nome "$nome" --rawfile data "$imagem_b64" '{contents:[{role:"user",parts:[{text:($prompt + "\nCaptura: " + $nome)},{inline_data:{mime_type:"image/jpeg",data:$data}}]}],generationConfig:{temperature:0.2,maxOutputTokens:1400}}' > "$body_file"
             http_code=""
             model=""
-            for model in gemini-flash-latest gemini-flash-lite-latest; do
-              http_code="$(curl --silent --show-error --max-time 90 -o "$response" -w '%{http_code}' -H "x-goog-api-key: $GEMINI_API_KEY" -H 'Content-Type: application/json' -X POST "https://generativelanguage.googleapis.com/v1beta/models/$model:generateContent" --data-binary "@$body_file" || true)"
+            for model in gemini-flash-lite-latest gemini-flash-latest; do
+              http_code="$(curl --silent --show-error --connect-timeout 10 --max-time 45 -o "$response" -w '%{http_code}' -H "x-goog-api-key: $GEMINI_API_KEY" -H 'Content-Type: application/json' -X POST "https://generativelanguage.googleapis.com/v1beta/models/$model:generateContent" --data-binary "@$body_file" || true)"
               case "$http_code" in 429|500|502|503|504|000) sleep 5 ;; *) break ;; esac
             done
 
