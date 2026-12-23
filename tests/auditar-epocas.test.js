@@ -135,14 +135,15 @@ test('o gate compara épocas completas em três sementes e duas políticas', () 
     assert.match(workflow, /--base-dir _base --pr-dir \./);
 });
 
-
 test('a taxa MCDT usa pedidos reais e não admissões avaliadas sem exame', () => {
-    const linhas = [{
-        mcdtAvaliados: 100,
-        mcdtConcluidos: 8,
-        mcdtFila: 1,
-        mcdtEmCurso: 1,
-    }];
+    const linhas = [
+        {
+            mcdtAvaliados: 100,
+            mcdtConcluidos: 8,
+            mcdtFila: 1,
+            mcdtEmCurso: 1,
+        },
+    ];
     const r = auditoria.resumirEpoca(linhas);
     assert.equal(r.mcdtPedidos, 10);
     assert.equal(r.taxaMcdt, 80);
