@@ -52,8 +52,14 @@ function switchTab(tabId) {
     const activeBtn = Array.from(document.querySelectorAll('.tab-btn')).find((b) => b.getAttribute('onclick').includes(tabId));
     if (activeBtn) activeBtn.classList.add('active');
 
-    if (tabId === 'alocacao') renderizarFormularioAlocacao();
-    if (tabId === 'mercado') renderizarMercado();
+    if (tabId === 'simulacao') {
+        renderizarFormularioAlocacao();
+        inicializarMapa();
+    }
+    if (tabId === 'mercado') {
+        renderizarMercado();
+        renderizarEquipamentos();
+    }
     if (tabId === 'ranking') {
         renderizarRanking();
         renderizarIndicadores();
@@ -63,7 +69,6 @@ function switchTab(tabId) {
         atualizarSelectsLideranca();
         renderizarEscala();
     }
-    if (tabId === 'tactical') inicializarMapa();
 }
 
 function atualizarDisponibilidadeGestao() {
@@ -469,7 +474,7 @@ function atualizarPrimeirosPassos() {
     if (!cartao) return;
     const visivel = state.turnCount === 0 && !state.shiftRunning && !primeirosPassosFechados();
     cartao.hidden = !visivel;
-    for (const id of ['mercado', 'alocacao']) {
+    for (const id of ['mercado']) {
         const btn = document.querySelector(`.tab-btn[onclick="switchTab('${id}')"]`);
         if (btn) btn.classList.toggle('nav-destaque', visivel);
     }
