@@ -180,3 +180,7 @@ Lista curta para não voltar a discutir. Acrescentar uma linha por decisão nova
   temas Comando/Retro/Hospital, jogo carregado e mobile; a CI publica-as como artefacto de curta duração.
   Um workflow separado envia cada PNG ao Gemini Vision e regista observações com gravidade, evidência,
   impacto e melhoria mínima. A auditoria é consultiva, não altera código nem interfere com os gates.
+
+- 2026-12-23: Mitigação da Fase 12C: as imagens são codificadas em ficheiro temporário e lidas por
+  `jq --rawfile`, evitando exceder o limite de argumentos do sistema com capturas PNG grandes.
+  A API recebe o mesmo conteúdo multimodal; os bytes não são escritos no log nem no resumo da execução.

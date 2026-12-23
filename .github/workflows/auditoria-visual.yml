@@ -52,8 +52,9 @@ jobs:
             [ -f "$file" ] || continue
             count=$((count + 1))
             nome="$(basename "$file")"
-            imagem="$(base64 -w 0 "$file")"
-            body="$(jq -n --arg prompt "$PROMPT" --arg nome "$nome" --arg data "$imagem" '{contents:[{role:"user",parts:[{text:($prompt + "\nCaptura: " + $nome)},{inline_data:{mime_type:"image/png",data:$data}}]}],generationConfig:{temperature:0.2,maxOutputTokens:1400}}')"
+            imagem_b64="$RUNNER_TEMP/captura-$count.b64"
+            base64 -w 0 "$file" > "$imagem_b64"
+            body="$(jq -n --arg prompt "$PROMPT" --arg nome "$nome" --rawfile data "$imagem_b64" '{contents:[{role:"user",parts:[{text:($prompt + "\nCaptura: " + $nome)},{inline_data:{mime_type:"image/png",data:$data}}]}],generationConfig:{temperature:0.2,maxOutputTokens:1400}}')"
             response="$RUNNER_TEMP/gemini-visual-$count.json"
             http_code=""
             model=""
