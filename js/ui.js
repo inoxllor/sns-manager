@@ -87,6 +87,12 @@ function atualizarUI() {
     document.getElementById('director-avatar-display').innerHTML = gerarPixelAvatarSVG(state.selectedAvatar);
 
     document.getElementById('b-val').innerText = `€${state.budget.toLocaleString()}`;
+    setTxt('director-overview-budget', `€${state.budget.toLocaleString('pt-PT')}`);
+    setTxt('director-overview-reputation', `${Math.round(state.reputation)}%`);
+    setTxt('director-overview-ranking', `${posicaoJogador()}º`);
+    setTxt('director-overview-patients', SALAS.reduce((total, sala) => total + state.rooms[sala].current, 0));
+    setTxt('director-overview-beds', totalAguardamCama());
+    setTxt('director-overview-pharmacy', `${Math.round(state.upgrades.pharmaStock)}%`);
     document.getElementById('rep-val').innerText = `${Math.round(state.reputation)}%`;
     const nAssuntos = state.gabinete.caixa.length + pedidosPendentes().length + (state.imprensa.conferencia ? 1 : 0);
     const badge = document.getElementById('gabinete-n');
