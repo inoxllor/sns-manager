@@ -64,8 +64,8 @@ function switchTab(tabId) {
         renderizarRanking();
         renderizarIndicadores();
     }
-    if (tabId === 'gabinete') renderizarGabinete();
-    if (tabId === 'lideranca') {
+    if (tabId === 'gabinete') {
+        renderizarGabinete();
         atualizarSelectsLideranca();
         renderizarEscala();
     }
@@ -132,8 +132,10 @@ function atualizarUI() {
         badgeRecursos.classList.toggle('has-alerts', stockBaixo);
         badgeRecursos.setAttribute('aria-label', stockBaixo ? 'Alerta: stock farmacêutico baixo' : 'Sem alertas de recursos');
     }
-    if (document.getElementById('tab-gabinete').classList.contains('active')) renderizarGabinete();
-    if (document.getElementById('tab-lideranca').classList.contains('active')) renderizarEscala();
+    if (document.getElementById('tab-gabinete').classList.contains('active')) {
+        renderizarGabinete();
+        renderizarEscala();
+    }
 
     const horas = Math.floor(state.shiftMinutes / 60)
         .toString()
