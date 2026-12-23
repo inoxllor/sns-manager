@@ -10,11 +10,11 @@ function iniciarTurno() {
     prepararTurno();
     atualizarDisponibilidadeGestao();
     const tabAtiva = document.querySelector('.tab-content.active')?.id.replace('tab-', '');
-    if (tabBloqueadaDuranteTurno(tabAtiva)) switchTab('tactical');
+    if (tabBloqueadaDuranteTurno(tabAtiva)) switchTab('simulacao');
     document.getElementById('btn-start').disabled = true;
     logConsole('▶️ Turno de 12 horas iniciado. Entrada de urgências ativa.', 'success');
     if (!state.pausado) state.timerId = setInterval(tickSimulacao, state.speed);
-    if (state.autoAbrirFluxo) switchTab('tactical');
+    if (state.autoAbrirFluxo) switchTab('simulacao');
 }
 
 function tickSimulacao() {
@@ -28,7 +28,7 @@ function tickSimulacao() {
             botaoPausa.classList.add('active');
             botaoPausa.setAttribute('aria-pressed', 'true');
         }
-        switchTab('tactical');
+        switchTab('simulacao');
         selecionarZona(diagnostico.zona);
         logConsole(`⏸️ Pausa inteligente: ${diagnostico.motivo} ${diagnostico.acao}`, 'warn');
         mostrarToast(`⏸️ ${diagnostico.motivo} ${diagnostico.acao}`);
