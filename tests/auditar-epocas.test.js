@@ -114,10 +114,7 @@ test('montarRelatorio identifica sementes, duração e alertas', () => {
 });
 
 test('o gate compara épocas completas em três sementes e duas políticas', () => {
-    const workflow = fs.readFileSync(
-        path.join(__dirname, '..', '.github', 'workflows', 'equilibrio-epocas.yml'),
-        'utf8',
-    );
+    const workflow = fs.readFileSync(path.join(__dirname, '..', '.github', 'workflows', 'equilibrio-epocas.yml'), 'utf8');
     assert.equal(auditoria.TURNOS_EPOCA, 56);
     assert.deepEqual(
         auditoria.ESTRATEGIAS.map((e) => e.id),
