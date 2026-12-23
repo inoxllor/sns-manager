@@ -4,7 +4,6 @@
 // Uso: node tools/auditar-epocas.js --base-dir _base --pr-dir . --sementes 1,7,42
 //      node tools/auditar-epocas.js --base-dir _base --pr-dir . --bloquear-regressao
 
-const { execFileSync } = require('node:child_process');
 const path = require('node:path');
 
 const TURNOS_EPOCA = 56;
@@ -86,13 +85,32 @@ function analisarSementes(texto) {
 
 function executarSimulacao(dir, turnos, semente, gestor) {
     const raiz = path.resolve(dir);
-    const script = path.join(raiz, 'tools', 'simular.js');
-    const args = [script, '--turnos', String(turnos), '--semente', String(semente), '--json'];
-    if (gestor) args.push('--gestor');
-    const saida = execFileSync('node', args, { cwd: raiz, encoding: 'utf8', maxBuffer: 20 * 1024 * 1024 });
-    const linhas = JSON.parse(saida);
-    if (!Array.isArray(linhas) || linhas.length !== turnos) {
-        throw new Error(`Época incompleta: esperados ${turnos} turnos, recebidos ${linhas?.length ?? 0}.`);
+    const { carregarJogo } = require(path.join(raiz, 'tools', 'carregar-jogo.js'));
+    const jogo = carregarJogo({ semente });
+    if (gestor) jogo.correr('state.escalaAuto = true');
+    const linhas = [];
+    for (let t = 0; t < turnos; t++) {
+        const r = jogo.simularTurnoCompleto();
+        const s = jogo.state;
+        linhas.push({
+            altas: s.turno.altas,
+            internados: s.turno.internados,
+            saldo: r.saldoTurno,
+            mortes: s.turno.criticosPerdidos,
+            erros: r.eventosAdversos,
+            tLaranja: r.tempos.laranja,
+            eficaz: Boolean(r.liga?.eficaz),
+            posicaoLiga: r.liga?.posicao ?? null,
+            mcdtAvaliados: s.mcdt.avaliados,
+            mcdtConcluidos: s.mcdt.concluidos,
+            mcdtFila: s.mcdt.fila.length,
+            mcdtEmCurso: s.mcdt.emCurso.length,
+            objetivosCumpridos: r.tutela?.fimDeEpoca?.cumpridos ?? null,
+            confiancaTutela: s.tutela.confianca,
+            despedido: s.tutela.despedido,
+            staffFinal: s.staff.length,
+            baixas: r.baixasNovas,
+        });
     }
     return resumirEpoca(linhas);
 }
