@@ -170,3 +170,8 @@ Lista curta para não voltar a discutir. Acrescentar uma linha por decisão nova
   aleatoriedade e equilíbrio. Cada achado exige evidência, ficheiro/linha, gravidade, impacto e correção mínima;
   o parecer termina com BLOQUEAR, CORRIGIR ou APROVAR COM NOTAS. Os pareceres continuam consultivos e não
   substituem CI nem autorização humana para decisões críticas.
+
+- 2026-12-23: Fase 12B (diagnóstico de CI): o Supervisor IA recolhe metadados e logs por job falhado,
+  em vez de depender apenas do fim truncado do log agregado. Gemini e Groq classificam falhas de Biome,
+  Node, simulação, Chromium, Pages e infraestrutura, separando evidência de hipótese e propondo mitigação
+  mínima. Logs são tratados como dados não fidedignos; nenhuma IA executa comandos, altera código ou faz merge.
