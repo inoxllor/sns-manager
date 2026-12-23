@@ -92,6 +92,14 @@ function atualizarUI() {
     const badge = document.getElementById('gabinete-n');
     badge.innerText = nAssuntos;
     badge.classList.toggle('has-alerts', nAssuntos > 0);
+    const stockBaixo = state.upgrades.pharmaStock < 40;
+    const badgeRecursos = document.getElementById('recursos-alertas-n');
+    if (badgeRecursos) {
+        badgeRecursos.textContent = stockBaixo ? '1' : '0';
+        badgeRecursos.hidden = !stockBaixo;
+        badgeRecursos.classList.toggle('has-alerts', stockBaixo);
+        badgeRecursos.setAttribute('aria-label', stockBaixo ? 'Alerta: stock farmacêutico baixo' : 'Sem alertas de recursos');
+    }
     if (document.getElementById('tab-gabinete').classList.contains('active')) renderizarGabinete();
     if (document.getElementById('tab-lideranca').classList.contains('active')) renderizarEscala();
 
