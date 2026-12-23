@@ -80,6 +80,8 @@ async function main() {
         verificar(await ativo(id), `A área "${label}" não abriu a vista ${id}.`);
     }
     await page.evaluate(() => switchTab('simulacao'));
+    verificar(await page.locator('#tab-tactical').isVisible(), 'O mapa táctico não está integrado na Urgência ao Vivo.');
+    verificar(await page.locator('#tab-alocacao').isVisible(), 'A alocação de recursos não está integrada na Urgência ao Vivo.');
 
     for (let t = 1; t <= turnos; t++) {
         await page.evaluate(() => {
@@ -158,7 +160,7 @@ async function main() {
     verificar(await page.locator('#select-chefe-medico').isVisible(), 'A gestão de chefias não está disponível no Gabinete.');
 
     // As restantes áreas continuam acessíveis como vistas próprias.
-    for (const s of ['simulacao', 'gabinete', 'tactical', 'mercado', 'alocacao', 'ranking', 'testes']) {
+    for (const s of ['simulacao', 'gabinete', 'mercado', 'ranking', 'testes']) {
         await page.evaluate((id) => switchTab(id), s);
         verificar(await ativo(s), `Não foi possível abrir o separador ${s} entre turnos.`);
     }
