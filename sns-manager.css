@@ -700,6 +700,9 @@ var(--border-color); border-radius: 10px;
         .ops-layout { display: flex; gap: 20px; align-items: flex-start; }
         .ops-main { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 20px; }
         .ops-side { width: 340px; flex-shrink: 0; display: flex; flex-direction: column; gap: 16px; position: sticky; top: 92px; }
+
+        .ops-integrated-section { display: flex; flex-direction: column; gap: 16px; scroll-margin-top: 24px; }
+        .ops-integrated-section > .section-head { margin-top: 4px; }
         .section-head { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; flex-wrap: wrap; }
         .section-head h2 { font-size: 1.3rem; font-weight: 700; font-family: var(--font-titulos); letter-spacing: var(--titulos-espacamento); }
         .section-head span { font-size: 0.82rem; color: var(--text-muted); }
