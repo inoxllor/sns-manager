@@ -203,3 +203,14 @@ test('se o Gemini esgotar o tempo, tenta o modelo alternativo sem repetir o mesm
     assert.equal(r.modelo, gemini.alternativo);
     assert.equal(urls.length, 2);
 });
+
+test('a revisão cobre arquitectura, persistência, compatibilidade e equilíbrio', () => {
+    const texto = ia.instrucoes('defaults em aplicarCompatibilidade()', false);
+    assert.match(texto, /revisão independente/);
+    assert.match(texto, /persistência, defaults e compatibilidade/);
+    assert.match(texto, /regressões de arquitectura/);
+    assert.match(texto, /aleatoriedade e equilíbrio/);
+    assert.match(texto, /Crítica, Alta, Média ou Baixa/);
+    assert.match(texto, /BLOQUEAR/);
+    assert.match(texto, /APROVAR COM NOTAS/);
+});
