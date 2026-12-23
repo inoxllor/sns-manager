@@ -1930,3 +1930,18 @@ body.theme-retro .ed-room .ed-room-label::before {
 @media (max-width: 620px) {
     .director-overview-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
+
+
+/* Controlos Play/Pausa no cabeçalho: Play fica sempre imediatamente antes de Pausa. */
+.speed-btn.play-btn:not(:disabled) {
+    background: var(--btn-primary-bg);
+    color: var(--btn-primary-fg);
+}
+.speed-btn.play-btn:disabled {
+    opacity: .45;
+    cursor: not-allowed;
+}
+.speed-btn:disabled {
+    opacity: .45;
+    cursor: not-allowed;
+}

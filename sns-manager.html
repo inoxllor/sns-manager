@@ -264,8 +264,9 @@
                 <div id="cenario-badge" class="cenario-badge" hidden></div>
                 <div class="clock-progress"><div id="shift-progress-fill" class="clock-progress-fill"></div></div>
             </div>
-            <div class="speed-group" role="group" aria-label="Velocidade da simulação">
-                <button id="btn-pausa" class="speed-btn" onclick="alternarPausa()" aria-label="Pausa" aria-pressed="false">❚❚</button>
+            <div class="speed-group" role="group" aria-label="Controlos da simulação">
+                <button id="btn-play" class="speed-btn play-btn" type="button" onclick="iniciarOuRetomarTurno()" aria-label="Iniciar turno" title="Iniciar ou retomar turno">▶</button>
+                <button id="btn-pausa" class="speed-btn" type="button" onclick="alternarPausa()" aria-label="Pausa" aria-pressed="false" disabled>❚❚</button>
                 <button class="speed-btn active" data-speed="1000" onclick="alterarVelocidade(1000)">1×</button>
                 <button class="speed-btn" data-speed="500" onclick="alterarVelocidade(500)">2×</button>
                 <button class="speed-btn" data-speed="250" onclick="alterarVelocidade(250)">4×</button>
