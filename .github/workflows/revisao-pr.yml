@@ -1,51 +1,87 @@
 name: Revisão IA
 
-# Revisão automática de cada PR por Gemini e Groq. Só deixa conselhos num
-# comentário do PR: não bloqueia o merge, não altera código e não é um check obrigatório.
-# O código está em tools/revisao-ia.js.
+# Gemini e Groq só revêem depois de a execução CI completa terminar.
+# O relatório inclui resultados e logs de todos os jobs falhados (Node/Biome/simulação/Chromium).
 on:
-  pull_request:
-    types: [opened, synchronize, reopened, ready_for_review]
-  workflow_dispatch:
-    inputs:
-      pr:
-        description: "Número do PR a rever; vazio para testar a ligação ao Gemini e ao Groq"
-        required: false
-        type: string
+  workflow_run:
+    workflows: ["CI"]
+    types: [completed]
 
 permissions:
+  actions: read
   contents: read
   pull-requests: write
 
-# Um push novo no mesmo PR cancela a revisão anterior, para poupar quota das APIs.
 concurrency:
-  group: revisao-ia-${{ github.event.pull_request.number || inputs.pr || github.run_id }}
+  group: revisao-ia-ci-${{ github.event.workflow_run.head_sha }}
   cancel-in-progress: true
 
 jobs:
   rever:
-    # PRs de forks não recebem os secrets, por isso não há revisão; rascunhos também ficam de fora.
     if: >-
-      github.event_name == 'workflow_dispatch' ||
-      (github.event.pull_request.head.repo.full_name == github.repository && !github.event.pull_request.draft)
+      github.event.workflow_run.event == 'pull_request' &&
+      github.event.workflow_run.head_repository.full_name == github.repository
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 12
     steps:
+      # Usa sempre o código confiável da branch por omissão; nunca executa código do PR.
       - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.event.repository.default_branch }}
       - uses: actions/setup-node@v7
         with:
           node-version: 22
-      - name: Testar ligação às APIs
-        if: github.event_name == 'workflow_dispatch' && inputs.pr == ''
+      - name: Identificar PR correspondente ao SHA testado
+        id: pr
         env:
-          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
-          GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
-        run: node tools/revisao-ia.js --testar-ligacao
-      - name: Rever o PR e comentar
-        if: github.event_name == 'pull_request' || inputs.pr != ''
+          GH_TOKEN: ${{ github.token }}
+          CI_SHA: ${{ github.event.workflow_run.head_sha }}
+          REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          PR_NUMERO="$(gh api "repos/$REPO/commits/$CI_SHA/pulls" --jq --arg sha "$CI_SHA" --arg repo "$REPO" '[.[] | select(.state == "open" and .head.sha == $sha and .base.ref == "main" and .head.repo.full_name == $repo)] | first | .number // empty')"
+          echo "numero=$PR_NUMERO" >> "$GITHUB_OUTPUT"
+          if [ -z "$PR_NUMERO" ]; then
+            echo "Não existe PR aberta da branch principal para o SHA testado; revisão ignorada."
+          fi
+      - name: Recolher resultados e logs da CI
+        if: steps.pr.outputs.numero != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          RUN_ID: ${{ github.event.workflow_run.id }}
+          CI_SHA: ${{ github.event.workflow_run.head_sha }}
+          CI_CONCLUSION: ${{ github.event.workflow_run.conclusion }}
+          CI_ATTEMPT: ${{ github.event.workflow_run.run_attempt }}
+          DESTINO: ${{ runner.temp }}/ci-contexto.txt
+        run: |
+          set -euo pipefail
+          META="$(gh run view "$RUN_ID" --repo "$REPO" --json name,event,headBranch,headSha,conclusion,jobs)"
+          {
+            echo "RESULTADO DA CI"
+            echo "Workflow: $(printf '%s' "$META" | jq -r '.name')"
+            echo "SHA testado: $CI_SHA"
+            echo "Conclusão global: $CI_CONCLUSION (tentativa $CI_ATTEMPT)"
+            echo "RESULTADOS POR JOB:"
+            printf '%s' "$META" | jq -r '.jobs[] | "- (.name): (.conclusion // .status) (passos falhados: ([.steps[]? | select(.conclusion == "failure") | .name] | join(", ")) )"'
+            echo
+            if [ "$CI_CONCLUSION" != "success" ]; then
+              echo "LOGS DOS JOBS FALHADOS"
+              gh run view "$RUN_ID" --repo "$REPO" --log-failed 2>&1 | tail -c 50000 || true
+            else
+              echo "Todas as validações da CI terminaram com sucesso."
+            fi
+          } > "$DESTINO"
+          echo "Relatório CI recolhido: $(wc -c < "$DESTINO") bytes."
+      - name: Rever diff e resultados CI com Gemini e Groq
+        if: steps.pr.outputs.numero != ''
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
           GITHUB_TOKEN: ${{ github.token }}
-          PR_NUMERO: ${{ github.event.pull_request.number || inputs.pr }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
+          PR_NUMERO: ${{ steps.pr.outputs.numero }}
+          PR_SHA: ${{ github.event.workflow_run.head_sha }}
+          CI_SHA: ${{ github.event.workflow_run.head_sha }}
+          CI_RESULT_FILE: ${{ runner.temp }}/ci-contexto.txt
         run: node tools/revisao-ia.js

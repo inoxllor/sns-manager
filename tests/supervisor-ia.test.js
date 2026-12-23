@@ -42,3 +42,21 @@ test('o job do supervisor é sempre criado e as condições ficam nos passos', (
     assert.match(job, /name: Analisar falha com Gemini e Groq/);
     assert.match(job, /workflow_dispatch.*workflow_run\.conclusion == 'failure'/s);
 });
+
+
+test('a revisão Gemini/Groq só é accionada depois de a CI terminar', () => {
+    const revisao = fs.readFileSync(path.join(__dirname, '..', '.github', 'workflows', 'revisao-pr.yml'), 'utf8');
+    assert.match(revisao, /workflow_run:[\\s\\S]*workflows: \\["CI"\\][\\s\\S]*types: \\[completed\\]/);
+    assert.doesNotMatch(revisao, /^  pull_request:/m);
+    assert.match(revisao, /Recolher resultados e logs da CI/);
+    assert.match(revisao, /gh run view .*--log-failed/);
+    assert.match(revisao, /CI_RESULT_FILE:/);
+});
+
+test('o prompt da revisão dá prioridade aos erros reais da CI', () => {
+    const revisao = fs.readFileSync(path.join(__dirname, '..', 'tools', 'revisao-ia.js'), 'utf8');
+    assert.match(revisao, /resultado da CI executada para o SHA exacto/);
+    assert.match(revisao, /Se houver falhas, começa por diagnosticar cada validação falhada/);
+    assert.match(revisao, /CI_SHA/);
+    assert.match(revisao, /resultados_ci/);
+});
