@@ -79,7 +79,14 @@ function mediaResumos(resumos) {
 
 function analisarSementes(texto) {
     if (!texto) return SEMENTES_OMISSAO;
-    const sementes = [...new Set(String(texto).split(',').map((s) => Number.parseInt(s.trim(), 10)).filter(Number.isFinite))];
+    const sementes = [
+        ...new Set(
+            String(texto)
+                .split(',')
+                .map((s) => Number.parseInt(s.trim(), 10))
+                .filter(Number.isFinite),
+        ),
+    ];
     return sementes.length ? sementes : SEMENTES_OMISSAO;
 }
 
@@ -186,7 +193,9 @@ function montarRelatorio(comparacoes, sementes, turnos, regressões) {
             const base = par.base[metrica.chave];
             const pr = par.pr[metrica.chave];
             const delta = base === null || pr === null ? null : pr - base;
-            linhas.push(`| ${metrica.nome} | ${formatar(base, metrica)} | ${formatar(pr, metrica)} | ${delta === null ? 'n/d' : formatar(delta, metrica)} |`);
+            linhas.push(
+                `| ${metrica.nome} | ${formatar(base, metrica)} | ${formatar(pr, metrica)} | ${delta === null ? 'n/d' : formatar(delta, metrica)} |`,
+            );
         }
         linhas.push('');
         linhas.push(`Dominância dentro do PR: ${detetarDominancia(comparacoes.semGestao.pr, comparacoes.escalaAuto.pr)}`, '');
@@ -194,7 +203,9 @@ function montarRelatorio(comparacoes, sementes, turnos, regressões) {
     if (regressões.length) {
         linhas.push('### Alertas de regressão');
         for (const r of regressões) {
-            linhas.push(`- **${r.estrategia} — ${r.metrica}:** ${formatar(r.base, { unidade: '' })} → ${formatar(r.pr, { unidade: '' })}; limite ultrapassado.`);
+            linhas.push(
+                `- **${r.estrategia} — ${r.metrica}:** ${formatar(r.base, { unidade: '' })} → ${formatar(r.pr, { unidade: '' })}; limite ultrapassado.`,
+            );
         }
     } else {
         linhas.push('### Alertas de regressão', 'Sem regressões acima dos limiares definidos.');
