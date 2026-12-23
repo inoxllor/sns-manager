@@ -49,6 +49,16 @@ for (let t = 1; t <= turnos; t++) {
         farmacia: Math.round(s.upgrades.pharmaStock),
         cama: r.aguardamCama ?? 0,
         passos: r.passos,
+        eficaz: Boolean(r.liga?.eficaz),
+        posicaoLiga: r.liga?.posicao ?? null,
+        mcdtAvaliados: s.mcdt.avaliados,
+        mcdtConcluidos: s.mcdt.concluidos,
+        mcdtFila: s.mcdt.fila.length,
+        mcdtEmCurso: s.mcdt.emCurso.length,
+        objetivosCumpridos: r.tutela?.fimDeEpoca?.cumpridos ?? null,
+        confiancaTutela: s.tutela.confianca,
+        despedido: s.tutela.despedido,
+        staffFinal: s.staff.length,
     });
 }
 
