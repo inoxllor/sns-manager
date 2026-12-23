@@ -94,7 +94,10 @@ async function main() {
         await page.locator('#turno-registo').evaluate((el) => getComputedStyle(el).position === 'sticky'),
         'O Registo do Turno deve acompanhar o scroll com posicionamento sticky.',
     );
-    verificar((await page.locator('#console-log').getAttribute('aria-live')) === 'polite', 'O registo deve anunciar novas ocorrências sem interromper a leitura.');
+    verificar(
+        (await page.locator('#console-log').getAttribute('aria-live')) === 'polite',
+        'O registo deve anunciar novas ocorrências sem interromper a leitura.',
+    );
     await page.locator('#turno-registo > summary').click();
     verificar(!(await page.locator('#turno-registo').evaluate((el) => el.open)), 'O Registo do Turno deve poder ser recolhido.');
     await page.locator('#turno-registo > summary').click();
