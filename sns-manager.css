@@ -1719,3 +1719,51 @@ body.theme-retro .ed-room .ed-room-label::before {
     outline: 2px solid var(--accent-cyan);
     outline-offset: 2px;
 }
+
+
+/* PR2 — acessos secundários agrupados por contexto, sem competir com as quatro áreas principais. */
+.nav-secondary {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    padding: 12px 8px;
+    margin-top: 8px;
+    border-top: 1px solid var(--border-color);
+    border-bottom: 1px solid var(--border-color);
+}
+.nav-secondary-group {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+}
+.nav-secondary-label {
+    padding: 0 8px 3px;
+    color: var(--text-muted);
+    font-size: 0.66rem;
+    font-weight: 700;
+    letter-spacing: .06em;
+    text-transform: uppercase;
+}
+.nav-secondary .nav-secondary-btn {
+    width: 100%;
+    min-height: 34px;
+    padding: 7px 9px;
+    color: var(--text-muted);
+    font-size: .78rem;
+    text-align: left;
+}
+.nav-secondary .nav-secondary-btn.active {
+    color: var(--text-main);
+    background: var(--card-hover);
+    box-shadow: inset 2px 0 0 var(--accent-cyan);
+}
+@media (max-width: 760px) {
+    .nav-secondary {
+        flex-direction: row;
+        flex-wrap: wrap;
+        gap: 8px 16px;
+    }
+    .nav-secondary-group {
+        flex: 1 1 150px;
+    }
+}
