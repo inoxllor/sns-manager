@@ -6,9 +6,13 @@ const path = require('node:path');
 
 const css = fs.readFileSync(path.join(__dirname, '..', 'sns-manager.css'), 'utf8');
 
-test('Sala de Comando mantém uma paleta escura para leitura nocturna', () => {
-    assert.match(css, /body\.theme-comando[\s\S]*?--bg-color: #0b1220/);
-    assert.match(css, /body\.theme-comando[\s\S]*?--text-main: #e6eaf2/);
+test('Noite é o tema escuro por omissão e a Sala de Comando saiu', () => {
+    assert.match(css, /body\.theme-noite[\s\S]*?--bg-color: #070b14/);
+    assert.match(css, /body\.theme-noite[\s\S]*?--text-main: #eef3fb/);
+    assert.doesNotMatch(css, /body\.theme-comando/);
+    assert.match(css, /body\.theme-grafite[\s\S]*?--bg-color: #121212/);
+    assert.match(css, /body\.theme-papel[\s\S]*?--bg-color: #f6f1e7/);
+    assert.match(css, /body\.theme-mar[\s\S]*?--bg-color: #f3f7fb/);
 });
 
 test('Hospital tem superfícies claras e uma folha de impressão sem navegação', () => {

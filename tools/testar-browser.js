@@ -59,7 +59,7 @@ async function main() {
     // A escolha do tema no menu deve sincronizar o tema do jogo e o selector lateral.
     await page.locator('#select-theme').selectOption('theme-retro');
     verificar((await page.locator('body').getAttribute('class')) === 'theme-retro', 'O tema Retro não foi aplicado no menu.');
-    await page.locator('#select-theme').selectOption('theme-comando');
+    await page.locator('#select-theme').selectOption('theme-noite');
     await page.locator('#input-director-name').fill('Direcção Clínica — Teste');
     await page.evaluate(() => iniciarNovoJogo());
     await verificar(!(await page.locator('#main-menu-overlay').isVisible()), 'O menu não fechou após iniciar novo jogo.');
@@ -127,7 +127,7 @@ async function main() {
     await page.locator('#theme-selector-ingame').selectOption('theme-hospital');
     verificar((await page.locator('body').getAttribute('class')) === 'theme-hospital', 'O tema Hospital não foi aplicado.');
     verificar(
-        (await page.locator('#theme-description').textContent()).includes('impressão/partilha'),
+        (await page.locator('#theme-description').textContent()).includes('leitura diurna'),
         'A descrição do tema Hospital não foi actualizada.',
     );
     await page.emulateMedia({ media: 'print' });

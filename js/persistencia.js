@@ -106,6 +106,7 @@ function aplicarCompatibilidade(s) {
             }
         });
     }
+    if (s.theme === 'theme-comando' || typeof s.theme !== 'string') s.theme = 'theme-noite';
     if (typeof s.pessoaSeq !== 'number') {
         const ids = [...(s.staff || []), ...(s.market || [])].map((p) => p.id);
         s.pessoaSeq = Math.max(200, ...ids.map((id) => id + 1));
@@ -146,7 +147,7 @@ function carregarJogoSalvo() {
         setAutoFluxo(state.autoAbrirFluxo); // sincroniza preferência persistente
         aplicarPreferenciaAutoFluxo(); // atualiza a checkbox no ecrã
         recalcularCapacidades();
-        mudarTema(state.theme || 'theme-comando');
+        mudarTema(state.theme || 'theme-noite');
         document.getElementById('main-menu-overlay').style.display = 'none';
         const btnStart = document.getElementById('btn-start');
         if (btnStart) btnStart.disabled = retomarTurno;

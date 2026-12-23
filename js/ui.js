@@ -3,16 +3,34 @@
 // Avatares em pixel art: js/avatares.js
 
 // --- GESTÃO DE TEMAS E INTERFACE ---
+const TEMAS = [
+    'theme-noite',
+    'theme-grafite',
+    'theme-cyberpunk',
+    'theme-emerald',
+    'theme-retro',
+    'theme-contraste',
+    'theme-hospital',
+    'theme-mar',
+    'theme-papel',
+];
+
 function mudarTema(tema) {
+    if (tema === 'theme-comando' || !TEMAS.includes(tema)) tema = 'theme-noite';
     document.body.className = tema;
     state.theme = tema;
-    document.getElementById('select-theme').value = tema;
-    document.getElementById('theme-selector-ingame').value = tema;
+    const menu = document.getElementById('select-theme');
+    const jogo = document.getElementById('theme-selector-ingame');
+    if (menu) menu.value = tema;
+    if (jogo) jogo.value = tema;
     const descricoes = {
-        'theme-comando': 'Sala de Comando: leitura nocturna, contraste moderado e foco nos alertas.',
-        'theme-hospital': 'Hospital: superfície clara, leitura diurna e impressão/partilha.',
+        'theme-noite': 'Noite: azul fechado, texto claro e acento teal. Leitura longa.',
+        'theme-grafite': 'Grafite: cinzento neutro, pouco acento.',
+        'theme-hospital': 'Hospital: superfície clara e fria, leitura diurna.',
+        'theme-mar': 'Mar: claro branco-azulado, mais aberto do que o Hospital.',
+        'theme-papel': 'Papel: claro quente, para luz ambiente.',
         'theme-retro': 'Retro: tipografia pixel, cores saturadas e contornos marcados.',
-        'theme-cyberpunk': 'Cyberpunk: contraste escuro e acentos néon.',
+        'theme-cyberpunk': 'Cyberpunk: preto e néon, contraste alto.',
         'theme-emerald': 'Esmeralda: verdes profundos e acentos dourados.',
         'theme-contraste': 'Alto contraste: preto, branco e contornos fortes para acessibilidade.',
     };
