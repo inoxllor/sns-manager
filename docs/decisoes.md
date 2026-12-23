@@ -195,3 +195,7 @@ Lista curta para não voltar a discutir. Acrescentar uma linha por decisão nova
   despedimento e dimensão final da equipa. Só declara uma estratégia dominante se não for pior nos indicadores
   clínicos e operacionais comparados; regressões acima dos limiares bloqueiam a integração. A auditoria não
   corrige automaticamente parâmetros clínicos ou económicos.
+
+- 2026-12-23: Mitigação adicional da auditoria visual: as capturas passam a JPEG com qualidade 60 e
+  são enviadas apenas cinco vistas representativas (Comando/mapa, Retro, Hospital e mobile). O Gemini Lite
+  é tentado primeiro e cada pedido tem timeout de ligação/execução limitado, reduzindo payload e latência.
