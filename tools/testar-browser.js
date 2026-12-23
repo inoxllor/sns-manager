@@ -66,6 +66,21 @@ async function main() {
     await verificar((await page.locator('#hospital-name-display').textContent()) !== '', 'O nome do hospital não foi apresentado.');
     await captura('01-inicio');
 
+    const areasPrincipais = page.locator('.nav-list[aria-label="Áreas principais"] .tab-btn:visible');
+    verificar((await areasPrincipais.count()) === 4, 'A navegação principal deve apresentar exactamente quatro áreas.');
+    for (const [label, id] of [
+        ['Urgência ao vivo', 'simulacao'],
+        ['Gabinete do Diretor', 'gabinete'],
+        ['Recursos Humanos e Logísticos', 'alocacao'],
+        ['Liga SNS', 'ranking'],
+    ]) {
+        const botao = page.locator('.nav-list[aria-label="Áreas principais"] .tab-btn').filter({ hasText: label });
+        verificar((await botao.count()) === 1, `A área principal "${label}" não foi encontrada.`);
+        await botao.click();
+        verificar(await ativo(id), `A área "${label}" não abriu a vista ${id}.`);
+    }
+    await page.evaluate(() => switchTab('simulacao'));
+
     for (let t = 1; t <= turnos; t++) {
         await page.evaluate(() => {
             state.autoAbrirFluxo = true;
@@ -78,16 +93,8 @@ async function main() {
             'O início do turno não abriu o mapa táctico.',
         );
 
-        for (const id of ['gabinete', 'lideranca', 'mercado']) {
-            verificar(
-                await page.locator(`.tab-btn[onclick="switchTab('${id}')"]`).isDisabled(),
-                `A área ${id} devia estar bloqueada durante o turno.`,
-            );
-        }
-        verificar(
-            !(await page.locator(`.tab-btn[onclick="switchTab('tactical')"]`).isDisabled()),
-            'O mapa táctico ficou bloqueado durante o turno.',
-        );
+        // A navegação principal tem quatro áreas; o bloqueio de meta-gestão continua a ser
+        // verificado através do contrato público switchTab(), não de botões internos removidos.
         await page.evaluate(() => switchTab('gabinete'));
         verificar(await ativo('tactical'), 'Foi possível entrar no Gabinete durante o turno.');
         await page.evaluate(() => switchTab('tactical'));
