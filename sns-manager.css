@@ -1698,3 +1698,24 @@ body.theme-retro .ed-room .ed-room-label::before {
     .ed-room .ed-room-label { gap: 2px; }
     .ed-room .ed-room-label::before { width: 12px; height: 12px; flex-basis: 12px; }
 }
+
+
+/* Navegação principal em quatro áreas (PR1): hierarquia visual clara sem alterar as vistas. */
+.nav-list[aria-label="Áreas principais"] {
+    gap: 8px;
+}
+.nav-list[aria-label="Áreas principais"] .tab-btn {
+    min-height: 52px;
+    padding: 12px;
+    border: 1px solid transparent;
+    font-weight: 600;
+}
+.nav-list[aria-label="Áreas principais"] .tab-btn.active {
+    background: color-mix(in srgb, var(--accent-cyan) 12%, var(--card-bg));
+    border-color: color-mix(in srgb, var(--accent-cyan) 35%, var(--border-color));
+    box-shadow: inset 3px 0 0 var(--accent-cyan);
+}
+.nav-list[aria-label="Áreas principais"] .tab-btn:focus-visible {
+    outline: 2px solid var(--accent-cyan);
+    outline-offset: 2px;
+}
