@@ -86,7 +86,16 @@ jobs:
           npm install --no-save --package-lock=false playwright
           npx playwright install --with-deps chromium
       - name: Percursos críticos no browser
+        id: browser_test
         run: npm run testar:browser -- --turnos 1 --capturas browser-capturas
+      - name: Publicar capturas para auditoria visual
+        if: always() && steps.browser_test.outcome == 'success'
+        uses: actions/upload-artifact@v5
+        with:
+          name: browser-capturas
+          path: browser-capturas/*.png
+          if-no-files-found: error
+          retention-days: 7
 
   # Publica o jogo no GitHub Pages, só em main e só depois de os testes passarem.
   # Em Settings → Pages, a Source tem de ser "GitHub Actions".
