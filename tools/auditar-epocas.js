@@ -18,7 +18,7 @@ const METRICAS = [
     { chave: 'mortesPorTurno', nome: 'Mortes médias por turno', unidade: '', sentido: 'min', limite: 0.05 },
     { chave: 'tempoLaranja', nome: 'Espera média Laranja', unidade: ' min', sentido: 'min', limite: 10 },
     { chave: 'eficacia', nome: 'Turnos eficazes', unidade: '%', sentido: 'max', limite: -5 },
-    { chave: 'taxaMcdt', nome: 'Exames MCDT concluídos', unidade: '%', sentido: 'max', limite: -5 },
+    { chave: 'taxaMcdt', nome: 'Taxa de conclusão dos pedidos MCDT', unidade: '%', sentido: 'max', limite: -5 },
     { chave: 'objetivosCumpridos', nome: 'Objetivos da tutela cumpridos', unidade: '', sentido: 'max', limite: -0.5 },
     { chave: 'posicaoLiga', nome: 'Posição média na Liga', unidade: 'º', sentido: 'min', limite: 0.5 },
     { chave: 'despedidoPct', nome: 'Épocas com despedimento', unidade: '%', sentido: 'min', limite: 10 },
@@ -40,6 +40,7 @@ function resumirEpoca(linhas) {
     const turnos = linhas.length;
     const avaliados = Number(ultimo.mcdtAvaliados) || 0;
     const concluidos = Number(ultimo.mcdtConcluidos) || 0;
+    const pedidos = Number(ultimo.mcdtPedidos) || concluidos + (Number(ultimo.mcdtFila) || 0) + (Number(ultimo.mcdtEmCurso) || 0);
     const eficazes = linhas.filter((l) => l.eficaz === true).length;
     return {
         turnos,
@@ -55,8 +56,9 @@ function resumirEpoca(linhas) {
         eficacia: (eficazes / turnos) * 100,
         posicaoLiga: mediaValores(linhas.map((l) => l.posicaoLiga)),
         mcdtAvaliados: avaliados,
+        mcdtPedidos: pedidos,
         mcdtConcluidos: concluidos,
-        taxaMcdt: avaliados > 0 ? (concluidos / avaliados) * 100 : null,
+        taxaMcdt: pedidos > 0 ? (concluidos / pedidos) * 100 : null,
         mcdtPendentes: (Number(ultimo.mcdtFila) || 0) + (Number(ultimo.mcdtEmCurso) || 0),
         objetivosCumpridos: Number(ultimo.objetivosCumpridos) || 0,
         confiancaTutela: Number(ultimo.confiancaTutela) || 0,
@@ -112,6 +114,9 @@ function executarSimulacao(dir, turnos, semente, gestor) {
             mcdtConcluidos: s.mcdt.concluidos,
             mcdtFila: s.mcdt.fila.length,
             mcdtEmCurso: s.mcdt.emCurso.length,
+            // Pedidos reais = exames concluídos + pedidos ainda na fila ou em processamento.
+            // O contador avaliados inclui admissões sem pedido e não serve de denominador.
+            mcdtPedidos: s.mcdt.concluidos + s.mcdt.fila.length + s.mcdt.emCurso.length,
             objetivosCumpridos: r.tutela?.fimDeEpoca?.cumpridos ?? null,
             confiancaTutela: s.tutela.confianca,
             despedido: s.tutela.despedido,
