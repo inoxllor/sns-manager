@@ -1,86 +1,23 @@
-name: Revisão IA
+name: Revisão IA — teste de ligação
 
-# Gemini e Groq só revêem depois de a execução CI completa terminar.
-# O relatório inclui resultados e logs de todos os jobs falhados (Node/Biome/simulação/Chromium).
+# Execução manual apenas para verificar a disponibilidade das APIs.
+# A revisão de PR é feita no job final da CI, depois de todas as validações.
 on:
-  workflow_run:
-    workflows: ["CI"]
-    types: [completed]
+  workflow_dispatch:
 
 permissions:
-  actions: read
   contents: read
-  pull-requests: write
-
-concurrency:
-  group: revisao-ia-ci-${{ github.event.workflow_run.head_sha }}
-  cancel-in-progress: true
 
 jobs:
-  rever:
-    if: >-
-      github.event.workflow_run.event == 'pull_request' &&
-      github.event.workflow_run.head_repository.full_name == github.repository
+  testar_ligacao:
     runs-on: ubuntu-latest
-    timeout-minutes: 12
     steps:
-      # Usa sempre o código confiável da branch por omissão; nunca executa código do PR.
       - uses: actions/checkout@v7
-        with:
-          ref: ${{ github.event.repository.default_branch }}
       - uses: actions/setup-node@v7
         with:
           node-version: 22
-      - name: Identificar PR correspondente ao SHA testado
-        id: pr
-        env:
-          GH_TOKEN: ${{ github.token }}
-          CI_SHA: ${{ github.event.workflow_run.head_sha }}
-          REPO: ${{ github.repository }}
-        run: |
-          set -euo pipefail
-          PR_NUMERO="$(gh api "repos/$REPO/commits/$CI_SHA/pulls" | jq -r --arg sha "$CI_SHA" --arg repo "$REPO" '[.[] | select(.state == "open" and .head.sha == $sha and .base.ref == "main" and .head.repo.full_name == $repo)] | first | .number // empty')"
-          echo "numero=$PR_NUMERO" >> "$GITHUB_OUTPUT"
-          if [ -z "$PR_NUMERO" ]; then
-            echo "Não existe PR aberta da branch principal para o SHA testado; revisão ignorada."
-          fi
-      - name: Recolher resultados e logs da CI
-        if: steps.pr.outputs.numero != ''
-        env:
-          GH_TOKEN: ${{ github.token }}
-          REPO: ${{ github.repository }}
-          RUN_ID: ${{ github.event.workflow_run.id }}
-          CI_SHA: ${{ github.event.workflow_run.head_sha }}
-          CI_CONCLUSION: ${{ github.event.workflow_run.conclusion }}
-          CI_ATTEMPT: ${{ github.event.workflow_run.run_attempt }}
-          DESTINO: ${{ runner.temp }}/ci-contexto.txt
-        run: |
-          set -euo pipefail
-          META="$(gh run view "$RUN_ID" --repo "$REPO" --json name,event,headBranch,headSha,conclusion,jobs)"
-          {
-            echo "RESULTADO DA CI"
-            echo "SHA testado: $CI_SHA"
-            echo "Conclusão global: $CI_CONCLUSION (tentativa $CI_ATTEMPT)"
-            echo "RESULTADOS POR JOB (nome | conclusão | passos falhados):"
-            printf '%s' "$META" | jq -r '.jobs[] | [.name, (.conclusion // .status), ([.steps[]? | select(.conclusion == "failure") | .name] | join(","))] | @tsv'
-            echo
-            if [ "$CI_CONCLUSION" != "success" ]; then
-              echo "LOGS DOS JOBS FALHADOS"
-              gh run view "$RUN_ID" --repo "$REPO" --log-failed 2>&1 | tail -c 50000 || true
-            else
-              echo "Todas as validações da CI terminaram com sucesso."
-            fi
-          } > "$DESTINO"
-          echo "Relatório CI recolhido: $(wc -c < "$DESTINO") bytes."
-      - name: Rever diff e resultados CI com Gemini e Groq
-        if: steps.pr.outputs.numero != ''
+      - name: Testar ligação às APIs
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
-          GITHUB_TOKEN: ${{ github.token }}
-          GITHUB_REPOSITORY: ${{ github.repository }}
-          PR_NUMERO: ${{ steps.pr.outputs.numero }}
-          PR_SHA: ${{ github.event.workflow_run.head_sha }}
-          CI_SHA: ${{ github.event.workflow_run.head_sha }}
-          CI_RESULT_FILE: ${{ runner.temp }}/ci-contexto.txt
-        run: node tools/revisao-ia.js
+        run: node tools/revisao-ia.js --testar-ligacao

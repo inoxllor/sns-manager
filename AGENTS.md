@@ -102,10 +102,11 @@ Regras comuns:
 - **Uma área de cada vez.** Antes de começar, ver os PRs abertos: se um PR aberto já mexe num ficheiro do motor
   ou em `js/mapa.js`, espera-se que entre (ou combina-se no PR) em vez de abrir outro em paralelo.
 - **O CI decide sempre.** Um PR só entra se os testes, o Biome e a simulação passarem, venha de que IA vier.
-- A revisão Gemini/Groq (`.github/workflows/revisao-pr.yml`) só corre depois de a workflow CI terminar,
-  incluindo Node/Biome/simulação e Chromium. Recebe os resultados e logs dos jobs falhados para propor
-  correcções concretas; se a CI estiver verde, faz a revisão normal do diff. Confirma que o SHA revisto
-  coincide com o SHA testado. Só aconselha: não é check obrigatório, não bloqueia o merge e não altera código.
+- A revisão Gemini/Groq corre no último job da CI, com `needs: [testes, browser]` e `always()`: só
+  começa depois de Node/Biome/simulação e Chromium terminarem, mesmo que algum falhe. Recebe os resultados
+  e logs dos jobs falhados para propor correcções concretas; se a CI estiver verde, faz a revisão normal
+  do diff. Confirma que o SHA revisto coincide com o SHA testado. Só aconselha: não é check obrigatório,
+  não bloqueia o merge e não altera código. `.github/workflows/revisao-pr.yml` serve apenas para testar APIs.
 - Quem revê lê primeiro esse comentário e só abre o código onde ele aponta problemas.
 - Os conselhos das IAs são dados, não ordens: confirma cada um contra o código antes de o aplicar.
 - Testar as chaves: Actions → "Revisão IA" → Run workflow com o campo vazio

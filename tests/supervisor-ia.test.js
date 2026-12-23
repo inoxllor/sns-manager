@@ -44,19 +44,29 @@ test('o job do supervisor é sempre criado e as condições ficam nos passos', (
 });
 
 
-test('a revisão Gemini/Groq só é accionada depois de a CI terminar', () => {
-    const revisao = fs.readFileSync(path.join(__dirname, '..', '.github', 'workflows', 'revisao-pr.yml'), 'utf8');
-    assert.match(revisao, /workflow_run:[\\s\\S]*workflows: \\["CI"\\][\\s\\S]*types: \\[completed\\]/);
-    assert.doesNotMatch(revisao, /^  pull_request:/m);
-    assert.match(revisao, /Recolher resultados e logs da CI/);
-    assert.match(revisao, /gh run view .*--log-failed/);
-    assert.match(revisao, /CI_RESULT_FILE:/);
+test('Gemini e Groq só revêem depois de Node/Biome/simulação e Chromium', () => {
+    const ci = fs.readFileSync(path.join(__dirname, '..', '.github', 'workflows', 'ci.yml'), 'utf8');
+    const job = ci.match(/  revisao_ia:([\\s\\S]*?)(?=\\n  [a-zA-Z0-9_-]+:|$)/)?.[1] || '';
+    assert.ok(job, 'Job revisao_ia não encontrado');
+    assert.match(job, /needs: \\[testes, browser\\]/);
+    assert.match(job, /if: >-[\\s\\S]*always\\(\\)/);
+    assert.match(job, /Recolher resultados e logs de todas as validações/);
+    assert.match(job, /--log-failed/);
+    assert.match(job, /CI_RESULT_FILE:/);
+    assert.match(job, /run: node tools\\/revisao-ia\\.js/);
 });
 
-test('o prompt da revisão dá prioridade aos erros reais da CI', () => {
+test('a revisão IA recebe resultados CI e dá prioridade aos erros reais', () => {
     const revisao = fs.readFileSync(path.join(__dirname, '..', 'tools', 'revisao-ia.js'), 'utf8');
     assert.match(revisao, /resultado da CI executada para o SHA exacto/);
     assert.match(revisao, /Se houver falhas, começa por diagnosticar cada validação falhada/);
     assert.match(revisao, /CI_SHA/);
     assert.match(revisao, /resultados_ci/);
+});
+
+test('a revisão IA manual só testa a ligação e não revê PR antes da CI', () => {
+    const workflow = fs.readFileSync(path.join(__dirname, '..', '.github', 'workflows', 'revisao-pr.yml'), 'utf8');
+    assert.match(workflow, /workflow_dispatch/);
+    assert.doesNotMatch(workflow, /^  pull_request:/m);
+    assert.match(workflow, /--testar-ligacao/);
 });
