@@ -199,3 +199,7 @@ Lista curta para não voltar a discutir. Acrescentar uma linha por decisão nova
 - 2026-12-23: Mitigação adicional da auditoria visual: as capturas passam a JPEG com qualidade 60 e
   são enviadas apenas cinco vistas representativas (Comando/mapa, Retro, Hospital e mobile). O Gemini Lite
   é tentado primeiro e cada pedido tem timeout de ligação/execução limitado, reduzindo payload e latência.
+
+- 2026-12-23: Ajuste da Fase 12C: a contagem de capturas é feita depois do filtro das cinco vistas,
+  evitando contar ficheiros intencionalmente ignorados. Erros HTTP/modelo passam a surgir também nos logs
+  da execução, para distinguir indisponibilidade, quota e payload inválido.
