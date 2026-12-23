@@ -27,6 +27,9 @@ test('a auditoria envia imagens reais ao Gemini e é consultiva', () => {
     assert.match(auditoria, /inline_data/);
     assert.match(auditoria, /--rawfile data/);
     assert.match(auditoria, /--data-binary/);
+    assert.match(auditoria, /gemini-flash-lite-latest gemini-3\\.8-flash gemini-flash-latest/);
+    assert.match(auditoria, /if \\[ \\"\\$sucessos\\" -eq 0 \\]; then exit 1; fi/);
+    assert.match(auditoria, /Auditoria parcial/);
     assert.match(auditoria, /http_code.*2\?\?/);
     assert.match(auditoria, /Gemini HTTP/);
     assert.ok(auditoria.indexOf('case "$nome"') < auditoria.indexOf('count=$((count + 1))'));
