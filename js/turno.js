@@ -85,6 +85,7 @@ function tickSimulacao() {
         mostrarToast(`⏸️ ${diagnostico.motivo} ${diagnostico.acao}`);
     }
     atualizarUI();
+    notificarAlertasNovos(alertasOperacionais(), diagnostico?.zona);
 
     if (state.shiftMinutes >= state.shiftDuration) {
         if (!criticosPorEstabilizar()) {

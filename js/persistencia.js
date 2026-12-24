@@ -24,6 +24,7 @@ function aplicarCompatibilidade(s) {
     if (typeof s.turno.eventosAdversos !== 'number') s.turno.eventosAdversos = 0;
     if (typeof s.turno.reanimaPerdidos !== 'number') s.turno.reanimaPerdidos = 0;
     if (!s.turno.desfechosAvisados || typeof s.turno.desfechosAvisados !== 'object') s.turno.desfechosAvisados = {};
+    if (!s.turno.alertasVistos || typeof s.turno.alertasVistos !== 'object') s.turno.alertasVistos = {};
     if (!s.progressao || typeof s.progressao !== 'object') s.progressao = { turnosSeguros: 0, desbloqueados: [] };
     if (typeof s.progressao.turnosSeguros !== 'number') s.progressao.turnosSeguros = 0;
     if (!Array.isArray(s.progressao.desbloqueados)) s.progressao.desbloqueados = [];

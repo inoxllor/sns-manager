@@ -1967,6 +1967,18 @@ body.theme-retro .ed-room .ed-room-label::before {
 .carreira-hospitais li { grid-template-columns: 1fr auto; }
 .carreira-propostas { margin: 8px 0; }
 
+/* --- ALERTAS COM AÇÃO (js/alertas-ui.js): nível por texto, cor e barra lateral --- */
+.alert-list li.alerta { flex-direction: column; align-items: stretch; gap: 6px; padding: 8px 10px; border-left: 4px solid var(--warn); border-radius: 6px; background: var(--bg-color); }
+.alert-list li.alerta::before { display: none; }
+.alert-list li.alerta-grave { border-left-color: var(--crit); }
+.alert-list li.alerta-critico { border: 1px solid var(--crit); border-left-width: 8px; }
+.alerta-nivel { font-size: 0.72rem; font-weight: 700; color: var(--warn); }
+.alerta-grave .alerta-nivel, .alerta-critico .alerta-nivel { color: var(--crit); }
+.alerta-critico .alerta-nivel { padding: 1px 6px; border-radius: 4px; background: var(--crit); color: var(--on-crit); }
+.alerta-texto p { margin-top: 2px; color: var(--text-muted); font-size: 0.8rem; }
+.alerta-acoes { display: flex; flex-wrap: wrap; gap: 6px; }
+.toast button { margin-left: 12px; pointer-events: auto; }
+
 /* --- INTERFACE EM ECRÃS PEQUENOS (js/mobile.js) ---
    Cabeçalho compacto fixo em cima, quatro áreas e "Mais" numa barra em baixo, e uma vista da urgência de cada vez. */
 .nav-curto, .nav-mais, .vistas-urgencia, .registo-ultimo { display: none; }

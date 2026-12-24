@@ -239,3 +239,12 @@ Lista curta para não voltar a discutir. Acrescentar uma linha por decisão nova
   as mesmas nove salas. O painel da sala abre por cima da barra e fecha com um botão. As áreas fechadas durante o turno
   continuam a reagir ao toque para explicar porquê. Percurso `tools/browser/mobile.js` em seis ecrãs: sem scroll
   horizontal, alvos de 40 px ou mais, letra de 10,5 px ou mais.
+
+- 2026-12-24: Experiência, fase 4 (alertas com ação). `alertasOperacionais()` (`js/alertas.js`, motor sem DOM) substitui as
+  listas de avisos da interface: um alerta por sector (a causa principal no título, as outras no detalhe), mais camas,
+  exames, fadiga, baixas e farmácia. Três níveis: aviso, grave e crítico (só Reanimação sem médico ou cheia e triagem ao
+  dobro do limiar). Cada um traz a ação que abre a sala, a ficha, a escala ou o mercado, e sugere quem pode reforçar sem
+  desfalcar a Reanimação; nada é executado sem o jogador. Cada alerta notifica uma vez por turno e outra se piorar
+  (`state.turno.alertasVistos`). A farmácia volta a poder ser reabastecida durante o turno, a partir do alerta: a mudança
+  de separadores do PR 104 tinha-a fechado na Contratação, que não abre em turno. Ficha e relatório param o turno enquanto
+  estão abertos. Números em `ALERTAS` (`js/config.js`). Simulação igual antes e depois.

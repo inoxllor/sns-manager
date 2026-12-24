@@ -8,7 +8,7 @@ const path = require('node:path');
 const fs = require('node:fs');
 const assert = require('node:assert/strict');
 
-const PERCURSOS = ['mapa', 'turno', 'mobile'];
+const PERCURSOS = ['mapa', 'turno', 'mobile', 'alertas'];
 
 let chromium;
 try {
@@ -218,10 +218,13 @@ async function main() {
     await captura('07-mobile');
 
     const pedidos = opcao('percursos', PERCURSOS.join(',')).split(',').filter(Boolean);
-    for (const nome of pedidos) {
-        await require(`./browser/${nome}.js`)({ browser, url, erros, captura });
-        console.log(`Percurso ${nome}: concluído.`);
-    }
+    // Independentes (cada um com a sua página e o seu localStorage): correm ao mesmo tempo
+    await Promise.all(
+        pedidos.map(async (nome) => {
+            await require(`./browser/${nome}.js`)({ browser, url, erros, captura });
+            console.log(`Percurso ${nome}: concluído.`);
+        }),
+    );
 
     await browser.close();
     if (erros.length) {

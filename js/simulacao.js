@@ -31,6 +31,7 @@ function turnoVazio() {
         chegadas: 0,
         pausaInteligenteDisparada: false,
         desfechosAvisados: {},
+        alertasVistos: {},
         espera,
         entradas,
     };
