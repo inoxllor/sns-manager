@@ -124,6 +124,8 @@ function mudarDeHospital(id) {
         presetsEscala: state.presetsEscala,
         tarefeirosAuto: state.tarefeirosAuto,
         carreira,
+        // Não se repetem no hospital novo as histórias que o diretor já conhece
+        historias: { ...historiasVazio(state.historias.semente), vistas: historiasJaVistas() },
         pessoaSeq: state.pessoaSeq,
     };
     Object.assign(state, JSON.parse(ESTADO_BASE_CARREIRA), manter);

@@ -103,4 +103,6 @@ const state = {
     imprensa: { noticias: [], conferencia: null, ultimoTipo: {} },
     // Carreira do diretor (js/carreira.js): prestígio, hospitais, prémios e propostas
     carreira: null,
+    // Histórias de doentes (js/historias.js): cena ativa, cenas marcadas e diário
+    historias: null,
 };

@@ -85,6 +85,7 @@ function tickSimulacao() {
         mostrarToast(`⏸️ ${diagnostico.motivo} ${diagnostico.acao}`);
     }
     atualizarUI();
+    if (state.historias.ativa && !historiaMostrada) abrirHistoria(); // js/historias-ui.js
     notificarAlertasNovos(alertasOperacionais(), diagnostico?.zona);
 
     if (state.shiftMinutes >= state.shiftDuration) {
@@ -211,10 +212,12 @@ function retomarDaJanela() {
 
 // Barra de espaço = botão principal, exceto quando o foco está num controlo ou há uma janela aberta.
 function janelaAberta() {
-    return ['main-menu-overlay', 'help-overlay', 'relatorio-overlay', 'ficha-overlay', 'preferences-overlay'].some((id) => {
-        const el = document.getElementById(id);
-        return !!el && !el.hidden && getComputedStyle(el).display !== 'none';
-    });
+    return ['main-menu-overlay', 'help-overlay', 'relatorio-overlay', 'historia-overlay', 'ficha-overlay', 'preferences-overlay'].some(
+        (id) => {
+            const el = document.getElementById(id);
+            return !!el && !el.hidden && getComputedStyle(el).display !== 'none';
+        },
+    );
 }
 
 document.addEventListener('keydown', (e) => {

@@ -215,6 +215,15 @@ const IMPRENSA = {
     prazoConferencia: 2, // turnos para responder à imprensa
     maxNoticias: 20, // notícias guardadas
 };
+// --- HISTÓRIAS (js/historias.js; textos em data/doentes.js): no máximo uma cena por turno ---
+const HISTORIAS = {
+    primeiroTurno: 1, // o primeiro turno do jogo (0) fica livre para aprender
+    probabilidade: 0.6, // hipótese de começar uma história nova num turno sem continuações
+    intervalo: 2, // turnos entre histórias novas
+    repetirApos: 84, // uma história já vista só volta seis semanas depois
+    janela: [60, 480], // minutos do turno em que a cena aparece
+    maxDiario: 40, // decisões guardadas
+};
 // --- CARREIRA DO DIRETOR (js/carreira.js; prémios em data/tutela.js) ---
 // Prestígio 0–100: sobe com objetivos da tutela cumpridos e prémios. Uma boa época traz propostas de hospitais
 // maiores; um despedimento traz propostas de hospitais da mesma dimensão ou menores.

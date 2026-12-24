@@ -160,6 +160,7 @@ function htmlResumoExecutivo(r, hab) {
                 <p><strong>${relNum(e.atendidos)}</strong> doentes tratados · <strong>${relNum(e.chegadas)}</strong> chegadas</p>
                 <small>${e.porAtender ? `${plural(e.porAtender, 'doente passa', 'doentes passam')} para o turno seguinte.` : 'Ninguém ficou por atender.'}${e.custoPorDoente === null ? '' : ` Cada doente custou ${euros(e.custoPorDoente)}.`}</small></div>
         </div>
+        ${htmlHistoriasRelatorio(r.historias)}
         ${htmlDesafiosRelatorio(r.desafios)}
         ${objetivos ? `<p class="rel-epoca">🏛️ Objetivos da época: ${objetivos.filter((o) => o.cumprido).length} de ${objetivos.length} no bom caminho. <small>Contam no fim da época, daqui a ${plural(TUTELA.turnosPorEpoca - state.tutela.turnoNaEpoca, 'turno', 'turnos')}.</small></p>` : ''}
         ${a.parcial ? '<p class="rel-nota">⚠️ Este turno foi carregado a meio: as medições só contam a parte jogada depois.</p>' : ''}

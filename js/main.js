@@ -78,6 +78,7 @@ function iniciarNovoJogo(espaco = pedirEspacoParaNovoJogo()) {
     state.directorName = document.getElementById('input-director-name').value || 'Dr. Sousa Martins';
     escolherHospital(document.getElementById('select-hospital').value);
     const modo = document.getElementById('select-modo').value;
+    state.historias = historiasVazio(Math.floor(aleatorio() * 2 ** 31)); // histórias diferentes em cada jogo
     if (CENARIOS[modo]) iniciarCenario(modo);
     document.getElementById('main-menu-overlay').style.display = 'none';
     esquecerIndicadores();
@@ -132,6 +133,7 @@ const JANELAS = [
     ['help-overlay', () => fecharAjuda()],
     ['preferences-overlay', () => fecharPreferencias()],
     ['ficha-overlay', () => fecharFicha()],
+    ['historia-overlay', () => fecharHistoria()],
     ['relatorio-overlay', () => fecharRelatorio()],
     // Sem jogo começado não há para onde voltar
     ['main-menu-overlay', () => !document.getElementById('btn-voltar-jogo').hidden && fecharMenuInicial()],

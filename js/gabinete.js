@@ -25,10 +25,21 @@ function aplicarEfeitos(efeitos, origem) {
     if (!efeitos) return;
     if (efeitos.budget) state.budget += efeitos.budget;
     if (efeitos.reputation) state.reputation = Math.min(100, Math.max(0, state.reputation + efeitos.reputation));
+    if (efeitos.confianca && state.tutela) state.tutela.confianca = Math.min(100, Math.max(0, state.tutela.confianca + efeitos.confianca));
+    if (efeitos.moral) state.staff.forEach((p) => mudarMoral(p, efeitos.moral));
     if (typeof efeitos.farmacia === 'number') state.upgrades.pharmaStock = efeitos.farmacia;
     for (const m of efeitos.modificadores || []) {
         state.modificadores.push({ ...m, origem });
     }
+}
+
+// Título do que deu origem a um efeito temporário, para o ecrã ('' se não se souber)
+function nomeOrigem(origem) {
+    if (origem === 'liga') return 'Resultado do mês na Liga SNS';
+    if (origem === 'imprensa') return 'Notícia na imprensa';
+    if (origem === 'cenario') return `Cenário: ${CENARIOS[state.cenario?.id]?.nome || ''}`;
+    if (origem?.startsWith('historia:')) return definicaoHistoria(origem.slice(9))?.nome || '';
+    return definicaoAssunto(origem)?.titulo || '';
 }
 
 const NOME_MODIFICADOR = {
@@ -45,6 +56,8 @@ function descreverEfeitos(efeitos) {
     const partes = [];
     if (efeitos.budget) partes.push(`${efeitos.budget > 0 ? '+' : '−'}€${Math.abs(efeitos.budget).toLocaleString('pt-PT')}`);
     if (efeitos.reputation) partes.push(`reputação ${efeitos.reputation > 0 ? '+' : '−'}${Math.abs(efeitos.reputation)}`);
+    if (efeitos.confianca) partes.push(`confiança da tutela ${efeitos.confianca > 0 ? '+' : '−'}${Math.abs(efeitos.confianca)}`);
+    if (efeitos.moral) partes.push(`moral da equipa ${efeitos.moral > 0 ? '+' : '−'}${Math.abs(efeitos.moral)}`);
     if (typeof efeitos.farmacia === 'number') partes.push(`farmácia a ${efeitos.farmacia}%`);
     for (const m of efeitos.modificadores || []) {
         const pct = Math.round((m.valor - 1) * 100);
