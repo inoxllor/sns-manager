@@ -227,9 +227,16 @@ const PERFIS = {
                 salas.every((s) => /\p{L}{3}/u.test(s)),
                 'há salas só identificadas pela cor.',
             );
+            // Um alerta de cada gravidade, provocado: num turno calmo a lista pode estar vazia
+            await page.evaluate(() => {
+                state.upgrades.pharmaStock = 30;
+                state.rooms.verde.current = state.rooms.verde.max;
+                state.rooms.reanima.current = state.rooms.reanima.max;
+                atualizarUI();
+            });
             const niveis = await page.locator('#ops-alertas .alerta-nivel').allInnerTexts();
             verificar(
-                niveis.length > 0 && niveis.every((n) => /Aviso|Grave|Crítico/i.test(n)),
+                niveis.length >= 3 && niveis.every((n) => /Aviso|Grave|Crítico/i.test(n)),
                 'a gravidade dos alertas só se vê pela cor.',
             );
             await acabarTurno(page);
@@ -295,6 +302,23 @@ const PERFIS = {
                 await page.keyboard.press('Escape');
                 verificar(!(await page.locator(`#${id}`).isVisible()), `o Escape não fechou ${id}.`);
             }
+            // Coluna principal mais alta do que a lateral: os objetivos não podem ficar presos por baixo do registo fixo
+            const objetivo = await page.evaluate(() => {
+                switchTab('simulacao');
+                const principal = document.querySelector('.ops-main');
+                principal.style.minHeight = '3000px';
+                scrollTo(0, 900);
+                document.querySelector('#objetivo-turno button').focus();
+                return new Promise((ok) => {
+                    requestAnimationFrame(() => {
+                        const r = document.activeElement.getBoundingClientRect();
+                        const fundo = document.querySelector('.turno-registo-sticky').getBoundingClientRect().bottom;
+                        principal.style.minHeight = '';
+                        ok({ topo: r.top, fundo });
+                    });
+                });
+            });
+            verificar(objetivo.topo >= objetivo.fundo, `objetivo do turno por baixo do registo: ${JSON.stringify(objetivo)}`);
             for (const area of AREAS) {
                 await page.evaluate((id) => {
                     switchTab(id);
