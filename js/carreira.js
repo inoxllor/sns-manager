@@ -124,6 +124,7 @@ function mudarDeHospital(id) {
         presetsEscala: state.presetsEscala,
         tarefeirosAuto: state.tarefeirosAuto,
         carreira,
+        calendario: { mesInicial: mesDoTurno() }, // o ano continua no hospital novo
         // Não se repetem no hospital novo as histórias que o diretor já conhece
         historias: { ...historiasVazio(state.historias.semente), vistas: historiasJaVistas() },
         pessoaSeq: state.pessoaSeq,

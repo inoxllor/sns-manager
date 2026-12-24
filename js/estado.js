@@ -105,4 +105,6 @@ const state = {
     carreira: null,
     // Histórias de doentes (js/historias.js): cena ativa, cenas marcadas e diário
     historias: null,
+    // Calendário português (js/calendario.js): mês do ano em que o jogo começou
+    calendario: null,
 };

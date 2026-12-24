@@ -318,3 +318,11 @@ Lista curta para não voltar a discutir. Acrescentar uma linha por decisão nova
   da tutela e modificadores temporários. Os sorteios têm semente própria, gravada no jogo, e não gastam `aleatorio()`. Os
   cenários não têm histórias, para todos jogarem o mesmo. Equilíbrio (10 sementes × 56 turnos): sem gestão −€1 625 → −€1 464
   por turno e 1,06 → 0,99 mortes; a contratar até 28 pessoas +€2 072 → +€2 205 e 0,22 mortes nos dois.
+
+- 2026-12-24: Calendário português (ideia 2). Cada mês da Liga (14 turnos, uma semana de segunda a domingo) é um mês do ano; um
+  jogo novo começa em março, mês calmo, e mudar de hospital não volta ao início do ano. As épocas de `data/calendario.js`
+  mudam a afluência, a mistura de prioridades na triagem e as camas, conforme a zona do hospital (litoral, cidade, interior).
+  É tudo fixo e avisado com antecedência no cartão Próximas horas: a surpresa fica para as histórias, o calendário
+  recompensa quem prepara a escala. Há épocas calmas para compensar as cheias. Não gasta `aleatorio()` e não conta nos
+  cenários. Equilíbrio (32 sementes × 56 turnos): sem gestão −€1 627 → −€1 709 por turno e 1,01 → 1,03 mortes; a contratar
+  até 28 pessoas +€2 107 → +€1 896 e 0,25 → 0,27 mortes.

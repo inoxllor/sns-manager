@@ -152,6 +152,8 @@ const AFLUENCIA = {
     // A reputação atrai ou afasta doentes: fator = 1 + (reputação - centro) × porPonto, limitado a [min, max]
     reputacao: { centro: 90, porPonto: 0.006, min: 0.8, max: 1.1 },
     inicioTurnoDia: 8, // turnos pares começam às 08:00, ímpares às 20:00
+    // Parte de cada prioridade de Manchester na triagem (o calendário muda-as em certas épocas)
+    prioridades: { reanima: 0.08, laranja: 0.2, amarelo: 0.37, verde: 0.35 },
     // Multiplicador por hora (0h a 23h): picos de manhã e ao fim do dia, noite calma
     porHora: [0.5, 0.4, 0.35, 0.3, 0.3, 0.35, 0.5, 0.8, 1.2, 1.45, 1.5, 1.4, 1.2, 1.1, 1.1, 1.2, 1.3, 1.4, 1.4, 1.3, 1.1, 0.9, 0.75, 0.6],
 };
@@ -214,6 +216,10 @@ const IMPRENSA = {
     },
     prazoConferencia: 2, // turnos para responder à imprensa
     maxNoticias: 20, // notícias guardadas
+};
+// --- CALENDÁRIO (js/calendario.js; épocas em data/calendario.js) ---
+const CALENDARIO = {
+    mesInicial: 2, // um jogo novo começa em março, mês calmo (0 = janeiro)
 };
 // --- HISTÓRIAS (js/historias.js; textos em data/doentes.js): no máximo uma cena por turno ---
 const HISTORIAS = {

@@ -82,6 +82,7 @@ function aplicarCompatibilidade(s) {
     if (typeof s.turno.externos !== 'number') s.turno.externos = 0;
     if (!s.internato) s.internato = internatoVazio();
     if (!s.imprensa) s.imprensa = imprensaVazia();
+    if (typeof s.calendario?.mesInicial !== 'number') s.calendario = calendarioVazio();
     s.historias = { ...historiasVazio(s.turnCount || 1), ...(s.historias && typeof s.historias === 'object' ? s.historias : {}) };
     if (!s.carreira) s.carreira = carreiraVazia(s);
     if (!Array.isArray(s.historico)) s.historico = [];

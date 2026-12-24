@@ -147,6 +147,9 @@
                 <h3>💶 Economia</h3>
                 <p>No fecho de cada turno entram financiamento base, receitas por altas e internamentos e eventuais bónus de reputação. São pagos salários e custos operacionais; a reputação baixa e os eventos adversos podem trazer penalizações. Gere a tesouraria para manter o hospital sustentável.</p>
 
+                <h3>📅 Calendário</h3>
+                <p>Cada mês do jogo são 14 turnos: uma semana, de segunda a domingo. Um jogo novo começa em março. Santos Populares, agosto, vagas de frio, Natal e outras datas mudam o número de doentes e o tipo de casos, e o efeito depende de o hospital ser do litoral, de uma grande cidade ou do interior. O cartão Próximas horas avisa com antecedência. Nos cenários não há calendário.</p>
+
                 <h3>📖 Doentes com história</h3>
                 <p>A partir do segundo turno, alguns doentes têm nome e pedem uma decisão tua. O jogo para e mostra o que já sabes de cada opção; o resto só se descobre depois. Muitas histórias continuam turnos mais tarde, conforme o que escolheste. Podes fechar a janela e decidir até ao fim do turno; sem decisão, aplica-se a opção marcada. O Gabinete guarda as histórias passadas. Nos cenários não há histórias.</p>
 
@@ -283,7 +286,7 @@
             <div class="clock-block">
                 <div class="clock-row">
                     <span id="t-val" class="clock-time">00:00 / 12:00</span>
-                    <span class="clock-label"><span id="turno-icone" aria-hidden="true">☀️</span> Turno de <span id="turno-tipo">dia</span></span>
+                    <span class="clock-label"><span id="turno-icone" aria-hidden="true">☀️</span> Turno de <span id="turno-tipo">dia</span><span id="data-jogo" class="data-jogo"></span></span>
                 </div>
                 <span id="turno-estado" class="turno-estado" role="status" data-fase="parado">Turno parado</span>
                 <div id="cenario-badge" class="cenario-badge" hidden></div>
@@ -491,8 +494,9 @@ var(--border-highlight); border-radius:10px; padding:15px; display:flex; flex-di
                     <div id="objetivo-turno"></div>
                 </section>
                 <section class="card turno-card">
-                    <div class="card-header"><span>Próximas horas</span></div>
+                    <div class="card-header"><span>Próximas horas</span><span id="data-cartao" class="liga-regra"></span></div>
                     <p id="previsao-turno" class="previsao-turno"></p>
+                    <ul id="calendario-turno" class="calendario-turno" aria-label="Datas especiais"></ul>
                     <label class="check-label">
                         <input type="checkbox" id="chk-auto-fluxo" onchange="setAutoFluxo(this.checked)">
                         Abrir o mapa tático ao iniciar o turno
@@ -770,6 +774,7 @@ var(--border-highlight); border-radius:10px; padding:15px; display:flex; flex-di
 <script src="data/desafios.js"></script>
 <script src="data/imprensa.js"></script>
 <script src="data/doentes.js"></script>
+<script src="data/calendario.js"></script>
 <script src="js/config.js"></script>
 <script src="js/estado.js"></script>
 <script src="js/rng.js"></script>
@@ -787,6 +792,7 @@ var(--border-highlight); border-radius:10px; padding:15px; display:flex; flex-di
 <script src="js/tutela.js"></script>
 <script src="js/imprensa.js"></script>
 <script src="js/historias.js"></script>
+<script src="js/calendario.js"></script>
 <script src="js/carreira.js"></script>
 <script src="js/alertas.js"></script>
 <script src="js/relatorio.js"></script>

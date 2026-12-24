@@ -8,7 +8,19 @@ const path = require('node:path');
 const fs = require('node:fs');
 const assert = require('node:assert/strict');
 
-const PERCURSOS = ['mapa', 'turno', 'mobile', 'alertas', 'relatorio', 'objetivos', 'perfis', 'polimento', 'gravacoes', 'historias'];
+const PERCURSOS = [
+    'mapa',
+    'turno',
+    'mobile',
+    'alertas',
+    'relatorio',
+    'objetivos',
+    'perfis',
+    'polimento',
+    'gravacoes',
+    'historias',
+    'calendario',
+];
 
 let chromium;
 try {
