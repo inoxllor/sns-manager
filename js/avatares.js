@@ -318,14 +318,31 @@ function inicializarPickerAvatares() {
     const picker = document.getElementById('avatar-picker');
     picker.innerHTML = '';
     for (let i = 0; i < NUM_AVATARES; i++) {
-        const div = document.createElement('div');
-        div.className = `avatar-option ${i === state.selectedAvatar ? 'selected' : ''}`;
-        div.innerHTML = gerarPixelAvatarSVG(i);
-        div.onclick = () => {
-            document.querySelectorAll('.avatar-option').forEach((el) => el.classList.remove('selected'));
-            div.classList.add('selected');
-            state.selectedAvatar = i;
-        };
-        picker.appendChild(div);
+        const botao = document.createElement('button');
+        botao.type = 'button';
+        botao.className = 'avatar-option';
+        botao.setAttribute('role', 'radio');
+        botao.setAttribute('aria-label', `Avatar ${i + 1}`);
+        botao.innerHTML = gerarPixelAvatarSVG(i);
+        botao.onclick = () => escolherAvatar(i);
+        picker.appendChild(botao);
     }
+    escolherAvatar(state.selectedAvatar);
+    picker.onkeydown = (e) => {
+        const passo = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[e.key];
+        if (!passo) return;
+        e.preventDefault();
+        escolherAvatar((state.selectedAvatar + passo + NUM_AVATARES) % NUM_AVATARES);
+        picker.children[state.selectedAvatar].focus();
+    };
+}
+
+// O Tab para só no avatar escolhido; as setas mudam a escolha (padrão dos grupos de opções)
+function escolherAvatar(i) {
+    state.selectedAvatar = i;
+    [...document.getElementById('avatar-picker').children].forEach((el, n) => {
+        el.classList.toggle('selected', n === i);
+        el.setAttribute('aria-checked', String(n === i));
+        el.tabIndex = n === i ? 0 : -1;
+    });
 }

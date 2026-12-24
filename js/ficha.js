@@ -114,6 +114,7 @@ function fecharFicha() {
     fichaAbertaId = null;
     document.getElementById('ficha-overlay').hidden = true;
     retomarDaJanela();
+    devolverFoco();
 }
 
 function formarUI(id, nome) {

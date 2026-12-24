@@ -110,15 +110,15 @@ function concluirTurno() {
     // --- RELATÓRIO FINANCEIRO NA CONSOLA ---
     logConsole(`🏁 Turno ${state.turnCount} concluído. ${state.turno.altas} altas · ${state.turno.internados} internamentos.`, 'warn');
     logConsole(
-        `   💶 Receita SNS: €${r.receitaTotal.toLocaleString()} (base €${r.receitaBase.toLocaleString()} + altas €${r.receitaAltas.toLocaleString()} + intern. €${r.receitaInt.toLocaleString()} + reputação €${r.bonusRep.toLocaleString()})`,
+        `   💶 Receita SNS: €${r.receitaTotal.toLocaleString('pt-PT')} (base €${r.receitaBase.toLocaleString('pt-PT')} + altas €${r.receitaAltas.toLocaleString('pt-PT')} + intern. €${r.receitaInt.toLocaleString('pt-PT')} + reputação €${r.bonusRep.toLocaleString('pt-PT')})`,
         'success',
     );
     logConsole(
-        `   💸 Custos: €${r.custosTotal.toLocaleString()} (salários €${r.totalSalarios.toLocaleString()} + funcionamento €${r.custoFuncionamento.toLocaleString()}${r.penalRep ? ' + penal. reputação €' + r.penalRep.toLocaleString() : ''}${r.multas ? ' + multas €' + r.multas.toLocaleString() : ''}${r.custoEventos ? ` + eventos adversos €${r.custoEventos.toLocaleString()}` : ''}${r.custoEsperaCama ? ` + espera por cama €${r.custoEsperaCama.toLocaleString()}` : ''})`,
+        `   💸 Custos: €${r.custosTotal.toLocaleString('pt-PT')} (salários €${r.totalSalarios.toLocaleString('pt-PT')} + funcionamento €${r.custoFuncionamento.toLocaleString('pt-PT')}${r.penalRep ? ' + penal. reputação €' + r.penalRep.toLocaleString('pt-PT') : ''}${r.multas ? ' + multas €' + r.multas.toLocaleString('pt-PT') : ''}${r.custoEventos ? ` + eventos adversos €${r.custoEventos.toLocaleString('pt-PT')}` : ''}${r.custoEsperaCama ? ` + espera por cama €${r.custoEsperaCama.toLocaleString('pt-PT')}` : ''})`,
         'alert',
     );
     logConsole(
-        `   ${r.saldoTurno >= 0 ? '📈' : '📉'} Saldo do turno: €${r.saldoTurno.toLocaleString()} · Tesouraria: €${state.budget.toLocaleString()}`,
+        `   ${r.saldoTurno >= 0 ? '📈' : '📉'} Saldo do turno: €${r.saldoTurno.toLocaleString('pt-PT')} · Tesouraria: €${state.budget.toLocaleString('pt-PT')}`,
         r.saldoTurno >= 0 ? 'success' : 'alert',
     );
 
@@ -127,10 +127,11 @@ function concluirTurno() {
         `   ⏱️ Tempos médios: entrada ${fmt(r.tempos.triagem)} · 🔴 ${fmt(r.tempos.reanima)} · 🟠 ${fmt(r.tempos.laranja)} · 🟡 ${fmt(r.tempos.amarelo)} · 🟢 ${fmt(r.tempos.verde)}`,
         '',
     );
-    if (r.eventosAdversos) logConsole(`   ⚠️ ${r.eventosAdversos} evento(s) adverso(s) · custo €${r.custoEventos.toLocaleString()}`, 'warn');
+    if (r.eventosAdversos)
+        logConsole(`   ⚠️ ${r.eventosAdversos} evento(s) adverso(s) · custo €${r.custoEventos.toLocaleString('pt-PT')}`, 'warn');
     logConsole('   😴 A equipa descansou entre turnos.', 'success');
     logConsole(
-        `   🗓️ Escala: ${r.deServico} de serviço${r.horasExtra ? ` · horas extra €${r.horasExtra.toLocaleString()}` : ''}${r.custoTarefeiros ? ` · tarefeiros €${r.custoTarefeiros.toLocaleString()}` : ''} · funcionamento €${r.custoFuncionamento.toLocaleString()}${r.baixasNovas ? ` · ${r.baixasNovas} baixa(s) nova(s)` : ''}`,
+        `   🗓️ Escala: ${r.deServico} de serviço${r.horasExtra ? ` · horas extra €${r.horasExtra.toLocaleString('pt-PT')}` : ''}${r.custoTarefeiros ? ` · tarefeiros €${r.custoTarefeiros.toLocaleString('pt-PT')}` : ''} · funcionamento €${r.custoFuncionamento.toLocaleString('pt-PT')}${r.baixasNovas ? ` · ${r.baixasNovas} baixa(s) nova(s)` : ''}`,
         r.baixasNovas ? 'warn' : '',
     );
     if (r.liga) {
@@ -158,7 +159,7 @@ function concluirTurno() {
     if (r.assuntosNovos) logConsole(`   📨 ${r.assuntosNovos} assunto(s) novo(s) no Gabinete.`, 'warn');
     if (salvarJogo(true)) logConsole('   💾 Jogo gravado automaticamente.', '');
 
-    mostrarToast(`🏁 Turno finalizado · Saldo ${r.saldoTurno >= 0 ? '+' : ''}€${r.saldoTurno.toLocaleString()}`);
+    mostrarToast(`🏁 Turno finalizado · Saldo ${r.saldoTurno >= 0 ? '+' : ''}€${r.saldoTurno.toLocaleString('pt-PT')}`);
     motivoPausa = null;
     sincronizarControlosTurno();
     atualizarUI();

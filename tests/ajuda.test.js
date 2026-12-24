@@ -41,7 +41,7 @@ test('a ajuda é um diálogo acessível e tem navegação por secções', () => 
 });
 
 test('a ajuda gere Escape, foco por teclado e restaura o foco ao fechar', () => {
-    assert.match(main, /function gerirTecladoAjuda\(evento\)/);
+    assert.match(main, /function gerirTecladoJanela\(evento\)/);
     assert.match(main, /evento\.key === 'Escape'/);
     assert.match(main, /evento\.shiftKey/);
     assert.match(main, /elementoAntesAjuda\.focus\(\)/);

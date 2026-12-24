@@ -67,6 +67,7 @@ function abrirRelatorio() {
 function fecharRelatorio() {
     document.getElementById('relatorio-overlay').hidden = true;
     retomarDaJanela();
+    devolverFoco();
 }
 
 const euros = (v) => `${v < 0 ? '−' : ''}€${Math.abs(Math.round(v)).toLocaleString('pt-PT')}`;

@@ -120,20 +120,44 @@ function fecharAjuda() {
     elementoAntesAjuda = null;
 }
 
-function gerirTecladoAjuda(evento) {
-    const overlay = document.getElementById('help-overlay');
-    if (overlay.style.display !== 'flex') return;
+// Janelas por cima do jogo, da que fica à frente para a de trás, e como cada uma se fecha com Escape
+const JANELAS = [
+    ['help-overlay', () => fecharAjuda()],
+    ['preferences-overlay', () => fecharPreferencias()],
+    ['ficha-overlay', () => fecharFicha()],
+    ['relatorio-overlay', () => fecharRelatorio()],
+    // Sem jogo começado não há para onde voltar
+    ['main-menu-overlay', () => !document.getElementById('btn-voltar-jogo').hidden && fecharMenuInicial()],
+];
+
+// Último elemento com foco fora das janelas: é para lá que o foco volta quando a ficha ou o relatório fecham
+let focoForaDasJanelas = null;
+function lembrarFoco(evento) {
+    if (!evento.target.closest(JANELAS.map(([id]) => `#${id}`).join(','))) focoForaDasJanelas = evento.target;
+}
+function devolverFoco() {
+    const alvo = focoForaDasJanelas?.isConnected && focoForaDasJanelas.getClientRects().length ? focoForaDasJanelas : null;
+    (alvo || document.getElementById('btn-turno')).focus({ preventScroll: true });
+}
+
+// Em qualquer janela: Escape fecha e o Tab dá a volta sem sair para a página de trás
+function gerirTecladoJanela(evento) {
+    const janela = JANELAS.map(([id, fechar]) => ({ overlay: document.getElementById(id), fechar })).find(
+        ({ overlay }) => overlay && !overlay.hidden && getComputedStyle(overlay).display !== 'none',
+    );
+    if (!janela) return;
+    const { overlay, fechar } = janela;
 
     if (evento.key === 'Escape') {
         evento.preventDefault();
-        fecharAjuda();
+        fechar();
         return;
     }
     if (evento.key !== 'Tab') return;
 
     const focaveis = [
         ...overlay.querySelectorAll(
-            'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])',
+            'a[href], summary, button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])',
         ),
     ].filter((elemento) => elemento.getClientRects().length > 0);
     if (!focaveis.length) {
@@ -144,7 +168,10 @@ function gerirTecladoAjuda(evento) {
 
     const primeiro = focaveis[0];
     const ultimo = focaveis[focaveis.length - 1];
-    if (evento.shiftKey && (document.activeElement === primeiro || document.activeElement === overlay)) {
+    if (!overlay.contains(document.activeElement)) {
+        evento.preventDefault();
+        primeiro.focus();
+    } else if (evento.shiftKey && (document.activeElement === primeiro || document.activeElement === overlay)) {
         evento.preventDefault();
         ultimo.focus();
     } else if (!evento.shiftKey && document.activeElement === ultimo) {
@@ -233,11 +260,8 @@ window.onload = () => {
     preencherModosJogo();
     aplicarPreferenciaAutoFluxo();
     prepararFerramentasTeste();
-    document.addEventListener('keydown', gerirTecladoAjuda);
-    document.addEventListener('keydown', (e) => {
-        if (e.key === 'Escape' && !document.getElementById('relatorio-overlay').hidden) fecharRelatorio();
-        if (e.key === 'Escape' && !document.getElementById('ficha-overlay').hidden) fecharFicha();
-    });
+    document.addEventListener('keydown', gerirTecladoJanela);
+    document.addEventListener('focusin', lembrarFoco);
     atualizarUI();
     sincronizarControlosTurno();
 };
