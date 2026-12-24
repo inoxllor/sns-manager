@@ -297,3 +297,7 @@ Lista curta para não voltar a discutir. Acrescentar uma linha por decisão nova
   espaço vazio e só pergunta qual substituir quando os três estão ocupados; a gravação antiga só desaparece quando o jogo novo
   grava pela primeira vez. "Guardar aqui", no menu, copia o jogo aberto para outro espaço e passa a usá-lo. Apagar e
   substituir pedem um segundo toque.
+
+- 2026-12-24: Hospital inicial (pedido do RG). Um jogo novo abre com o Hospital de Vila Franca de Xira já escolhido, em vez de
+  Santarém; continua a poder escolher-se outro no menu. Os jogos gravados mantêm o hospital que tinham, e os muito antigos, que
+  não o guardavam, continuam em Santarém (`HOSPITAL_JOGOS_ANTIGOS`).
