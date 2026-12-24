@@ -78,6 +78,7 @@ function iniciarNovoJogo() {
     if (CENARIOS[modo]) iniciarCenario(modo);
     document.getElementById('main-menu-overlay').style.display = 'none';
     atualizarUI();
+    reiniciarMapa();
     mostrarToast('🚀 Novo Jogo Iniciado com Sucesso!');
     logConsole('🏥 Hospital assumido sob nova Direção Clínica.', 'success');
 }

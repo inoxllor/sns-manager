@@ -139,9 +139,17 @@ function salvarJogo(automatico = false) {
 function carregarJogoSalvo() {
     const saved = localStorage.getItem('sns_manager_save');
     if (saved) {
+        let gravado;
+        try {
+            // Os valores por omissão entram antes de juntar ao state: um campo que falte na gravação
+            // não pode herdar o valor do jogo que está aberto.
+            gravado = aplicarCompatibilidade(JSON.parse(saved));
+        } catch (e) {
+            mostrarToast('⚠️ A gravação está danificada e não pôde ser carregada.');
+            return;
+        }
         if (state.timerId) clearInterval(state.timerId); // evita dois temporizadores ao carregar durante um turno
-        Object.assign(state, JSON.parse(saved));
-        aplicarCompatibilidade(state);
+        Object.assign(state, gravado);
         garantirEscala(); // jogos de antes das escalas semanais
         const retomarTurno = prepararRetomaTurno(state);
         pausaManual = false;
@@ -158,6 +166,10 @@ function carregarJogoSalvo() {
             btnPausa.setAttribute('aria-pressed', 'false');
         }
         atualizarUI();
+        // Redesenha o separador aberto; com um turno em curso, as áreas de gestão dão lugar à urgência
+        const aberto = document.querySelector('.tab-content.active')?.id.replace('tab-', '') || 'simulacao';
+        switchTab(tabBloqueadaDuranteTurno(aberto) ? 'simulacao' : aberto);
+        reiniciarMapa();
         if (retomarTurno) state.timerId = setInterval(tickSimulacao, state.speed);
         sincronizarBotoesTurno();
         mostrarToast('📂 Jogo Carregado com Sucesso!');

@@ -18,6 +18,8 @@ const TEMAS = [
 function mudarTema(tema) {
     if (tema === 'theme-comando' || !TEMAS.includes(tema)) tema = 'theme-noite';
     document.body.className = tema;
+    // Trocar a classe do tema não pode apagar as preferências de acessibilidade (js/preferencias.js)
+    if (typeof aplicarPreferenciasVisuais === 'function') aplicarPreferenciasVisuais();
     state.theme = tema;
     const menu = document.getElementById('select-theme');
     const jogo = document.getElementById('theme-selector-ingame');
@@ -38,7 +40,11 @@ function mudarTema(tema) {
     if (descricao) descricao.textContent = descricoes[tema] || '';
 }
 
-function switchTab(tabId) {
+// Secções que vivem dentro de outro separador: abrir uma abre o separador e desloca até ela.
+const SECCOES_INTEGRADAS = { tactical: 'simulacao', alocacao: 'simulacao', lideranca: 'gabinete' };
+
+function switchTab(pedido) {
+    const tabId = SECCOES_INTEGRADAS[pedido] || pedido;
     if (tabBloqueadaDuranteTurno(tabId)) {
         mostrarToast('⏱️ Esta área de gestão abre entre turnos. Durante o turno, usa o mapa, a alocação e as acções operacionais.');
         return;
@@ -69,6 +75,7 @@ function switchTab(tabId) {
         atualizarSelectsLideranca();
         renderizarEscala();
     }
+    if (tabId !== pedido) document.getElementById(`tab-${pedido}`)?.scrollIntoView({ block: 'start' });
 }
 
 function atualizarDisponibilidadeGestao() {
@@ -295,7 +302,7 @@ function atualizarUI() {
             `⚠️ <strong style="color:var(--accent-rose);">${avisos.length} alerta(s):</strong> ` + avisos.slice(0, 4).join(' · ');
     }
 
-    // Mapa tático animado (se o separador já foi aberto)
+    // Mapa tático animado (constrói a planta se ainda não existir)
     if (typeof sincronizarMapa === 'function') sincronizarMapa();
 }
 
@@ -715,7 +722,7 @@ document.addEventListener('keydown', (event) => {
         (target.isContentEditable || target.closest('input, textarea, select, [contenteditable="true"], [role="textbox"]'))
     )
         return;
-    const tabs = { 1: 'simulacao', 2: 'gabinete', 3: 'alocacao', 4: 'ranking' };
+    const tabs = { 1: 'simulacao', 2: 'gabinete', 3: 'mercado', 4: 'ranking' };
     const tabId = tabs[event.key];
     if (!tabId) return;
     const button = document.querySelector(`.nav-list .tab-btn[onclick="switchTab('${tabId}')"]`);
