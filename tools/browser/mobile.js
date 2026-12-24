@@ -168,6 +168,14 @@ async function percorrer({ browser, url, erros, captura }, [width, height]) {
         if (movel) await letraLegivel(page, `${nome}, ${area}`);
     }
 
+    // Liderança e escalas: segunda vista do Gabinete
+    await tocar('.nav-list .tab-btn[onclick="switchTab(\'gabinete\')"]');
+    await tocar('.vistas-gabinete [data-vista="lideranca"]');
+    verificar(await page.locator('#tab-lideranca').isVisible(), `${nome}: a escala não abriu no Gabinete.`);
+    await semOverflow(page, `${nome}, escala`);
+    if (movel) await alvosPequenos(page, `${nome}, escala`);
+    if (movel) await letraLegivel(page, `${nome}, escala`);
+
     // Folha "Mais": gravar, e carregar depois de reabrir a página
     if (movel) {
         verificar(!(await page.locator('.sidebar-footer').isVisible()), `${nome}: a folha Mais devia começar fechada.`);

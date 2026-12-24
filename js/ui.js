@@ -93,12 +93,29 @@ function switchTab(pedido) {
         renderizarConquistas(); // js/conquistas-ui.js
     }
     if (tabId === 'gabinete') {
+        mudarVistaGabinete(pedido === 'lideranca' ? 'lideranca' : 'decisoes');
         renderizarGabinete();
         atualizarSelectsLideranca();
         renderizarEscala();
     }
     if (VISTA_DA_SECCAO[pedido]) mudarVistaUrgencia(VISTA_DA_SECCAO[pedido]);
-    if (tabId !== pedido) document.getElementById(`tab-${pedido}`)?.scrollIntoView({ block: 'start' });
+    if (tabId === 'gabinete' && tabId !== pedido) window.scrollTo({ top: 0 });
+    else if (tabId !== pedido) document.getElementById(`tab-${pedido}`)?.scrollIntoView({ block: 'start' });
+}
+
+// Vistas do Gabinete: numa só página, a escala ficava por baixo de todos os outros cartões
+function mudarVistaGabinete(vista) {
+    document.getElementById('tab-gabinete').dataset.vista = vista;
+    document.querySelectorAll('.vistas-gabinete button').forEach((b) => {
+        const ativa = b.dataset.vista === vista;
+        b.classList.toggle('active', ativa);
+        b.setAttribute('aria-pressed', String(ativa));
+    });
+}
+
+function abrirVistaGabinete(vista) {
+    mudarVistaGabinete(vista);
+    window.scrollTo({ top: 0 });
 }
 
 function atualizarDisponibilidadeGestao() {

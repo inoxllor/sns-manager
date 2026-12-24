@@ -168,6 +168,7 @@ const PERFIS = {
                 fecharRelatorio();
                 switchTab('gabinete');
             });
+            await page.getByRole('button', { name: 'Liderança e escalas' }).click();
             await page.getByRole('button', { name: 'Gerar escala completa' }).click();
             verificar((await page.locator('#escala-tabela tr').count()) > 0, 'a escala está vazia.');
             await page.evaluate(() => abrirFicha(state.staff[0].id));
@@ -258,14 +259,14 @@ const PERFIS = {
                 fecharRelatorio();
                 definirTamanhoLetra(140);
             });
-            for (const area of AREAS) {
+            for (const area of [...AREAS, 'lideranca']) {
                 await page.evaluate((id) => switchTab(id), area);
                 await semTransbordo(page, `texto a 140% em ${area}`);
             }
             const temas = await page.locator('#theme-selector-ingame option').evaluateAll((o) => o.map((x) => x.value));
             for (const tema of temas) {
                 await page.evaluate((t) => mudarTema(t), tema);
-                for (const area of AREAS) {
+                for (const area of [...AREAS, 'lideranca']) {
                     await page.evaluate((id) => switchTab(id), area);
                     assert.deepEqual(await page.evaluate(textosSemContraste), [], `contraste baixo em ${tema}, ${area}`);
                 }

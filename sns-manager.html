@@ -249,12 +249,6 @@
             </button>
         </div>
 
-        <div class="nav-secondary" aria-label="Vistas do Gabinete do Diretor">
-            <div class="nav-secondary-group"><span class="nav-secondary-label">Gabinete do Diretor</span>
-                <button class="tab-btn nav-secondary-btn" type="button" onclick="switchTab('lideranca')" aria-label="Ir para Liderança e escalas, no Gabinete do Diretor">🗓️ Liderança e escalas</button>
-            </div>
-        </div>
-
         <div class="sidebar-footer" id="folha-mais">
             <button class="btn-secondary preferences-open" type="button" onclick="abrirPreferencias()" aria-haspopup="dialog">⚙️ Preferências</button>
             <button id="btn-som" class="btn-secondary" type="button" onclick="alternarSom()" aria-pressed="true">🔊 Som ligado</button>
@@ -544,7 +538,11 @@ var(--border-highlight); border-radius:10px; padding:15px; display:flex; flex-di
                 <div style="font-size:0.8rem; font-weight:800; color:var(--accent-cyan); text-transform:uppercase; margin-top:6px;">📦 Inventário & Alocação</div>
                 <div style="display:flex; flex-direction:column; gap:8px;" id="equip-inventory"></div>
             </div>
-        </div></div></section></div><div id="tab-gabinete" class="tab-content">
+        </div></div></section></div><div id="tab-gabinete" class="tab-content" data-vista="decisoes">
+        <div class="vistas-gabinete" role="group" aria-label="Vistas do Gabinete">
+            <button type="button" class="active" data-vista="decisoes" aria-pressed="true" onclick="abrirVistaGabinete('decisoes')">Decisões e objetivos</button>
+            <button type="button" data-vista="lideranca" aria-pressed="false" onclick="abrirVistaGabinete('lideranca')">Liderança e escalas</button>
+        </div>
         <section class="card director-overview" aria-labelledby="director-overview-title">
             <div class="card-header"><span id="director-overview-title">Visão global do Diretor</span></div>
             <div class="director-overview-grid">
