@@ -1961,19 +1961,6 @@ body.theme-retro .ed-room .ed-room-label::before {
 .turno-estado[data-fase="pausa"]::before { content: '❚❚'; }
 
 
-/* Controlos Play/Pausa no cabeçalho: Play fica sempre imediatamente antes de Pausa. */
-.speed-btn.play-btn:not(:disabled) {
-    background: var(--btn-primary-bg);
-    color: var(--btn-primary-fg);
-}
-.speed-btn.play-btn:disabled {
-    opacity: .45;
-    cursor: not-allowed;
-}
-.speed-btn:disabled {
-    opacity: .45;
-    cursor: not-allowed;
-}
 
 /* --- CARREIRA DO DIRETOR (js/carreira-ui.js) --- */
 .carreira-titulo { font-size: 0.85rem; margin: 10px 0 4px; color: var(--text-muted); }
