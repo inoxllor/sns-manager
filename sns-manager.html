@@ -195,7 +195,7 @@
 
         <div class="nav-list" aria-label="Áreas principais">
             <button class="tab-btn active" type="button" onclick="switchTab('simulacao')" aria-label="Abrir Urgência ao vivo">
-                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h4l3-8 4 16 3-8h4"/></svg><span class="nav-longo">Urgência ao vivo</span><span class="nav-curto" aria-hidden="true">Urgência</span>
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h4l3-8 4 16 3-8h4"/></svg><span class="nav-longo">Urgência ao vivo</span><span class="nav-curto" aria-hidden="true">Urgência</span> <span id="nav-alertas-n" class="alert-count" title="Alertas graves e críticos" hidden>0</span>
             </button>
             <button class="tab-btn" type="button" onclick="switchTab('gabinete')" aria-label="Abrir Gabinete do Diretor">
                 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h18v12H3zM3 7l9 7 9-7"/></svg><span class="nav-longo">Gabinete do Diretor</span><span class="nav-curto" aria-hidden="true">Gabinete</span> <span id="gabinete-n" class="alert-count">0</span>
@@ -284,7 +284,7 @@
         </header>
 
         <!-- Gargalo dominante (gargaloDominante em js/regras.js): sempre visível, abre o mapa tático -->
-        <button id="gargalo-bar" class="gargalo-bar" onclick="switchTab('tactical')" title="Recurso que mais limita a urgência agora. Abre o mapa tático.">
+        <button id="gargalo-bar" class="gargalo-bar" onclick="abrirGargalo()" title="Recurso que mais limita a urgência agora. Abre a sala no mapa.">
             <span class="gargalo-label">Gargalo</span><span id="gargalo-texto">—</span>
         </button>
 
@@ -297,7 +297,7 @@
     <!-- TAB 1: URGÊNCIA AO VIVO -->
     <div id="tab-simulacao" class="tab-content active" data-vista="resumo">
         <div class="vistas-urgencia" role="group" aria-label="Vistas da urgência">
-            <button type="button" class="active" data-vista="resumo" aria-pressed="true" onclick="abrirVistaUrgencia('resumo')">Resumo</button>
+            <button type="button" class="active" data-vista="resumo" aria-pressed="true" onclick="abrirVistaUrgencia('resumo')">Resumo <span id="vista-alertas-n" class="alert-count" hidden>0</span></button>
             <button type="button" data-vista="mapa" aria-pressed="false" onclick="abrirVistaUrgencia('mapa')">Mapa</button>
             <button type="button" data-vista="equipa" aria-pressed="false" onclick="abrirVistaUrgencia('equipa')">Equipa</button>
             <button type="button" data-vista="recursos" aria-pressed="false" onclick="abrirVistaUrgencia('recursos')">Recursos</button>
@@ -764,10 +764,12 @@ var(--border-highlight); border-radius:10px; padding:15px; display:flex; flex-di
 <script src="js/tutela.js"></script>
 <script src="js/imprensa.js"></script>
 <script src="js/carreira.js"></script>
+<script src="js/alertas.js"></script>
 <script src="js/simulacao.js"></script>
 <script src="js/persistencia.js"></script>
 <script src="js/avatares.js"></script>
 <script src="js/ui.js"></script>
+<script src="js/alertas-ui.js"></script>
 <script src="js/graficos.js"></script>
 <script src="js/gestao.js"></script>
 <script src="js/ficha.js"></script>

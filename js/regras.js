@@ -317,6 +317,11 @@ function faseDoTurno(s = state) {
     return s.shiftMinutes >= s.shiftDuration ? 'prorrogacao' : 'curso';
 }
 
+// Doentes por triar a partir dos quais a fila é um problema grave (dois passos de triagem, no mínimo 8)
+function limiarFilaTriagem() {
+    return Math.max(8, capacidadeTriagem() * 2);
+}
+
 function diagnosticoPausaInteligente() {
     const reanimacao = state.rooms.reanima;
     if (reanimacao.current >= reanimacao.max && reanimacao.max > 0) {
@@ -327,7 +332,7 @@ function diagnosticoPausaInteligente() {
         };
     }
     const filaTriagem = state.flow.admissao + state.flow.triagem;
-    const limiarTriagem = Math.max(8, capacidadeTriagem() * 2);
+    const limiarTriagem = limiarFilaTriagem();
     if (filaTriagem >= limiarTriagem) {
         return {
             zona: 'triagem',

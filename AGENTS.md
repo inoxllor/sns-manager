@@ -30,6 +30,7 @@ Este ficheiro é a regra comum para Claude, Copilot, OpenCode, Codex, Jules e An
 | `js/simulacao.js` | motor sem DOM: `prepararTurno`, `passoSimulacao`, `processarEntradaDoentes`, `processarAtendimento`, `processarFadiga`, `eventosAleatorios`, `fecharTurno`, `simularTurnoCompleto` |
 | `js/persistencia.js` | `salvarJogo`, `carregarJogoSalvo`, `aplicarCompatibilidade`, preferências |
 | `js/turno.js` | temporizador do browser: `iniciarTurno`, `tickSimulacao`, `concluirTurno` |
+| `js/alertas.js` | motor dos alertas com ação: `alertasOperacionais()`, `alertasPorNotificar()` (`ALERTAS` em config); ecrã em `js/alertas-ui.js` |
 | `js/avatares.js` | avatares em pixel art (traços por hash do índice, roupa por papel) |
 | `js/ui.js` | `atualizarUI`, `switchTab`, `logConsole`, `mostrarToast`, ranking |
 | `js/ficha.js` | ficha do profissional (janela): atributos, evolução, formação, moral e pedidos; cartões do mercado (observar, negociar) |

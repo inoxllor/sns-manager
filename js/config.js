@@ -415,6 +415,17 @@ const OPERACAO = {
     camaAviso: 0.25, // um quarto ou mais das macas da sala com doentes à espera de cama: aviso
 };
 
+// Alertas com ação (js/alertas.js). A fila da triagem mede-se face ao limiar da pausa inteligente.
+const ALERTAS = {
+    triagemAviso: 0.75, // a 75% do limiar: aviso; no limiar: grave
+    triagemCritica: 2, // ao dobro do limiar: crítico
+    mcdtGraveMin: 120, // exame à espera há 2 h ou mais: grave
+    camasGrave: 0.5, // metade das macas da sala com doentes à espera de cama: grave
+    farmaciaAviso: 40, // % de stock
+    cargaParaCeder: 0.5, // um sector com metade da lotação ou menos pode ceder o seu único profissional
+    maxAcoes: 3, // botões por alerta
+};
+
 // --- INTERNAMENTO E BOARDING (processarInternamento em js/simulacao.js) ---
 // Quem fica internado a partir de Laranjas, Amarelos ou Verdes espera por cama na própria sala,
 // a ocupar uma maca, até o internamento libertar uma vaga (a Reanimação segue para a UCI, que tem

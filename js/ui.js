@@ -91,13 +91,25 @@ function atualizarDisponibilidadeGestao() {
     });
 }
 
-function mostrarToast(msg) {
+// acao (opcional): botão da notificação, no formato das ações dos alertas (js/alertas-ui.js)
+function mostrarToast(msg, acao = null) {
     const container = document.getElementById('toast-container');
     const toast = document.createElement('div');
     toast.className = 'toast';
     toast.innerHTML = msg;
+    if (acao) {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'btn-mini';
+        b.textContent = acao.rotulo;
+        b.onclick = () => {
+            toast.remove();
+            executarAcaoAlerta(acao);
+        };
+        toast.appendChild(b);
+    }
     container.appendChild(toast);
-    setTimeout(() => toast.remove(), 4000);
+    setTimeout(() => toast.remove(), acao ? 8000 : 4000);
 }
 
 function logConsole(msg, tipo = '') {
@@ -287,53 +299,20 @@ function atualizarUI() {
 
     // Conselho Clínico da Direção
     const adviceBox = document.getElementById('tactical-advice-box');
-    const avisos = [];
-    Object.keys(SECTORS).forEach((secId) => {
-        if (pessoalDoSector(secId).length === 0) avisos.push(`Sem ${SECTORS[secId].papelReq} em ${secId.toUpperCase()}`);
-    });
-    SALAS.forEach((sala) => {
-        if (state.rooms[sala].max > 0 && state.rooms[sala].current >= state.rooms[sala].max)
-            avisos.push(`${sala.toUpperCase()} em sobrelotação`);
-    });
-    renderizarAlertas(avisos);
+    const alertas = alertasOperacionais();
+    renderizarAlertas(alertas);
     const gargalo = atualizarGargalo();
     atualizarCenarioBadge();
     atualizarPrimeirosPassos();
-    if (!avisos.length) {
-        adviceBox.textContent = `✅ Sem alertas. Recurso mais carregado: ${gargalo}`;
-    } else {
-        adviceBox.innerHTML =
-            `⚠️ <strong style="color:var(--accent-rose);">${avisos.length} alerta(s):</strong> ` + avisos.slice(0, 4).join(' · ');
-    }
+    adviceBox.textContent = alertas.length
+        ? alertas
+              .slice(0, 4)
+              .map((x) => `${NOME_GRAVIDADE[x.gravidade]}: ${x.titulo}. ${x.detalhe}`)
+              .join(' · ')
+        : `✅ Sem alertas. Recurso mais carregado: ${gargalo}`;
 
     // Mapa tático animado (constrói a planta se ainda não existir)
     if (typeof sincronizarMapa === 'function') sincronizarMapa();
-}
-
-// Coluna de alertas do separador Urgência ao vivo
-function renderizarAlertas(avisos) {
-    const lista = document.getElementById('ops-alertas');
-    if (!lista) return;
-    const itens = avisos.map((txt) => ({ txt, classe: 'alert-grave' }));
-    state.staff
-        .filter((p) => p.fatigue > 70)
-        .forEach((p) => {
-            itens.push({ txt: `${p.name} com fadiga a ${Math.round(p.fatigue)}%`, classe: 'alert-grave' });
-        });
-    if (state.upgrades.pharmaStock < 40)
-        itens.push({
-            txt: `Farmácia: stock a ${Math.round(state.upgrades.pharmaStock)}%`,
-            classe: state.upgrades.pharmaStock <= 0 ? 'alert-grave' : '',
-        });
-    if (state.flow.admissao + state.flow.triagem > 15)
-        itens.push({ txt: `${state.flow.admissao + state.flow.triagem} doentes à espera na entrada`, classe: '' });
-
-    const n = document.getElementById('ops-alertas-n');
-    n.textContent = itens.length;
-    n.classList.toggle('has-alerts', itens.length > 0);
-    lista.innerHTML = itens.length
-        ? itens.map((i) => `<li class="${i.classe}">${i.txt}</li>`).join('')
-        : '<li class="alert-ok">Operações estáveis</li>';
 }
 
 // Hora do relógio (HH:MM) no momento atual do turno
@@ -555,6 +534,7 @@ function mostrarRelatorioTurno(r) {
 
 function abrirRelatorio() {
     if (!ultimoRelatorio) return;
+    pausarPorJanela();
     document.getElementById('relatorio-conteudo').innerHTML = htmlRelatorio(ultimoRelatorio, compararComTurnoAnterior());
     document.getElementById('chk-relatorio-auto').checked = relatorioAuto();
     const ov = document.getElementById('relatorio-overlay');
@@ -565,6 +545,7 @@ function abrirRelatorio() {
 
 function fecharRelatorio() {
     document.getElementById('relatorio-overlay').hidden = true;
+    retomarDaJanela();
 }
 
 const euros = (v) => `${v < 0 ? '−' : ''}€${Math.abs(Math.round(v)).toLocaleString('pt-PT')}`;

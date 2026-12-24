@@ -103,6 +103,7 @@ function abrirFicha(id) {
     const p = state.staff.find((s) => s.id === id);
     if (!p || p.tarefeiro) return;
     fichaAbertaId = id;
+    pausarPorJanela();
     document.getElementById('ficha-conteudo').innerHTML = htmlFicha(p);
     const ov = document.getElementById('ficha-overlay');
     ov.hidden = false;
@@ -112,6 +113,7 @@ function abrirFicha(id) {
 function fecharFicha() {
     fichaAbertaId = null;
     document.getElementById('ficha-overlay').hidden = true;
+    retomarDaJanela();
 }
 
 function formarUI(id, nome) {
