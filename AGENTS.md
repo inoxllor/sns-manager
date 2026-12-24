@@ -103,7 +103,7 @@ Regras comuns:
 - **Uma área de cada vez.** Antes de começar, ver os PRs abertos: se um PR aberto já mexe num ficheiro do motor
   ou em `js/mapa.js`, espera-se que entre (ou combina-se no PR) em vez de abrir outro em paralelo.
 - **O CI decide sempre.** Um PR só entra se os testes, o Biome e a simulação passarem, venha de que IA vier.
-- A revisão Gemini corre no último job da CI, com `needs: [testes, browser]` e `always()`: só
+- A revisão Gemini corre no último job da CI, com `needs: [testes, browser]` e `always()` (`testes` é o check obrigatório e junta os jobs `validacoes` e `browser`): só
   começa depois de Node/Biome/simulação e Chromium terminarem, mesmo que algum falhe. Se a CI estiver
   verde, faz a revisão normal do diff; se houver falhas, recebe os resultados e logs para contextualizar
   a revisão. É consultiva e não substitui os gates determinísticos. Confirma que o SHA revisto coincide com o SHA testado. Só aconselha: não é check obrigatório,

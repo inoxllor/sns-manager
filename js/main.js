@@ -61,7 +61,7 @@ function renderizarModoJogo() {
 function iniciarNovoJogo() {
     if (state.turnCount > 0 || state.shiftRunning) {
         // Recomeça do zero, mas guarda as escolhas do menu (avatar, tema) e as preferências
-        clearInterval(state.timerId);
+        pararTemporizador();
         const manter = {
             selectedAvatar: state.selectedAvatar,
             theme: state.theme,
@@ -70,7 +70,7 @@ function iniciarNovoJogo() {
         };
         Object.assign(state, JSON.parse(ESTADO_INICIAL), manter);
         definirSemente(null);
-        document.getElementById('btn-start').disabled = false;
+        motivoPausa = null;
     }
     state.directorName = document.getElementById('input-director-name').value || 'Dr. Henrique Vasconcelos';
     escolherHospital(document.getElementById('select-hospital').value);
@@ -78,13 +78,24 @@ function iniciarNovoJogo() {
     if (CENARIOS[modo]) iniciarCenario(modo);
     document.getElementById('main-menu-overlay').style.display = 'none';
     atualizarUI();
+    sincronizarControlosTurno();
+    switchTab('simulacao'); // desenha também a alocação, que só se atualiza ao abrir o separador
     reiniciarMapa();
     mostrarToast('🚀 Novo Jogo Iniciado com Sucesso!');
     logConsole('🏥 Hospital assumido sob nova Direção Clínica.', 'success');
 }
 
+// Aberto a meio de um jogo, o menu para o turno e deixa voltar sem perder nada.
 function abrirMenuInicial() {
+    pausarPorJanela();
+    document.getElementById('btn-voltar-jogo').hidden = false;
     document.getElementById('main-menu-overlay').style.display = 'flex';
+    document.getElementById('btn-voltar-jogo').focus();
+}
+
+function fecharMenuInicial() {
+    document.getElementById('main-menu-overlay').style.display = 'none';
+    retomarDaJanela();
 }
 
 // --- AJUDA / REGRAS (pausa o jogo enquanto aberta) ---
@@ -95,7 +106,7 @@ function abrirAjuda() {
     if (overlay.style.display === 'flex') return;
     elementoAntesAjuda = document.activeElement;
     overlay.style.display = 'flex';
-    pausarSimulacao();
+    pausarPorJanela();
     const primeiro = overlay.querySelector('button, a[href], input, select, textarea, [tabindex]:not([tabindex="-1"])');
     (primeiro || overlay).focus();
 }
@@ -104,7 +115,7 @@ function fecharAjuda() {
     const overlay = document.getElementById('help-overlay');
     if (overlay.style.display !== 'flex') return;
     overlay.style.display = 'none';
-    if (!pausaManual) retomarSimulacao(); // se o jogador pôs em pausa, continua em pausa
+    retomarDaJanela(); // se já estava em pausa (jogador ou pausa inteligente), continua em pausa
     if (elementoAntesAjuda?.isConnected) elementoAntesAjuda.focus();
     elementoAntesAjuda = null;
 }
@@ -228,4 +239,5 @@ window.onload = () => {
         if (e.key === 'Escape' && !document.getElementById('ficha-overlay').hidden) fecharFicha();
     });
     atualizarUI();
+    sincronizarControlosTurno();
 };

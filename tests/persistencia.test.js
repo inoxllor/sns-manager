@@ -49,7 +49,7 @@ test('o estado gravado tem valor por omissão para todos os campos', () => {
 test('um turno guardado em execução recria o temporizador ao carregar', () => {
     const j = carregarJogo();
     const resultado = j.correr(`(() => {
-        const gravado = { shiftRunning: true, timerId: 123, pausado: true };
+        const gravado = { shiftRunning: true, timerId: 123, pausado: false };
         const retomar = prepararRetomaTurno(gravado);
         return { retomar, timerId: gravado.timerId, pausado: gravado.pausado };
     })()`);

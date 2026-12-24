@@ -45,6 +45,6 @@ test('a ajuda gere Escape, foco por teclado e restaura o foco ao fechar', () => 
     assert.match(main, /evento\.key === 'Escape'/);
     assert.match(main, /evento\.shiftKey/);
     assert.match(main, /elementoAntesAjuda\.focus\(\)/);
-    assert.match(main, /if \(!pausaManual\) retomarSimulacao\(\)/);
+    assert.match(main, /retomarDaJanela\(\)/);
     assert.doesNotThrow(() => new vm.Script(main, { filename: 'js/main.js' }));
 });

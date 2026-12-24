@@ -115,11 +115,12 @@ function aplicarCompatibilidade(s) {
 }
 
 // Identificadores de temporizadores não sobrevivem a um reload do browser.
-// Mantém a indicação de turno em curso para que o temporizador seja recriado.
+// Mantém a indicação de turno em curso para que o temporizador seja recriado; um turno gravado em
+// pausa volta em pausa, para o jogador não encontrar a urgência a correr sozinha.
 function prepararRetomaTurno(s) {
     const retomar = s.shiftRunning === true;
     s.timerId = null;
-    s.pausado = false;
+    s.pausado = retomar && s.pausado === true;
     return retomar;
 }
 
@@ -150,27 +151,20 @@ function carregarJogoSalvo() {
         if (state.timerId) clearInterval(state.timerId); // evita dois temporizadores ao carregar durante um turno
         Object.assign(state, gravado);
         garantirEscala(); // jogos de antes das escalas semanais
-        const retomarTurno = prepararRetomaTurno(state);
-        pausaManual = false;
+        prepararRetomaTurno(state);
+        state.pausaInicio = performance.now();
+        motivoPausa = state.pausado ? 'manual' : null;
         setAutoFluxo(state.autoAbrirFluxo); // sincroniza preferência persistente
         aplicarPreferenciaAutoFluxo(); // atualiza a checkbox no ecrã
         recalcularCapacidades();
         mudarTema(state.theme || 'theme-noite');
         document.getElementById('main-menu-overlay').style.display = 'none';
-        const btnStart = document.getElementById('btn-start');
-        if (btnStart) btnStart.disabled = retomarTurno;
-        const btnPausa = document.getElementById('btn-pausa');
-        if (btnPausa) {
-            btnPausa.classList.remove('active');
-            btnPausa.setAttribute('aria-pressed', 'false');
-        }
         atualizarUI();
         // Redesenha o separador aberto; com um turno em curso, as áreas de gestão dão lugar à urgência
         const aberto = document.querySelector('.tab-content.active')?.id.replace('tab-', '') || 'simulacao';
         switchTab(tabBloqueadaDuranteTurno(aberto) ? 'simulacao' : aberto);
         reiniciarMapa();
-        if (retomarTurno) state.timerId = setInterval(tickSimulacao, state.speed);
-        sincronizarBotoesTurno();
+        arrancarTemporizador();
         mostrarToast('📂 Jogo Carregado com Sucesso!');
     } else {
         mostrarToast('⚠️ Nenhum jogo salvo encontrado!');
