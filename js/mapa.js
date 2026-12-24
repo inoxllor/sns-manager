@@ -96,43 +96,74 @@ function pontoNaZona(z) {
     return { x: _rand(z.x + padX, z.x + z.w - padX), y: _rand(z.y + z.h * 0.3 + 3, z.y + z.h - z.h * 0.16) };
 }
 
-function inicializarMapa() {
-    const map = document.getElementById('ed-map');
-    if (!map) return;
-    if (!mapInit) {
-        map.innerHTML = '';
-        Object.keys(MAP_ZONES).forEach((id) => {
-            const z = MAP_ZONES[id];
-            const room = document.createElement('button');
-            room.type = 'button';
-            room.className = 'ed-room';
-            if (ZONA_SECTOR[id] || id === 'pessoal') {
-                room.addEventListener('click', () => selecionarZona(id));
-                room.addEventListener('dragover', (e) => e.preventDefault());
-                room.addEventListener('drop', (e) => {
-                    e.preventDefault();
-                    largarProfissional(id, e.dataTransfer.getData('text/plain'));
-                });
-            } else room.tabIndex = -1;
-            room.id = 'edroom-' + id;
-            room.style.left = z.x + '%';
-            room.style.top = z.y + '%';
-            room.style.width = z.w + '%';
-            room.style.height = z.h + '%';
-            room.innerHTML = `<span class="ed-room-label ed-room-label-${id}">${z.label}</span><span class="ed-room-count" id="edcount-${id}"></span><span class="ed-room-info" id="edinfo-${id}"></span>`;
-            map.appendChild(room);
+// A planta vive na Urgência ao vivo: só se desenha e anima com esse separador aberto.
+function mapaVisivel() {
+    return !document.hidden && !!document.getElementById('tab-simulacao')?.classList.contains('active');
+}
+
+function criarSala(id) {
+    const z = MAP_ZONES[id];
+    const room = document.createElement('button');
+    room.type = 'button';
+    room.className = 'ed-room';
+    if (ZONA_SECTOR[id] || id === 'pessoal') {
+        room.addEventListener('click', () => selecionarZona(id));
+        room.addEventListener('dragover', (e) => e.preventDefault());
+        room.addEventListener('drop', (e) => {
+            e.preventDefault();
+            largarProfissional(id, e.dataTransfer.getData('text/plain'));
         });
+    } else room.tabIndex = -1;
+    room.id = `edroom-${id}`;
+    room.style.left = `${z.x}%`;
+    room.style.top = `${z.y}%`;
+    room.style.width = `${z.w}%`;
+    room.style.height = `${z.h}%`;
+    room.innerHTML = `<span class="ed-room-label ed-room-label-${id}">${z.label}</span><span class="ed-room-count" id="edcount-${id}"></span><span class="ed-room-info" id="edinfo-${id}"></span>`;
+    return room;
+}
+
+// Retira todos os marcadores (doentes e profissionais); a sincronização seguinte volta a criá-los.
+function limparAtoresMapa() {
+    mapPatients.length = 0;
+    mapStaff = [];
+    document.querySelectorAll('#ed-map .ed-agent').forEach((el) => {
+        el.remove();
+    });
+}
+
+// Garante as nove salas no DOM, uma de cada. Pode chamar-se sempre: se a planta estiver completa não faz nada.
+function garantirPlanta() {
+    const map = document.getElementById('ed-map');
+    if (!map) return false;
+    const ids = Object.keys(MAP_ZONES);
+    const salas = map.querySelectorAll('.ed-room');
+    if (salas.length !== ids.length || !ids.every((id) => document.getElementById(`edroom-${id}`))) {
+        limparAtoresMapa();
+        map.replaceChildren(...ids.map(criarSala));
         construirLegenda();
+    }
+    if (!mapInit) {
         if (window.ResizeObserver) new ResizeObserver(medirMapa).observe(map);
         document.addEventListener('visibilitychange', () => {
-            if (!document.hidden) retomarAnimacaoMapa();
+            if (!document.hidden) inicializarMapa();
         });
         mapInit = true;
     }
-    medirMapa();
+    return true;
+}
+
+function inicializarMapa() {
     sincronizarMapa();
     renderizarPainelMapa();
-    retomarAnimacaoMapa();
+}
+
+// Depois de trocar o estado inteiro (carregar, novo jogo): larga os marcadores e a seleção do jogo anterior.
+function reiniciarMapa() {
+    limparAtoresMapa();
+    zonaSelecionada = null;
+    chavePainelMapa = '';
+    inicializarMapa();
 }
 
 // O ciclo de animação para quando o separador ou a janela não estão visíveis; recomeça aqui
@@ -279,11 +310,10 @@ function _setPatientZone(p, zoneId, vel) {
 }
 
 function sincronizarMapa() {
-    if (!mapInit) return;
-    const tab = document.getElementById('tab-tactical');
-    if (!tab || !tab.classList.contains('active')) return;
+    if (!mapaVisivel() || !garantirPlanta()) return;
     const map = document.getElementById('ed-map');
-    if (!map) return;
+    medirMapa();
+    retomarAnimacaoMapa();
 
     // ---- DOENTES ----
     const desired = {
@@ -440,6 +470,8 @@ function sincronizarMapa() {
     if (elE) elE.textContent = state.flow.admissao || '';
     const elT = document.getElementById('edcount-triagem');
     if (elT) elT.textContent = state.flow.triagem || '';
+    const elA = document.getElementById('edcount-altas');
+    if (elA) elA.textContent = state.turno.altas || '';
 }
 
 // Inicia um troço (leg) temporizado da posição atual até (tx,ty). A duração deriva
@@ -554,9 +586,7 @@ function pontoNaZonaPerto(zoneId, x, y, r) {
 
 function loopMapa(ts) {
     if (ts == null) ts = performance.now();
-    const tab = document.getElementById('tab-tactical');
-    const ativo = tab && tab.classList.contains('active') && !document.hidden;
-    if (!ativo) {
+    if (!mapaVisivel()) {
         mapRAF = null; // para; inicializarMapa() ou o regresso à janela recomeçam
         return;
     }

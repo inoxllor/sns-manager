@@ -208,3 +208,10 @@ Lista curta para não voltar a discutir. Acrescentar uma linha por decisão nova
   a execução CI do mesmo SHA e aguardar pela conclusão verde antes de descarregar as capturas.
 
 - 2026-12-23: Fase 12B (diagnóstico de CI por Supervisor IA) cancelada por decisão do RG. O workflow autónomo e os testes exclusivos foram removidos; a CI determinística mantém Biome, Node, simulação e Chromium, e a revisão técnica Gemini continua no último job da própria CI.
+
+- 2026-12-24: Experiência, fase 1 (planta). A planta passou a secção da Urgência ao vivo no PR 104, mas o mapa continuava
+  a exigir o antigo separador `tab-tactical` ativo: ficava vazio num jogo novo ou carregado, sem marcadores nem contagens,
+  e abrir "tactical", "alocacao" ou "lideranca" apagava o ecrã. `mapaVisivel()` é agora a única condição, `garantirPlanta()`
+  repõe as nove salas sempre que faltem e `reiniciarMapa()` limpa os marcadores ao trocar de jogo. As secções integradas
+  abrem o separador que as contém (`SECCOES_INTEGRADAS`). Uma gravação danificada avisa e não altera o jogo aberto.
+  Mudar de tema deixou de apagar as preferências de acessibilidade. Sem alterações ao motor.

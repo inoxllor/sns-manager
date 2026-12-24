@@ -38,7 +38,8 @@ Este ficheiro é a regra comum para Claude, Copilot, OpenCode, Codex, Jules e An
 | `sns-manager.html` / `sns-manager.css` | estrutura e estilos |
 | `tools/carregar-jogo.js` | carrega o motor no Node para testes |
 | `tools/simular.js` | simula turnos e imprime um resumo em texto |
-| `tools/testar-browser.js` | teste de fumo da interface no Chromium (Playwright); não corre no CI |
+| `tools/testar-browser.js` | teste de fumo da interface no Chromium (Playwright); corre no job `browser` da CI |
+| `tools/browser/*.js` | percursos de browser por tema (um ficheiro por fase), corridos por `testar-browser.js`; só um: `-- --turnos 1 --percursos mapa` |
 | `tools/revisao-ia.js` | revisão técnica automática de PRs por Gemini (corre no último job da CI) |
 | `docs/decisoes.md` | decisões de design já tomadas (não rediscutir) |
 
