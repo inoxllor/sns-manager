@@ -14,6 +14,7 @@ Este ficheiro é a regra comum para Claude, Copilot, OpenCode, Codex, Jules e An
 | `data/cenarios.js` | `CENARIOS` oficiais (turnos, semente, modificadores, surtos) |
 | `data/imprensa.js` | `NOTICIAS` (títulos, perguntas e respostas da conferência de imprensa) |
 | `data/doentes.js` | `HISTORIAS_DOENTES`: doentes com nome, cenas, opções e desfechos |
+| `data/calendario.js` | `EPOCAS_ANO` (datas, efeitos por zona), `ZONAS_HOSPITAIS`, `MESES` |
 | `data/hospitais.js` | `HOSPITAIS_SNS` (39 ULS + hospitais em PPP: menu e Liga SNS), diretores rivais |
 | `js/config.js` | `SECTORS`, `SALAS`, `ROOM_BASE`, `ECONOMIA` (números de equilíbrio) |
 | `js/estado.js` | objeto `state` (todo o estado do jogo, é o que se grava) |
@@ -25,6 +26,7 @@ Este ficheiro é a regra comum para Claude, Copilot, OpenCode, Codex, Jules e An
 | `js/internos.js` | internato médico (`INTERNATO` em config): concursos semanais, tutoria, fim do internato |
 | `js/imprensa.js` | imprensa (`IMPRENSA` em config, textos em `data/imprensa.js`): notícia do turno, conferências; ecrã em `js/tutela-ui.js` |
 | `js/historias.js` | histórias (`HISTORIAS` em config): uma cena por turno, desfechos sorteados com `sorteioHistoria()`, continuações e diário; ecrã em `js/historias-ui.js` |
+| `js/calendario.js` | calendário português: `epocasDoTurno`, `fatorCalendario`, `limitesTriagem`, `proximasEpocas` |
 | `js/carreira.js` | carreira do diretor (`CARREIRA` em config, prémios em `data/tutela.js`): prestígio, propostas, mudar de hospital; ecrã em `js/carreira-ui.js` |
 | `js/gabinete.js` | gabinete do diretor: `gerarAssuntos`, `decidirAssunto`, `modificador` (assuntos em `data/assuntos.js`) |
 | `js/cenarios.js` | cenários: `iniciarCenario`, `processarCenario`, `avancarCenario`, `pontuacaoCenario` |

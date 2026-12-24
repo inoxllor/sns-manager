@@ -35,7 +35,7 @@ function registarIndicadores(r, liga) {
 // Cada passo traz round(média × U(0,5;1,5)): desvio padrão ≈ média × 0,29.
 function preverAfluencia() {
     const inicio = horaInicioTurno();
-    const fator = fatorReputacaoAfluencia() * modificador('afluencia');
+    const fator = fatorReputacaoAfluencia() * modificador('afluencia') * fatorCalendario('afluencia');
     let esperado = 0;
     let variancia = 0;
     for (let passo = 0; passo < state.shiftDuration / 15; passo++) {
@@ -50,6 +50,7 @@ function preverAfluencia() {
         min: Math.max(0, Math.round(esperado - margem)),
         max: Math.round(esperado + margem),
         fatorReputacao: Math.round(fatorReputacaoAfluencia() * 100) / 100,
+        fatorCalendario: Math.round(fatorCalendario('afluencia') * 100) / 100,
         fatorModificadores: Math.round(modificador('afluencia') * 100) / 100,
         turnoDeDia: inicio === AFLUENCIA.inicioTurnoDia,
     };

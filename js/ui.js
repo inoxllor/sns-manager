@@ -426,7 +426,10 @@ function renderizarRanking() {
     if (chave === chaveRanking) return;
     chaveRanking = chave;
 
-    setTxt('liga-mes', `mês ${state.liga.mes} · turno ${state.liga.turnoNoMes} de ${LIGA.turnosPorMes}`);
+    setTxt(
+        'liga-mes',
+        `mês ${state.liga.mes}${cenarioAtivo() ? '' : ` (${MESES[mesDoTurno()]})`} · turno ${state.liga.turnoNoMes} de ${LIGA.turnosPorMes}`,
+    );
     const pct = (f) => `${Math.round(Math.abs(f - 1) * 100)}%`;
     setTxt(
         'liga-regra',
@@ -468,6 +471,26 @@ function renderizarRanking() {
         : '';
 }
 
+// Data do jogo no cabeçalho e épocas do ano no cartão "Próximas horas" (js/calendario.js)
+function renderizarCalendario() {
+    const semCalendario = !!cenarioAtivo();
+    const dia = DIAS_SEMANA[Math.floor(state.turnCount / 2) % 7];
+    const data = semCalendario ? dia : `${dia}, ${MESES[mesDoTurno()]}`;
+    setTxt('data-jogo', ` · ${data}`);
+    setTxt('data-cartao', data); // em ecrãs pequenos a data só cabe aqui
+    const daqui = (n) => (n === 1 ? 'no turno a seguir' : `daqui a ${n} turnos`);
+    const linha = (e, quando) =>
+        `<li><span aria-hidden="true">${e.emoji}</span><div><strong>${e.nome}</strong> <small>${quando}</small><small>${descreverEpoca(e)}</small><small>${e.conselho}</small></div></li>`;
+    const agora = epocasDoTurno().map((e) => linha(e, state.shiftRunning ? 'agora' : 'neste turno'));
+    const depois = proximasEpocas()
+        .slice(0, 2)
+        .map(({ epoca, faltam }) => linha(epoca, daqui(faltam)));
+    desenharSeMudou(
+        'calendario-turno',
+        semCalendario ? '' : [...agora, ...depois].join('') || `<li class="ficha-legenda">Sem datas especiais nos próximos dias.</li>`,
+    );
+}
+
 // Previsão de doentes para o próximo turno (ou chegadas até agora, durante o turno)
 function atualizarPrevisao() {
     let texto;
@@ -477,8 +500,10 @@ function atualizarPrevisao() {
         const p = preverAfluencia();
         const fatores = [`reputação ×${p.fatorReputacao.toLocaleString('pt-PT')}`];
         if (p.fatorModificadores !== 1) fatores.push(`gabinete ×${p.fatorModificadores.toLocaleString('pt-PT')}`);
+        if (p.fatorCalendario !== 1) fatores.push(`época do ano ×${p.fatorCalendario.toLocaleString('pt-PT')}`);
         texto = `Previsão do próximo turno (${p.turnoDeDia ? 'dia' : 'noite'}): ${p.min}–${p.max} doentes, ~${p.esperado} esperados (${fatores.join(', ')}).`;
     }
+    renderizarCalendario();
     setTxt('previsao-turno', texto);
     setTxt('previsao-escala', texto);
 }

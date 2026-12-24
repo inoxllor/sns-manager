@@ -7,6 +7,9 @@
 function prepararTurno() {
     iniciarEscalaDoTurno(); // antes de o turno arrancar: a escala só muda entre turnos
     marcarHistoriaDoTurno(); // js/historias.js
+    epocasDoTurno().forEach((e) => {
+        logConsole(`${e.emoji} ${e.nome}: ${e.texto}`, 'warn'); // js/calendario.js
+    });
     objetivosDoTurno(); // js/desafios.js: as propostas fecham antes de o turno arrancar
     state.shiftRunning = true;
     const previsaoMax = preverAfluencia().max;
@@ -121,7 +124,7 @@ function totalAguardamCama() {
 // Vagas de internamento libertadas por passo de 15 min (hora do dia, obra UICD, decisões do gabinete)
 function vagasInternamentoPorPasso() {
     const obras = Object.keys(OBRAS).reduce((t, id) => t + (state.upgrades[id] ? OBRAS[id].vagas || 0 : 0), 0);
-    return ((INTERNAMENTO.vagasPorHora[horaDoDia()] + obras) / 4) * modificador('internamento');
+    return ((INTERNAMENTO.vagasPorHora[horaDoDia()] + obras) / 4) * modificador('internamento') * fatorCalendario('internamento');
 }
 
 // Transfere para o internamento quem espera cama, por prioridade (Laranja primeiro). Devolve quantos saíram.
@@ -152,7 +155,12 @@ function processarInternamento() {
 function processarEntradaDoentes() {
     // Afluência conforme a hora do dia: média × multiplicador, com variação de ±50%
     // fatorReputacaoAfluencia(): a reputação atrai ou afasta doentes (js/liga.js)
-    const media = AFLUENCIA.mediaPorPasso * AFLUENCIA.porHora[horaDoDia()] * modificador('afluencia') * fatorReputacaoAfluencia();
+    const media =
+        AFLUENCIA.mediaPorPasso *
+        AFLUENCIA.porHora[horaDoDia()] *
+        modificador('afluencia') *
+        fatorCalendario('afluencia') *
+        fatorReputacaoAfluencia();
     const novos = Math.round(media * (0.5 + aleatorio()));
     state.flow.admissao += novos;
     state.turno.chegadas = (state.turno.chegadas || 0) + novos;
@@ -166,9 +174,10 @@ function processarEntradaDoentes() {
     // uma sala de menor prioridade. Quem não arranja vaga fica em espera na triagem.
     const ordem = SALAS;
     const emEspera = state.flow.triagem;
+    const limites = limitesTriagem(); // js/calendario.js
     for (let i = 0; i < emEspera; i++) {
         const rand = aleatorio();
-        const alvo = rand < 0.08 ? 'reanima' : rand < 0.28 ? 'laranja' : rand < 0.65 ? 'amarelo' : 'verde';
+        const alvo = ordem[limites.findIndex((l) => rand < l)] || 'verde';
         let colocado = false;
         for (let k = ordem.indexOf(alvo); k < ordem.length; k++) {
             const sala = ordem[k];
