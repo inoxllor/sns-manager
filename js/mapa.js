@@ -818,7 +818,7 @@ function renderizarPainelMapa() {
         op.equipa.map((p) => p.id),
         elegiveis.map((p) => p.id),
         candidatosAcao.map((p) => [p.id, p.assignedSector]),
-        equipDoSector(sectorId).map((e) => e.id),
+        equipDoSector(sectorId).map((e) => [e.id, e.avariado]),
         livres.map((e) => e.id),
         Object.keys(OBRAS).map((id) => [state.upgrades[id], state.budget >= OBRAS[id].custo]),
     ]);
@@ -835,11 +835,11 @@ function renderizarPainelMapa() {
     html += equipDoSector(sectorId)
         .map(
             (e) =>
-                `<button class="btn-secondary" onclick="alocarEquipamento(${e.id}, null)">Devolver ${EQUIP_CATALOG[e.tipo].nome}</button>`,
+                `<button class="btn-secondary" onclick="alocarEquipamento(${e.id}, null)">Devolver ${nomeEquipamento(e)}${e.avariado ? ' (avariado)' : ''}</button>`,
         )
         .join('');
     if (livres.length) {
-        html += `<label class="ed-painel-campo">Alocar equipamento<select onchange="alocarEquipamento(parseInt(this.value, 10), '${sectorId}')"><option value="">Escolher…</option>${livres.map((e) => `<option value="${e.id}">${EQUIP_CATALOG[e.tipo].nome}</option>`).join('')}</select></label>`;
+        html += `<label class="ed-painel-campo">Alocar equipamento<select onchange="alocarEquipamento(parseInt(this.value, 10), '${sectorId}')"><option value="">Escolher…</option>${livres.map((e) => `<option value="${e.id}">${nomeEquipamento(e)}${e.avariado ? ' (avariado)' : ''}</option>`).join('')}</select></label>`;
     }
     // Obras: as de diagnóstico no MCDT; a UICD (vagas de internamento) nas salas com doentes à espera de cama
     const obrasAqui = Object.entries(OBRAS).filter(([, o]) =>

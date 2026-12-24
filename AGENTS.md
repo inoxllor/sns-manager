@@ -9,7 +9,7 @@ Este ficheiro é a regra comum para Claude, Copilot, OpenCode, Codex, Jules e An
 | Ficheiro | Conteúdo |
 |---|---|
 | `data/pessoal.js` | `STAFF_INICIAL`, `MERCADO_INICIAL` (equipa e candidatos) |
-| `data/equipamentos.js` | `EQUIP_CATALOG` (preço, sectores, efeitos) |
+| `data/equipamentos.js` | `EQUIP_CATALOG` (preço, sectores, efeitos) e `MARCAS_EQUIP` (marcas: preço, efeito, avarias, manutenção) |
 | `data/eventos.js` | `EVENTOS` aleatórios (probabilidade, texto, `aplicar(state)`) |
 | `data/cenarios.js` | `CENARIOS` oficiais (turnos, semente, modificadores, surtos) |
 | `data/imprensa.js` | `NOTICIAS` (títulos, perguntas e respostas da conferência de imprensa) |

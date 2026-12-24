@@ -4,6 +4,10 @@
 // Cada campo novo do state precisa de uma linha aqui. Testado em tests/persistencia.test.js.
 function aplicarCompatibilidade(s) {
     if (!Array.isArray(s.equipment)) s.equipment = [];
+    s.equipment.forEach((e) => {
+        if (!MARCAS_EQUIP[e.marca]) e.marca = 'padrao'; // antes de haver marcas (data/equipamentos.js)
+        if (typeof e.avariado !== 'boolean') e.avariado = false;
+    });
     if (Array.isArray(s.staff)) {
         s.staff.forEach((p) => {
             if (!Array.isArray(p.perks)) p.perks = [];

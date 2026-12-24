@@ -141,6 +141,11 @@ const ERROS = {
     custo: 250, // € por evento adverso (reclamações, repetição de exames)
 };
 
+// --- EQUIPAMENTO (marcas em data/equipamentos.js) ---
+const EQUIPAMENTO = {
+    reparacao: 0.05, // custo de cada avaria: parte do custo de catálogo
+};
+
 // --- AFLUÊNCIA POR HORA DO DIA ---
 const AFLUENCIA = {
     mediaPorPasso: 4, // doentes por 15 min com multiplicador 1.0

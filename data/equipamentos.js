@@ -1,6 +1,7 @@
 // Dados: catálogo de equipamentos (compráveis e alocáveis a sectores).
 // throughput: acréscimo ao ritmo de atendimento da sala; capacidade: +lugares na sala;
 // mcdt: acelera o diagnóstico global. sectores: ids de SECTORS (js/config.js).
+// custo e efeitos são os da marca de referência ('padrao'); marcas: quem vende este tipo (MARCAS_EQUIP).
 
 const EQUIP_CATALOG = {
     monitor: {
@@ -12,6 +13,7 @@ const EQUIP_CATALOG = {
         capacidade: 0,
         mcdt: 0,
         desc: 'Aumenta o ritmo de atendimento',
+        marcas: ['economica', 'padrao', 'seguranca', 'conforto'],
     },
     ecg: {
         nome: 'ECG / Desfibrilhador',
@@ -22,6 +24,7 @@ const EQUIP_CATALOG = {
         capacidade: 0,
         mcdt: 0,
         desc: 'Diagnóstico e suporte cardíaco',
+        marcas: ['economica', 'padrao', 'seguranca', 'desempenho'],
     },
     ventilador: {
         nome: 'Ventilador',
@@ -32,6 +35,7 @@ const EQUIP_CATALOG = {
         capacidade: 0,
         mcdt: 0,
         desc: 'Essencial para doentes críticos',
+        marcas: ['economica', 'padrao', 'seguranca', 'desempenho'],
     },
     cama: {
         nome: 'Cama de Observação',
@@ -41,7 +45,8 @@ const EQUIP_CATALOG = {
         throughput: 0.2,
         capacidade: 2,
         mcdt: 0,
-        desc: '+2 lugares na sala',
+        desc: 'Mais lugares na sala',
+        marcas: ['economica', 'padrao', 'conforto'],
     },
     imagiologia: {
         nome: 'RX / TC Digital',
@@ -52,6 +57,7 @@ const EQUIP_CATALOG = {
         capacidade: 0,
         mcdt: 0.4,
         desc: 'Acelera o diagnóstico global',
+        marcas: ['economica', 'padrao', 'conforto', 'desempenho'],
     },
     laboratorio: {
         nome: 'Automação Laboratorial',
@@ -62,5 +68,69 @@ const EQUIP_CATALOG = {
         capacidade: 0,
         mcdt: 0.3,
         desc: 'Acelera as análises clínicas',
+        marcas: ['economica', 'padrao', 'conforto', 'desempenho'],
+    },
+};
+
+// Marcas (nomes fictícios, em tom de paródia). Tudo é relativo à marca de referência, que é o equipamento
+// que o jogo sempre teve: 'padrao' não pode mudar, porque é a marca dos jogos gravados antes de haver marcas.
+// preco e efeito: multiplicam o custo e os efeitos (ritmo, lugares, diagnóstico) do catálogo;
+// avaria: probabilidade por turno de ficar parado o turno seguinte; manutencao: parte do custo de catálogo paga por turno;
+// fadiga e erros: redução no sector (não acumulam: conta o melhor equipamento de cada sector).
+const MARCAS_EQUIP = {
+    economica: {
+        nome: 'Mindrei',
+        emoji: '🏷️',
+        lema: 'Quase igual, quase sempre',
+        preco: 0.6,
+        efeito: 0.7,
+        avaria: 0.12,
+        manutencao: 0,
+        fadiga: 0,
+        erros: 0,
+    },
+    padrao: {
+        nome: 'Fílipes',
+        emoji: '🔵',
+        lema: 'A que o hospital sempre comprou',
+        preco: 1,
+        efeito: 1,
+        avaria: 0,
+        manutencao: 0,
+        fadiga: 0,
+        erros: 0,
+    },
+    seguranca: {
+        nome: 'Dragão Medical',
+        emoji: '🐉',
+        lema: 'Apita antes de correr mal',
+        preco: 1.3,
+        efeito: 0.8,
+        avaria: 0,
+        manutencao: 0,
+        fadiga: 0,
+        erros: 0.15,
+    },
+    conforto: {
+        nome: 'Getingue',
+        emoji: '🛋️',
+        lema: 'Design sueco, costas portuguesas',
+        preco: 1.35,
+        efeito: 1,
+        avaria: 0,
+        manutencao: 0.005,
+        fadiga: 0.1,
+        erros: 0,
+    },
+    desempenho: {
+        nome: 'Simãos Healthy',
+        emoji: '🚀',
+        lema: 'Engenharia alemã, fatura também',
+        preco: 1.6,
+        efeito: 1.8,
+        avaria: 0,
+        manutencao: 0.01,
+        fadiga: 0,
+        erros: 0,
     },
 };

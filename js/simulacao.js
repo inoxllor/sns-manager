@@ -369,7 +369,11 @@ function processarFadiga(contarHoras = true) {
             // Perks de fadiga reduzem em percentagem a fadiga ganha em serviço (nunca abaixo de 0)
             const reducao = Math.min(1, bonusPerkDe(s, 'fadiga', s.assignedSector));
             delta =
-                (FADIGA.porPasso[estrategiaDe(s)] || FADIGA.porPasso.padrao) * (1 - reducao) * modificador('fadiga') * fatorResistencia(s);
+                (FADIGA.porPasso[estrategiaDe(s)] || FADIGA.porPasso.padrao) *
+                (1 - reducao) *
+                (1 - reducaoMarca(s.assignedSector, 'fadiga')) *
+                modificador('fadiga') *
+                fatorResistencia(s);
         }
         s.fatigue = Math.round(Math.min(100, Math.max(0, s.fatigue + delta)) * 10) / 10;
     });
@@ -488,7 +492,9 @@ function fecharTurno() {
     const multas = state.turno.criticosPerdidos * ECONOMIA.multaCriticoPerdido;
     const custoEventos = state.turno.eventosAdversos * ERROS.custo;
     const custoEsperaCama = Math.round((state.turno.espera.cama.minutos / 60) * ECONOMIA.custoHoraCama);
-    const custosTotal = totalSalarios + custoFuncionamento + penalRep + multas + custoEventos + custoEsperaCama;
+    // Marcas de equipamento (js/regras.js): manutenção, reparações e avarias para o turno seguinte
+    const equipamento = processarEquipamento();
+    const custosTotal = totalSalarios + custoFuncionamento + penalRep + multas + custoEventos + custoEsperaCama + equipamento.custo;
 
     const saldoTurno = receitaTotal - custosTotal;
     state.budget += saldoTurno;
@@ -555,6 +561,7 @@ function fecharTurno() {
         multas,
         custoFuncionamento,
         custoEsperaCama,
+        equipamento,
         horasExtra: escala.horasExtra,
         custoTarefeiros: escala.tarefeiros,
         baixasNovas: escala.baixasNovas,
