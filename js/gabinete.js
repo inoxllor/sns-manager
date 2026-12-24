@@ -38,6 +38,7 @@ function nomeOrigem(origem) {
     if (origem === 'liga') return 'Resultado do mês na Liga SNS';
     if (origem === 'imprensa') return 'Notícia na imprensa';
     if (origem === 'cenario') return `Cenário: ${(state.cenario && definicaoCenario(state.cenario.id, state.cenario.data)?.nome) || ''}`;
+    if (origem?.startsWith('rede:')) return nomeVizinho(origem.slice(5));
     if (origem?.startsWith('historia:')) return definicaoHistoria(origem.slice(9))?.nome || '';
     return definicaoAssunto(origem)?.titulo || '';
 }

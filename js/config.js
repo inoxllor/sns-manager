@@ -247,6 +247,18 @@ const CRISE = {
     intervalo: 12, // turnos mínimos entre o início de duas crises
     janela: [60, 240], // começa cedo, para caberem várias decisões no mesmo turno
 };
+// --- REDE REGIONAL (js/rede.js; pedidos em data/rede.js) ---
+const REDE = {
+    relacaoInicial: 50, // 0 a 100
+    recuperacao: 1, // pontos por turno de volta ao valor inicial
+    cargasIniciais: [45, 60, 75], // ocupação da urgência de cada vizinho (e quantos são)
+    carga: [30, 95], // entre que valores varia
+    maxMemoria: 5,
+    desvio: { afluencia: 0.7, minutos: 180, porTurno: 1, relacaoMinima: 35, cargaMaxima: 80, carga: 15, relacao: -8 },
+    transferir: { maximo: 4, cargaPorDoente: 8, custo: 400, relacaoMinima: 25, relacao: -2 },
+    pedido: { primeiroTurno: 3, intervalo: 3, probabilidade: 0.5, aceitar: 12, recusar: -10, semResposta: -4 },
+    gesto: { ma: 25, boa: 75, probabilidade: 0.25 }, // relação para um gesto espontâneo, e a hipótese por turno
+};
 // --- CARREIRA DO DIRETOR (js/carreira.js; prémios em data/tutela.js) ---
 // Prestígio 0–100: sobe com objetivos da tutela cumpridos e prémios. Uma boa época traz propostas de hospitais
 // maiores; um despedimento traz propostas de hospitais da mesma dimensão ou menores.

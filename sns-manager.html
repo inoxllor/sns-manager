@@ -158,6 +158,8 @@
                 <p>A partir do segundo turno, alguns doentes têm nome e pedem uma decisão tua. O jogo para e mostra o que já sabes de cada opção; o resto só se descobre depois. Muitas histórias continuam turnos mais tarde, conforme o que escolheste. Podes fechar a janela e decidir até ao fim do turno; sem decisão, aplica-se a opção marcada. O Gabinete guarda as histórias passadas. Nos cenários não há histórias.</p>
                 <h3>📅 Desafio do dia</h3>
                 <p>No menu há todos os dias um turno novo, igual para toda a gente: o mesmo hospital, a mesma equipa e os mesmos doentes. Conta a primeira tentativa; as outras são treino. No fim recebes pontos e cinco metas em quadrados, que podes partilhar sem revelar o que fizeste. O teu jogo gravado fica como estava, e o desafio não se grava: joga-se de uma vez.</p>
+                <h3>🚑 Rede regional</h3>
+                <p>Tens três hospitais vizinhos. Durante o turno podes pedir a um deles que receba parte das tuas ambulâncias durante três horas, ou que fique com doentes à espera de cama, o que liberta macas. Só aceitam se tiverem espaço e se a relação o permitir, e cada pedido gasta um pouco dela. Entre turnos são eles que pedem: o Gabinete mostra o pedido e o que cada um se lembra de ti. Com boa relação ajudam sem ninguém pedir; com má, mandam-te as ambulâncias deles.</p>
                 <h3>🚨 Crises em cadeia</h3>
                 <p>Depois da primeira semana pode rebentar uma crise que atinge o hospital inteiro: um ataque informático, uma falha de energia, uma rotura de água. São raras, mas cada escolha abre a seguinte, muitas vezes no mesmo turno, e o caminho que fizeste fica à vista na janela. O que ficou por tratar no Gabinete também conta: um gerador por reparar falha mais.</p>
 
@@ -514,6 +516,10 @@ var(--border-highlight); border-radius:10px; padding:15px; display:flex; flex-di
                     <div class="card-header"><span>Alertas</span><span id="ops-alertas-n" class="alert-count">0</span></div>
                     <ul id="ops-alertas" class="alert-list"></ul>
                 </section>
+                <details class="card seccao-recolhivel rede-card">
+                    <summary class="card-header"><span>🚑 Rede regional</span></summary>
+                    <div id="rede-urgencia"></div>
+                </details>
             </aside>
         </div>
     <section id="tab-alocacao" class="ops-integrated-section" aria-labelledby="ops-resources-title"><div class="section-head"><h2 id="ops-resources-title">Recursos humanos e logísticos</h2><span>Alocação operacional por sector</span></div><div class="grid-2"><div class="card">
@@ -560,6 +566,10 @@ var(--border-highlight); border-radius:10px; padding:15px; display:flex; flex-di
             <div class="card">
                 <div class="card-header"><span>🏗️ Obras do hospital</span></div>
                 <div id="gabinete-obras"></div>
+            </div>
+            <div class="card">
+                <div class="card-header"><span>🚑 Rede regional</span></div>
+                <div id="gabinete-rede"></div>
             </div>
             </div>
             <div style="display:flex; flex-direction:column; gap:16px;">
@@ -792,6 +802,7 @@ var(--border-highlight); border-radius:10px; padding:15px; display:flex; flex-di
 <script src="data/crises.js"></script>
 <script src="data/calendario.js"></script>
 <script src="data/obras.js"></script>
+<script src="data/rede.js"></script>
 <script src="js/config.js"></script>
 <script src="js/estado.js"></script>
 <script src="js/rng.js"></script>
@@ -810,6 +821,7 @@ var(--border-highlight); border-radius:10px; padding:15px; display:flex; flex-di
 <script src="js/tutela.js"></script>
 <script src="js/imprensa.js"></script>
 <script src="js/historias.js"></script>
+<script src="js/rede.js"></script>
 <script src="js/calendario.js"></script>
 <script src="js/obras.js"></script>
 <script src="js/carreira.js"></script>
@@ -830,6 +842,7 @@ var(--border-highlight); border-radius:10px; padding:15px; display:flex; flex-di
 <script src="js/tutela-ui.js"></script>
 <script src="js/desafios-ui.js"></script>
 <script src="js/historias-ui.js"></script>
+<script src="js/rede-ui.js"></script>
 <script src="js/desafio-dia-ui.js"></script>
 <script src="js/obras-ui.js"></script>
 <script src="js/carreira-ui.js"></script>

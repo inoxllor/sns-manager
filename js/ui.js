@@ -208,7 +208,8 @@ function atualizarUI() {
     setTxt('director-overview-beds', totalAguardamCama());
     setTxt('director-overview-pharmacy', `${Math.round(state.upgrades.pharmaStock)}%`);
     document.getElementById('rep-val').innerText = `${Math.round(state.reputation)}%`;
-    const nAssuntos = state.gabinete.caixa.length + pedidosPendentes().length + (state.imprensa.conferencia ? 1 : 0);
+    const nAssuntos =
+        state.gabinete.caixa.length + pedidosPendentes().length + (state.imprensa.conferencia ? 1 : 0) + (state.rede.pedido ? 1 : 0);
     const badge = document.getElementById('gabinete-n');
     badge.innerText = nAssuntos;
     badge.classList.toggle('has-alerts', nAssuntos > 0);
@@ -317,6 +318,7 @@ function atualizarUI() {
 
     renderizarObjetivoTurno(); // js/desafios-ui.js
     renderizarHistoriaPendente(); // js/historias-ui.js
+    renderizarRede(); // js/rede-ui.js
     atualizarStatusCockpit();
 
     // Conselho Clínico da Direção

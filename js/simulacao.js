@@ -160,6 +160,7 @@ function processarEntradaDoentes() {
         AFLUENCIA.porHora[horaDoDia()] *
         modificador('afluencia') *
         fatorCalendario('afluencia') *
+        fatorRede() *
         fatorReputacaoAfluencia();
     const novos = Math.round(media * (0.5 + aleatorio()));
     state.flow.admissao += novos;
@@ -548,10 +549,12 @@ function fecharTurno() {
     const historias = fecharHistoriasDoTurno();
 
     const obra = avancarObra(); // js/obras.js
+    const rede = processarRede(); // js/rede.js
 
     const relatorio = {
         horaInicio,
         obra,
+        rede,
         historias,
         tempos,
         liga,

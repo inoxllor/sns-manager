@@ -346,7 +346,7 @@ function avisosRelatorio(r) {
         if (r.liga.fimDeMes) avisos.push(`🏁 Fim do mês ${r.liga.fimDeMes.mes}: ${r.liga.fimDeMes.posicao}º de ${r.liga.fimDeMes.total}.`);
     }
     if (r.assuntosNovos) avisos.push(`📨 ${r.assuntosNovos} assunto(s) novo(s) no Gabinete.`);
-    return avisos;
+    return [...avisos, ...avisosRede(r.rede)];
 }
 
 function htmlRelatorio(r) {
