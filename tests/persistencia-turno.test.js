@@ -12,12 +12,12 @@ test('a gravação nunca persiste o identificador do temporizador do browser', (
     assert.equal(guardado.timerId, null);
 });
 
-test('a retoma de um turno em curso limpa o timer antigo e repõe o estado de pausa', () => {
+test('a retoma de um turno em curso limpa o timer antigo e respeita a pausa gravada', () => {
     const j = carregarJogo();
     const retomar = j.correr(
         'const s = { shiftRunning: true, timerId: 12345, pausado: true }; const r = prepararRetomaTurno(s); ({ r, timerId: s.timerId, pausado: s.pausado })',
     );
-    assert.deepEqual({ ...retomar }, { r: true, timerId: null, pausado: false });
+    assert.deepEqual({ ...retomar }, { r: true, timerId: null, pausado: true });
 });
 
 test('um jogo entre turnos não tenta retomar um temporizador', () => {

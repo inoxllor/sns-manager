@@ -14,43 +14,63 @@ function iniciarTurno() {
         return;
     }
     prepararTurno();
+    state.pausado = false;
+    motivoPausa = null;
     atualizarDisponibilidadeGestao();
     const tabAtiva = document.querySelector('.tab-content.active')?.id.replace('tab-', '');
     if (tabBloqueadaDuranteTurno(tabAtiva)) switchTab('simulacao');
-    document.getElementById('btn-start').disabled = true;
     logConsole('▶️ Turno de 12 horas iniciado. Entrada de urgências ativa.', 'success');
-    if (!state.pausado) state.timerId = setInterval(tickSimulacao, state.speed);
-    if (state.autoAbrirFluxo) switchTab('simulacao');
-    sincronizarBotoesTurno();
+    arrancarTemporizador();
+    if (state.autoAbrirFluxo) switchTab('tactical');
 }
 
-// Play inicia um turno novo ou retoma o turno actual, sem criar temporizadores duplicados.
-function iniciarOuRetomarTurno() {
-    if (!state.shiftRunning) {
-        iniciarTurno();
-        return;
-    }
-    if (!state.pausado) return;
-    retomarSimulacao();
-    pausaManual = false;
-    logConsole('▶️ Turno retomado.', 'success');
-    sincronizarBotoesTurno();
+// --- TEMPORIZADOR: só estas duas funções o criam ou param, por isso nunca há dois a correr ---
+function arrancarTemporizador() {
+    clearInterval(state.timerId);
+    state.timerId = state.shiftRunning && !state.pausado ? setInterval(tickSimulacao, state.speed) : null;
+    sincronizarControlosTurno();
 }
 
-// Mantém os controlos do cabeçalho coerentes com o estado real da simulação.
-function sincronizarBotoesTurno() {
-    const play = document.getElementById('btn-play');
-    const pausa = document.getElementById('btn-pausa');
-    if (play) {
-        play.disabled = !!state.shiftRunning && !state.pausado;
-        play.setAttribute('aria-label', state.shiftRunning ? 'Retomar turno' : 'Iniciar turno');
-        play.title = state.shiftRunning ? 'Retomar turno' : 'Iniciar turno';
+function pararTemporizador() {
+    clearInterval(state.timerId);
+    state.timerId = null;
+    sincronizarControlosTurno();
+}
+
+// --- CONTROLO PRINCIPAL (um só botão no cabeçalho e a barra de espaço) ---
+const CONTROLO_TURNO = {
+    parado: { icone: '▶', acao: 'Iniciar turno', estado: 'Turno parado' },
+    curso: { icone: '❚❚', acao: 'Pausar', estado: 'Turno em curso' },
+    prorrogacao: { icone: '❚❚', acao: 'Pausar', estado: 'Em prorrogação' },
+    pausa: { icone: '▶', acao: 'Retomar', estado: 'Em pausa' },
+};
+
+function acionarControloTurno() {
+    if (!state.shiftRunning) iniciarTurno();
+    else alternarPausa();
+}
+
+// Deixa o botão principal, o indicador de estado e a velocidade iguais ao estado real da simulação.
+function sincronizarControlosTurno() {
+    const fase = faseDoTurno();
+    const c = CONTROLO_TURNO[fase];
+    const botao = document.getElementById('btn-turno');
+    if (botao && botao.dataset.fase !== fase) {
+        botao.dataset.fase = fase;
+        setTxt('btn-turno-icone', c.icone);
+        setTxt('btn-turno-texto', c.acao);
     }
-    if (pausa) {
-        pausa.disabled = !state.shiftRunning;
-        pausa.classList.toggle('active', !!state.shiftRunning && !!state.pausado);
-        pausa.setAttribute('aria-pressed', String(!!state.shiftRunning && !!state.pausado));
+    const estado = document.getElementById('turno-estado');
+    if (estado) {
+        const texto = fase === 'pausa' && motivoPausa === 'alerta' ? 'Pausa automática' : c.estado;
+        estado.dataset.fase = fase;
+        if (estado.textContent !== texto) estado.textContent = texto; // role="status": só anuncia quando muda
     }
+    document.querySelectorAll('.speed-btn[data-speed]').forEach((b) => {
+        const ativa = b.dataset.speed === String(state.speed);
+        b.classList.toggle('active', ativa);
+        b.setAttribute('aria-pressed', String(ativa));
+    });
 }
 
 function tickSimulacao() {
@@ -58,17 +78,11 @@ function tickSimulacao() {
     const diagnostico = !state.turno.pausaInteligenteDisparada ? diagnosticoPausaInteligente() : null;
     if (diagnostico && !state.pausado) {
         state.turno.pausaInteligenteDisparada = true;
-        pausarSimulacao();
-        const botaoPausa = document.getElementById('btn-pausa');
-        if (botaoPausa) {
-            botaoPausa.classList.add('active');
-            botaoPausa.setAttribute('aria-pressed', 'true');
-        }
+        pausarSimulacao('alerta');
         switchTab('simulacao');
         selecionarZona(diagnostico.zona);
         logConsole(`⏸️ Pausa inteligente: ${diagnostico.motivo} ${diagnostico.acao}`, 'warn');
         mostrarToast(`⏸️ ${diagnostico.motivo} ${diagnostico.acao}`);
-        sincronizarBotoesTurno();
     }
     atualizarUI();
 
@@ -84,19 +98,12 @@ function tickSimulacao() {
 }
 
 function alterarVelocidade(val) {
-    state.speed = parseInt(val);
-    document.querySelectorAll('.speed-btn[data-speed]').forEach((b) => {
-        b.classList.toggle('active', b.dataset.speed === String(state.speed));
-    });
-    if (state.pausado) return; // a velocidade nova aplica-se ao retomar
-    if (state.shiftRunning) {
-        clearInterval(state.timerId);
-        state.timerId = setInterval(tickSimulacao, state.speed);
-    }
+    state.speed = parseInt(val, 10);
+    arrancarTemporizador(); // em pausa ou sem turno só muda a velocidade; aplica-se ao retomar
 }
 
 function concluirTurno() {
-    clearInterval(state.timerId);
+    pararTemporizador();
     const r = fecharTurno();
 
     // --- RELATÓRIO FINANCEIRO NA CONSOLA ---
@@ -151,30 +158,28 @@ function concluirTurno() {
     if (salvarJogo(true)) logConsole('   💾 Jogo gravado automaticamente.', '');
 
     mostrarToast(`🏁 Turno finalizado · Saldo ${r.saldoTurno >= 0 ? '+' : ''}€${r.saldoTurno.toLocaleString()}`);
-    document.getElementById('btn-start').disabled = false;
-    sincronizarBotoesTurno();
+    motivoPausa = null;
+    sincronizarControlosTurno();
     atualizarUI();
     mostrarRelatorioTurno(r);
 }
 
-// --- PAUSA (botão do cabeçalho e janela de ajuda) ---
-let pausaManual = false;
+// --- PAUSA ---
+// Quem pediu a pausa: 'manual' (jogador), 'alerta' (pausa inteligente) ou 'janela' (ajuda, menu...).
+let motivoPausa = null;
 
-function pausarSimulacao() {
-    if (state.pausado) return;
+function pausarSimulacao(motivo = 'manual') {
+    if (!state.shiftRunning || state.pausado) return;
     state.pausado = true;
     state.pausaInicio = performance.now();
-    if (state.shiftRunning && state.timerId) {
-        clearInterval(state.timerId);
-        state.timerId = null;
-    }
-    sincronizarBotoesTurno();
+    motivoPausa = motivo;
+    pararTemporizador();
 }
 
 function retomarSimulacao() {
     if (!state.pausado) return;
     // Compensa o tempo em pausa para os atores do mapa não "saltarem" ao retomar
-    const delta = performance.now() - (state.pausaInicio || performance.now());
+    const delta = Math.max(0, performance.now() - (state.pausaInicio || performance.now()));
     mapPatients.forEach((a) => {
         a.t0 += delta;
         if (a.pendenteDesde) a.pendenteDesde += delta;
@@ -183,16 +188,36 @@ function retomarSimulacao() {
         a.t0 += delta;
     });
     state.pausado = false;
-    if (state.shiftRunning && !state.timerId) state.timerId = setInterval(tickSimulacao, state.speed);
-    sincronizarBotoesTurno();
+    motivoPausa = null;
+    arrancarTemporizador();
 }
 
 function alternarPausa() {
-    pausaManual = !state.pausado;
-    if (pausaManual) pausarSimulacao();
-    else retomarSimulacao();
-    const btn = document.getElementById('btn-pausa');
-    btn.classList.toggle('active', pausaManual);
-    btn.setAttribute('aria-pressed', String(pausaManual));
-    sincronizarBotoesTurno();
+    if (state.pausado) retomarSimulacao();
+    else pausarSimulacao();
 }
+
+// As janelas param o turno enquanto estão abertas e só o retomam se foram elas a pará-lo:
+// uma pausa do jogador ou a pausa inteligente continua depois de fechar a janela.
+function pausarPorJanela() {
+    pausarSimulacao('janela');
+}
+
+function retomarDaJanela() {
+    if (motivoPausa === 'janela') retomarSimulacao();
+}
+
+// Barra de espaço = botão principal, exceto quando o foco está num controlo ou há uma janela aberta.
+function janelaAberta() {
+    return ['main-menu-overlay', 'help-overlay', 'relatorio-overlay', 'ficha-overlay', 'preferences-overlay'].some((id) => {
+        const el = document.getElementById(id);
+        return !!el && !el.hidden && getComputedStyle(el).display !== 'none';
+    });
+}
+
+document.addEventListener('keydown', (e) => {
+    if (e.key !== ' ' || e.defaultPrevented || e.repeat || e.altKey || e.ctrlKey || e.metaKey || janelaAberta()) return;
+    if (e.target instanceof Element && e.target.closest('button, a, input, select, textarea, summary, [role="button"], .clicavel')) return;
+    e.preventDefault();
+    acionarControloTurno();
+});

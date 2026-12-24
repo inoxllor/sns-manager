@@ -7,7 +7,7 @@ on:
   workflow_dispatch:
 
 jobs:
-  testes:
+  validacoes:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
@@ -96,6 +96,21 @@ jobs:
           path: browser-capturas/*.jpg
           if-no-files-found: error
           retention-days: 7
+
+  # Check obrigatório da main: só fica verde com Node, Biome, simulação e Chromium verdes.
+  testes:
+    needs: [validacoes, browser]
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - name: Confirmar todas as validações
+        env:
+          VALIDACOES: ${{ needs.validacoes.result }}
+          BROWSER: ${{ needs.browser.result }}
+        run: |
+          echo "Node, Biome e simulação: $VALIDACOES"
+          echo "Chromium: $BROWSER"
+          [ "$VALIDACOES" = "success" ] && [ "$BROWSER" = "success" ]
 
   # Publica o jogo no GitHub Pages, só em main e só depois de os testes passarem.
   # Em Settings → Pages, a Source tem de ser "GitHub Actions".

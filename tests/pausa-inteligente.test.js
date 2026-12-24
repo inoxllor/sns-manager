@@ -39,3 +39,12 @@ test('jogos gravados antigos recebem o valor por omissão da pausa inteligente',
     j.correr('delete state.turno.pausaInteligenteDisparada; aplicarCompatibilidade(state)');
     assert.equal(j.correr('state.turno.pausaInteligenteDisparada'), false);
 });
+
+test('faseDoTurno distingue parado, em curso, em pausa e prorrogação', () => {
+    const j = carregarJogo();
+    const fase = (s) => j.correr(`faseDoTurno({ ...state, ...${JSON.stringify(s)} })`);
+    assert.equal(fase({ shiftRunning: false, pausado: true }), 'parado');
+    assert.equal(fase({ shiftRunning: true, pausado: false, shiftMinutes: 60 }), 'curso');
+    assert.equal(fase({ shiftRunning: true, pausado: true, shiftMinutes: 60 }), 'pausa');
+    assert.equal(fase({ shiftRunning: true, pausado: false, shiftMinutes: 720 }), 'prorrogacao');
+});

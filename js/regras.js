@@ -310,6 +310,13 @@ function atualizarProgressaoTurno() {
     return { turnosSeguros: state.progressao.turnosSeguros, desbloqueados: [...state.progressao.desbloqueados] };
 }
 
+// Fase do turno para os controlos e o indicador do cabeçalho: 'parado', 'curso', 'pausa' ou 'prorrogacao'.
+function faseDoTurno(s = state) {
+    if (!s.shiftRunning) return 'parado';
+    if (s.pausado) return 'pausa';
+    return s.shiftMinutes >= s.shiftDuration ? 'prorrogacao' : 'curso';
+}
+
 function diagnosticoPausaInteligente() {
     const reanimacao = state.rooms.reanima;
     if (reanimacao.current >= reanimacao.max && reanimacao.max > 0) {

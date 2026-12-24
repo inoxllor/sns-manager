@@ -51,6 +51,7 @@
                 <option value="carreira">Carreira livre (sem fim)</option>
             </select>
             <div id="modo-desc" class="modo-desc"></div>
+            <button class="btn-success" id="btn-voltar-jogo" type="button" onclick="fecharMenuInicial()" hidden>↩️ Voltar ao jogo</button>
             <button class="btn-success" onclick="iniciarNovoJogo()">▶️ Iniciar Novo Jogo</button>
             <button class="btn-secondary" id="btn-load-game" onclick="carregarJogoSalvo()">📂 Carregar Jogo Salvo</button>
             <a class="btn-cafe" target="_blank" rel="noopener noreferrer">☕ Buy Me a Coffee</a>
@@ -65,7 +66,7 @@
             <h1 id="help-title">❓ Como jogar</h1>
             <button class="btn-secondary" type="button" onclick="fecharAjuda()">✕ Fechar</button>
         </div>
-        <p id="help-pause-note" class="help-pause-note">⏸️ O jogo fica pausado enquanto esta janela está aberta. Fechá-la não retoma uma pausa manual.</p>
+        <p id="help-pause-note" class="help-pause-note">⏸️ O jogo fica pausado enquanto esta janela está aberta. Fechá-la não retoma uma pausa tua nem a pausa inteligente.</p>
 
         <nav class="help-index" aria-label="Índice da ajuda">
             <a href="#help-primeiro-turno">Primeiro turno</a>
@@ -91,7 +92,7 @@
 
             <section id="help-durante-turno" class="help-section" aria-labelledby="help-durante-titulo">
                 <h2 id="help-durante-titulo">⏱️ Durante o turno</h2>
-                <p>O turno representa 12 horas simuladas, em passos de 15 minutos. Durante a operação, concentra-te na urgência: podes pausar ou alterar a velocidade, consultar o mapa, acompanhar filas e ocupação e executar acções operacionais disponíveis.</p>
+                <p>O turno representa 12 horas simuladas, em passos de 15 minutos. Durante a operação, concentra-te na urgência: o botão principal do cabeçalho (ou a barra de espaço) inicia, pausa e retoma o turno, e ao lado mudas a velocidade. Podes consultar o mapa, acompanhar filas e ocupação e executar acções operacionais disponíveis.</p>
                 <p>O mapa apresenta o fluxo agregado por etapa e por sala. As salas têm capacidade limitada; a sobrelotação, a falta de equipa e a espera prolongada são sinais para corrigir o gargalo.</p>
                 <p>O turno pode entrar em prorrogação enquanto houver doentes em Reanimação ou Laranja. Nessa fase não entram novos doentes.</p>
             </section>
@@ -261,15 +262,15 @@
                     <span id="t-val" class="clock-time">00:00 / 12:00</span>
                     <span class="clock-label">Turno de <span id="turno-tipo">dia</span></span>
                 </div>
+                <span id="turno-estado" class="turno-estado" role="status" data-fase="parado">Turno parado</span>
                 <div id="cenario-badge" class="cenario-badge" hidden></div>
                 <div class="clock-progress"><div id="shift-progress-fill" class="clock-progress-fill"></div></div>
             </div>
             <div class="speed-group" role="group" aria-label="Controlos da simulação">
-                <button id="btn-play" class="speed-btn play-btn" type="button" onclick="iniciarOuRetomarTurno()" aria-label="Iniciar turno" title="Iniciar ou retomar turno">▶</button>
-                <button id="btn-pausa" class="speed-btn" type="button" onclick="alternarPausa()" aria-label="Pausa" aria-pressed="false" disabled>❚❚</button>
-                <button class="speed-btn active" data-speed="1000" onclick="alterarVelocidade(1000)">1×</button>
-                <button class="speed-btn" data-speed="500" onclick="alterarVelocidade(500)">2×</button>
-                <button class="speed-btn" data-speed="250" onclick="alterarVelocidade(250)">4×</button>
+                <button id="btn-turno" class="turno-btn" type="button" onclick="acionarControloTurno()" title="Iniciar, pausar ou retomar o turno (barra de espaço)"><span id="btn-turno-icone" aria-hidden="true">▶</span> <span id="btn-turno-texto">Iniciar turno</span></button>
+                <button class="speed-btn active" type="button" aria-label="Velocidade 1×" data-speed="1000" onclick="alterarVelocidade(1000)">1×</button>
+                <button class="speed-btn" type="button" aria-label="Velocidade 2×" data-speed="500" onclick="alterarVelocidade(500)">2×</button>
+                <button class="speed-btn" type="button" aria-label="Velocidade 4×" data-speed="250" onclick="alterarVelocidade(250)">4×</button>
             </div>
             <div class="kpis">
                 <div class="kpi"><span class="kpi-label">Saldo</span><span id="b-val" class="kpi-value kpi-good">€500.000</span></div>
@@ -366,11 +367,11 @@
                     <ol>
                         <li><a href="#" onclick="switchTab('mercado'); return false;">Recrutamento</a>: a equipa inicial chega para o 1.º turno; aqui vês quem podes contratar.</li>
                         <li><a href="#" onclick="switchTab('alocacao'); return false;">Alocação</a>: cada sala precisa do seu papel (médico na Reanimação, enfermeiros na triagem).</li>
-                        <li><strong>Iniciar turno</strong>: segue a barra <em>Gargalo</em> no topo e, no fim, lê o relatório do turno.</li>
+                        <li><strong>Iniciar turno</strong> no topo do ecrã (ou barra de espaço): o mesmo botão pausa e retoma. Segue a barra <em>Gargalo</em> no topo e, no fim, lê o relatório do turno.</li>
                     </ol>
                 </section>
                 <section class="card turno-card">
-                    <button id="btn-start" onclick="iniciarTurno()">▶ Iniciar turno de 12 horas</button>
+                    <div class="card-header"><span>Próximas horas</span></div>
                     <p id="previsao-turno" class="previsao-turno"></p>
                     <label class="check-label">
                         <input type="checkbox" id="chk-auto-fluxo" onchange="setAutoFluxo(this.checked)">

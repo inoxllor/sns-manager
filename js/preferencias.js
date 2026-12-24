@@ -62,6 +62,7 @@ function abrirPreferencias() {
     if (!overlay) return;
 
     overlay.hidden = false;
+    pausarPorJanela();
     const fechar = overlay.querySelector('button[aria-label="Fechar preferências"]');
     if (fechar) fechar.focus();
 }
@@ -69,6 +70,7 @@ function abrirPreferencias() {
 function fecharPreferencias() {
     const overlay = document.getElementById('preferences-overlay');
     if (overlay) overlay.hidden = true;
+    retomarDaJanela();
 
     const abrir = document.querySelector('.preferences-open');
     if (abrir) abrir.focus();

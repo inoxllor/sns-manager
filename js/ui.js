@@ -111,6 +111,7 @@ function logConsole(msg, tipo = '') {
 
 // --- ATUALIZAÇÃO DA INTERFACE (UI) ---
 function atualizarUI() {
+    sincronizarControlosTurno();
     atualizarDisponibilidadeGestao();
     document.getElementById('director-name-display').innerText = state.directorName;
     document.getElementById('hospital-name-display').innerText = state.hospitalName;
@@ -715,7 +716,8 @@ function atualizarCenarioBadge() {
 
 // Atalhos 1–4 para as quatro áreas principais. Não intercepta escrita nem controlos.
 document.addEventListener('keydown', (event) => {
-    if (event.defaultPrevented || event.repeat || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+    if (janelaAberta() || event.defaultPrevented || event.repeat || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey)
+        return;
     const target = event.target;
     if (
         target instanceof HTMLElement &&

@@ -721,7 +721,6 @@ var(--border-color); border-radius: 10px;
         .staff-mini-name { font-size: 0.82rem; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
         .staff-mini-sub { font-size: 0.72rem; color: var(--text-muted); }
 
-        .turno-card button#btn-start { width: 100%; min-height: 48px; font-size: 0.95rem; }
         .check-label { display: flex; align-items: center; gap: 8px; font-size: 0.8rem; color: var(--text-muted); cursor: pointer; }
         .check-label input { width: 18px; height: 18px; cursor: pointer; }
         .alert-count { font-family: var(--font-mono); font-size: 0.8rem; padding: 2px 8px; border-radius: 999px; background: var(--card-hover); color: var(--text-muted); }
@@ -1945,20 +1944,23 @@ body.theme-retro .ed-room .ed-room-label::before {
     .director-overview-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 
+/* --- CONTROLO DO TURNO: um botão principal e o estado por texto, forma e cor --- */
+.speed-group { align-items: center; }
+.turno-btn { min-width: 150px; min-height: 44px; padding: 0 16px; font-weight: 700; white-space: nowrap; background: var(--btn-primary-bg); color: var(--btn-primary-fg); }
+.turno-btn[data-fase="curso"],
+.turno-btn[data-fase="prorrogacao"] { background: var(--card-hover); color: var(--text-main); box-shadow: inset 0 0 0 2px var(--accent-cyan); }
+.speed-btn { min-height: 44px; }
+.speed-btn.active { background: var(--card-hover); color: var(--text-main); box-shadow: inset 0 -3px 0 var(--accent-cyan); }
+.turno-estado { display: inline-flex; align-items: center; gap: 6px; font-size: 0.78rem; font-weight: 700; color: var(--text-muted); }
+.turno-estado::before { content: '■'; font-size: 0.7rem; }
+.turno-estado[data-fase="curso"] { color: var(--accent-emerald); }
+.turno-estado[data-fase="curso"]::before { content: '▶'; }
+.turno-estado[data-fase="prorrogacao"] { color: var(--heat-mid); }
+.turno-estado[data-fase="prorrogacao"]::before { content: '⏳'; }
+.turno-estado[data-fase="pausa"] { color: var(--heat-mid); }
+.turno-estado[data-fase="pausa"]::before { content: '❚❚'; }
 
-/* Controlos Play/Pausa no cabeçalho: Play fica sempre imediatamente antes de Pausa. */
-.speed-btn.play-btn:not(:disabled) {
-    background: var(--btn-primary-bg);
-    color: var(--btn-primary-fg);
-}
-.speed-btn.play-btn:disabled {
-    opacity: .45;
-    cursor: not-allowed;
-}
-.speed-btn:disabled {
-    opacity: .45;
-    cursor: not-allowed;
-}
+
 
 /* --- CARREIRA DO DIRETOR (js/carreira-ui.js) --- */
 .carreira-titulo { font-size: 0.85rem; margin: 10px 0 4px; color: var(--text-muted); }
