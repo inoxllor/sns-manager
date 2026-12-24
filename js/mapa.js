@@ -2,7 +2,7 @@
 //  MAPA TÁTICO ANIMADO DO SERVIÇO DE URGÊNCIA (estilo manager)
 // ============================================================
 // Zonas em coordenadas percentuais (x,y = canto superior esquerdo; w,h = dimensão)
-const MAP_ZONES = {
+const PLANTA_LARGA = {
     entrada: { x: 2, y: 40, w: 15, h: 26, label: 'Entrada' },
     triagem: { x: 19, y: 40, w: 14, h: 26, label: 'Triagem' },
     reanima: { x: 37, y: 4, w: 24, h: 20, label: 'Reanimação' },
@@ -13,6 +13,21 @@ const MAP_ZONES = {
     altas: { x: 64, y: 44, w: 21, h: 16, label: 'Altas' },
     pessoal: { x: 64, y: 64, w: 21, h: 16, label: 'Sala de Pessoal' },
 };
+// Ecrã estreito: as mesmas nove áreas em duas colunas, com um corredor ao centro
+const PLANTA_ESTREITA = {
+    entrada: { x: 2, y: 1.5, w: 46, h: 16 },
+    triagem: { x: 52, y: 1.5, w: 46, h: 16 },
+    reanima: { x: 2, y: 20, w: 46, h: 17 },
+    laranja: { x: 52, y: 20, w: 46, h: 17 },
+    amarelo: { x: 2, y: 39.5, w: 46, h: 17 },
+    verde: { x: 52, y: 39.5, w: 46, h: 17 },
+    mcdt: { x: 2, y: 59, w: 46, h: 17 },
+    altas: { x: 52, y: 59, w: 46, h: 17 },
+    pessoal: { x: 2, y: 78.5, w: 96, h: 18 },
+};
+for (const id of Object.keys(PLANTA_ESTREITA)) PLANTA_ESTREITA[id].label = PLANTA_LARGA[id].label;
+const LARGURA_PLANTA_ESTREITA = 780; // px de mapa abaixo dos quais se usa a planta estreita
+let MAP_ZONES = PLANTA_LARGA;
 
 const COR_TRIAGEM = {
     reanima: '#ef4444',
@@ -84,6 +99,15 @@ function posicionar(el, x, y) {
 function medirMapa() {
     const map = document.getElementById('ed-map');
     if (!map) return;
+    if (!map.clientWidth) return; // escondido: mantém as medidas anteriores
+    const planta = map.clientWidth < LARGURA_PLANTA_ESTREITA ? PLANTA_ESTREITA : PLANTA_LARGA;
+    if (planta !== MAP_ZONES) {
+        // Rodar o telemóvel ou mudar a janela: troca a planta e volta a colocar toda a gente
+        MAP_ZONES = planta;
+        map.classList.toggle('planta-estreita', planta === PLANTA_ESTREITA);
+        map.replaceChildren();
+        sincronizarMapa();
+    }
     mapW = map.clientWidth;
     mapH = map.clientHeight;
 }
@@ -310,9 +334,10 @@ function _setPatientZone(p, zoneId, vel) {
 }
 
 function sincronizarMapa() {
-    if (!mapaVisivel() || !garantirPlanta()) return;
+    if (!mapaVisivel()) return;
+    medirMapa(); // antes de criar as salas: escolhe a planta para a largura do ecrã
+    if (!garantirPlanta()) return;
     const map = document.getElementById('ed-map');
-    medirMapa();
     retomarAnimacaoMapa();
 
     // ---- DOENTES ----
@@ -434,7 +459,8 @@ function sincronizarMapa() {
     SALAS.forEach((id) => {
         const el = document.getElementById('edcount-' + id);
         const fora = state.rooms[id].current - MAX_DOTS_ZONA;
-        if (el) el.textContent = `${state.rooms[id].current}/${state.rooms[id].max}${fora > 0 ? ` (+${fora} fora do mapa)` : ''}`;
+        if (el) el.title = fora > 0 ? `${fora} doente(s) sem marcador no mapa` : '';
+        if (el) el.textContent = `${state.rooms[id].current}/${state.rooms[id].max}${fora > 0 ? ` (+${fora})` : ''}`;
     });
     // Planta: alertas e equipa de cada sector, a partir do motor (estadoOperacional)
     Object.keys(SECTORS).forEach((id) => {
@@ -504,6 +530,14 @@ function iniciarRota(a, pts, velRef) {
 // Calcula pontos de passagem que contornam o bloco central de salas (x≈37–61, y≈4–80),
 // usando corredores laterais (x=35 / x=62.5) e um corredor inferior (y=90).
 function rotaWaypoints(fx, fy, tx, ty) {
+    if (MAP_ZONES === PLANTA_ESTREITA) {
+        // Duas colunas: tudo passa pelo corredor central, exceto dentro da mesma sala
+        if (fx < 50 === tx < 50 && Math.abs(fy - ty) < 17) return [];
+        return [
+            { x: 50, y: fy },
+            { x: 50, y: ty },
+        ];
+    }
     const L = 35,
         R = 62.5,
         B = 90;
@@ -699,10 +733,20 @@ function acaoStaff(m, ts) {
 
 // --- PLANTA: PAINEL DE GESTÃO DO SECTOR SELECIONADO (ações reais de gestao.js) ---
 function selecionarZona(zoneId) {
+    mudarVistaUrgencia('mapa');
     zonaSelecionada = zoneId;
     chavePainelMapa = '';
     sincronizarMapa();
+    renderizarPainelMapa();
     document.getElementById('ed-painel')?.focus();
+}
+
+function fecharPainelMapa() {
+    const sala = document.getElementById(`edroom-${zonaSelecionada}`);
+    zonaSelecionada = null;
+    sincronizarMapa();
+    renderizarPainelMapa();
+    sala?.focus({ preventScroll: true });
 }
 
 // Arrastar um profissional para uma sala = alocação, com as regras de adicionarAlocacao()
@@ -724,9 +768,10 @@ function renderizarPainelMapa() {
     if (!painel) return;
     const estado = document.getElementById('ed-painel-estado');
     const acoes = document.getElementById('ed-painel-acoes');
+    painel.classList.toggle('com-sala', !!zonaSelecionada);
     if (!zonaSelecionada) {
         estado.innerHTML =
-            '<p class="ed-painel-vazio">Clica numa sala do mapa para ver o estado e gerir a equipa. Também podes arrastar um profissional para outra sala.</p>';
+            '<p class="ed-painel-vazio">Escolhe uma sala do mapa para ver o estado e gerir a equipa. Com rato, também podes arrastar um profissional para outra sala.</p>';
         acoes.innerHTML = '';
         chavePainelMapa = '';
         return;

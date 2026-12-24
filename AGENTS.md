@@ -35,6 +35,7 @@ Este ficheiro é a regra comum para Claude, Copilot, OpenCode, Codex, Jules e An
 | `js/ficha.js` | ficha do profissional (janela): atributos, evolução, formação, moral e pedidos; cartões do mercado (observar, negociar) |
 | `js/gestao.js` | ações do jogador: alocação, equipamentos, liderança, mercado, farmácia |
 | `js/mapa.js` | mapa tático animado com planta: salas com alertas, painel de gestão, arrastar profissionais (700 linhas: evitar ler se a tarefa não é o mapa) |
+| `js/mobile.js` | ecrãs até 820 px: vistas da urgência, folha "Mais", secções recolhidas (CSS no fim de `sns-manager.css`) |
 | `js/main.js` | menu, ajuda, ferramentas de teste no jogo, `window.onload` |
 | `sns-manager.html` / `sns-manager.css` | estrutura e estilos |
 | `tools/carregar-jogo.js` | carrega o motor no Node para testes |

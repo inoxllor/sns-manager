@@ -2,7 +2,7 @@
 <html lang="pt-PT">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <title>SNS Manager - Centro Tático de Urgências Hospitalares</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <!-- Fonte opcional: sem internet, usa a fonte do sistema -->
@@ -195,19 +195,22 @@
 
         <div class="nav-list" aria-label="Áreas principais">
             <button class="tab-btn active" type="button" onclick="switchTab('simulacao')" aria-label="Abrir Urgência ao vivo">
-                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h4l3-8 4 16 3-8h4"/></svg>Urgência ao vivo
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h4l3-8 4 16 3-8h4"/></svg><span class="nav-longo">Urgência ao vivo</span><span class="nav-curto" aria-hidden="true">Urgência</span>
             </button>
             <button class="tab-btn" type="button" onclick="switchTab('gabinete')" aria-label="Abrir Gabinete do Diretor">
-                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h18v12H3zM3 7l9 7 9-7"/></svg>Gabinete do Diretor <span id="gabinete-n" class="alert-count">0</span>
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h18v12H3zM3 7l9 7 9-7"/></svg><span class="nav-longo">Gabinete do Diretor</span><span class="nav-curto" aria-hidden="true">Gabinete</span> <span id="gabinete-n" class="alert-count">0</span>
             </button>
             <button class="tab-btn" type="button" onclick="switchTab('mercado')" aria-label="Abrir Contratação">
-                <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="4"/><path d="M2 21c0-4 3-6 7-6s7 2 7 6M17 11a3 3 0 1 0 0-6M22 21c0-3-2-5-5-5"/></svg>Contratação <span id="recursos-alertas-n" class="alert-count" hidden>0</span>
+                <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="4"/><path d="M2 21c0-4 3-6 7-6s7 2 7 6M17 11a3 3 0 1 0 0-6M22 21c0-3-2-5-5-5"/></svg><span class="nav-longo">Contratação</span><span class="nav-curto" aria-hidden="true">Contratar</span> <span id="recursos-alertas-n" class="alert-count" hidden>0</span>
             </button>
             <button class="tab-btn" type="button" onclick="switchTab('ranking')" aria-label="Abrir Liga SNS">
-                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0z"/></svg>Liga SNS
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0z"/></svg><span class="nav-longo">Liga SNS</span><span class="nav-curto" aria-hidden="true">Liga</span>
             </button>
             <button id="nav-testes" class="tab-btn" type="button" onclick="switchTab('testes')" hidden>
                 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3h6M10 3v6l-5 10h14l-5-10V3"/></svg>Testes
+            </button>
+            <button id="btn-mais" class="nav-mais" type="button" onclick="alternarMais()" aria-expanded="false" aria-controls="folha-mais" aria-label="Mais: gravar, menu, ajuda e preferências">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg><span aria-hidden="true">Mais</span>
             </button>
         </div>
 
@@ -217,7 +220,7 @@
             </div>
         </div>
 
-        <div class="sidebar-footer">
+        <div class="sidebar-footer" id="folha-mais">
             <button class="btn-secondary preferences-open" type="button" onclick="abrirPreferencias()" aria-haspopup="dialog">⚙️ Preferências</button>
             <div class="font-size-control" role="group" aria-label="Tamanho do texto">
                 <span class="sidebar-label" id="font-size-label">Tamanho do texto</span>
@@ -285,19 +288,25 @@
             <span class="gargalo-label">Gargalo</span><span id="gargalo-texto">—</span>
         </button>
 
-        <details id="turno-registo" class="card log-card turno-registo-sticky" open>
-            <summary class="card-header"><span>Registo do turno</span><span class="registo-hint">Recolher / expandir</span></summary>
+        <details id="turno-registo" class="card log-card turno-registo-sticky" data-recolher-mobile open>
+            <summary class="card-header"><span>Registo do turno</span><span id="registo-ultimo" class="registo-ultimo" aria-hidden="true"></span><span class="registo-hint">Recolher / expandir</span></summary>
             <div class="console-box" id="console-log" role="log" aria-live="polite" aria-relevant="additions"></div>
         </details>
 
         <div class="app-content">
     <!-- TAB 1: URGÊNCIA AO VIVO -->
-    <div id="tab-simulacao" class="tab-content active">
+    <div id="tab-simulacao" class="tab-content active" data-vista="resumo">
+        <div class="vistas-urgencia" role="group" aria-label="Vistas da urgência">
+            <button type="button" class="active" data-vista="resumo" aria-pressed="true" onclick="abrirVistaUrgencia('resumo')">Resumo</button>
+            <button type="button" data-vista="mapa" aria-pressed="false" onclick="abrirVistaUrgencia('mapa')">Mapa</button>
+            <button type="button" data-vista="equipa" aria-pressed="false" onclick="abrirVistaUrgencia('equipa')">Equipa</button>
+            <button type="button" data-vista="recursos" aria-pressed="false" onclick="abrirVistaUrgencia('recursos')">Recursos</button>
+        </div>
         <div class="ops-layout">
             <div class="ops-main">
-                <div class="section-head">
+                <div class="section-head salas-titulo">
                     <h2>Salas por prioridade (Manchester)</h2>
-                    <span><a href="#tab-alocacao">Gerir recursos humanos e logísticos</a></span>
+                    <span><a href="#tab-alocacao" onclick="switchTab('alocacao'); return false;">Gerir recursos humanos e logísticos</a></span>
                 </div>
                 <div class="heatmap-grid">
                     <div class="room-card" id="room-reanima">
@@ -341,7 +350,7 @@
                     </div>
                 </div>
 
-                <div class="card">
+                <div class="card fluxo-card">
                     <div class="card-header"><span>Fluxo do doente</span><button type="button" class="btn-secondary btn-mini map-context-link" onclick="switchTab('tactical')" aria-label="Abrir mapa tático do serviço">Abrir mapa tático →</button></div>
                     <div class="flow-strip">
                         <div class="flow-step"><span>Admissão</span><b id="ops-admissao">0</b></div>
@@ -355,7 +364,7 @@
                     </div>
                 </div>
 
-                <div class="card">
+                <div class="card equipa-card">
                     <div class="card-header"><span>Equipa de serviço</span><a href="#" onclick="switchTab('gabinete'); return false;">Ver escalas</a></div>
                     <div id="active-staff" class="staff-grid"></div>
                 </div>
@@ -378,7 +387,7 @@
                         Abrir o mapa tático ao iniciar o turno
                     </label>
                 </section>
-                <section class="card">
+                <section class="card alertas-card">
                     <div class="card-header"><span>Alertas</span><span id="ops-alertas-n" class="alert-count">0</span></div>
                     <ul id="ops-alertas" class="alert-list"></ul>
                 </section>
@@ -405,15 +414,16 @@
             <div class="ed-planta">
                 <div id="ed-map" class="ed-map"></div>
                 <aside id="ed-painel" class="ed-painel" tabindex="-1" aria-live="polite">
+                    <button id="ed-painel-fechar" class="btn-secondary btn-mini" type="button" onclick="fecharPainelMapa()" aria-label="Fechar o painel da sala">✕ Fechar</button>
                     <div id="ed-painel-estado"></div>
                     <div id="ed-painel-acoes" class="ed-painel-acoes"></div>
                 </aside>
             </div>
-            <div id="ed-legend" class="ed-legend"></div>
+            <details class="seccao-recolhivel" data-recolher-mobile open><summary>Legenda do mapa</summary><div id="ed-legend" class="ed-legend"></div></details>
         </div>
 
-        <div class="card">
-            <div class="card-header"><span>⚽ Cockpit de Análise de Fluxo Tático & Gargalos Operacionais</span></div>
+        <details class="card seccao-recolhivel" data-recolher-mobile open>
+            <summary class="card-header"><span>📈 Análise do fluxo e recomendações</span></summary>
             <div class="pitch-container">
                 <div class="grid-3">
                     <div class="pitch-sector">
@@ -481,7 +491,7 @@ var(--border-highlight); border-radius:10px; padding:15px; display:flex; flex-di
                     </div>
                 </div>
             </div>
-        </div></section><section id="tab-alocacao" class="ops-integrated-section" aria-labelledby="ops-resources-title"><div class="section-head"><h2 id="ops-resources-title">Recursos humanos e logísticos</h2><span>Alocação operacional por sector</span></div><div class="grid-2"><div class="card">
+        </details></section><section id="tab-alocacao" class="ops-integrated-section" aria-labelledby="ops-resources-title"><div class="section-head"><h2 id="ops-resources-title">Recursos humanos e logísticos</h2><span>Alocação operacional por sector</span></div><div class="grid-2"><div class="card">
                 <div class="card-header">
                     <span>👥 Alocação de Pessoal por Sector</span>
                     <span style="font-size:0.7rem; color:var(--accent-emerald);">Vários profissionais por sector · rácio e capacidade</span>
@@ -765,6 +775,7 @@ var(--border-highlight); border-radius:10px; padding:15px; display:flex; flex-di
 <script src="js/carreira-ui.js"></script>
 <script src="js/turno.js"></script>
 <script src="js/mapa.js"></script>
+<script src="js/mobile.js"></script>
 <script src="js/main.js"></script>
 <script src="js/preferencias.js"></script>
 </body>
