@@ -3,8 +3,14 @@
 function iniciarTurno() {
     if (state.shiftRunning) return;
     if (state.tutela?.despedido) {
-        mostrarToast('🚫 Foste despedido pela tutela. Começa um novo jogo noutro hospital.');
-        abrirMenuInicial();
+        // Carreira (js/carreira.js): com propostas, escolhe-se o hospital novo no Gabinete; sem propostas, novo jogo
+        if (state.carreira?.propostas.length) {
+            mostrarToast('🚫 Foste despedido pela tutela. Aceita uma proposta de outro hospital no Gabinete.');
+            switchTab('gabinete');
+        } else {
+            mostrarToast('🚫 Foste despedido pela tutela. Começa um novo jogo noutro hospital.');
+            abrirMenuInicial();
+        }
         return;
     }
     prepararTurno();

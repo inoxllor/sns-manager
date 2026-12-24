@@ -37,7 +37,7 @@ function renderizarTutela() {
 // Bloco do fim da época no relatório do turno
 function htmlEpocaRelatorio(f) {
     const acao = f.despedido
-        ? '<p><button class="btn-success" onclick="fecharRelatorio(); abrirMenuInicial()">Procurar outro hospital (novo jogo)</button></p>'
+        ? `<p>${state.carreira?.propostas.length ? '<button class="btn-success" onclick="fecharRelatorio(); switchTab(\'gabinete\')">Ver as propostas de outros hospitais</button> ' : ''}<button class="btn-secondary" onclick="fecharRelatorio(); abrirMenuInicial()">Novo jogo</button></p>`
         : '';
     return `<div class="rel-cenario-fim ${f.despedido ? 'rel-despedido' : ''}">
         <h2>🏛️ Fim da época ${f.epoca}: ${f.cumpridos} de ${f.total} objetivos</h2>

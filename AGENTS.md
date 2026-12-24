@@ -23,6 +23,7 @@ Este ficheiro é a regra comum para Claude, Copilot, OpenCode, Codex, Jules e An
 | `js/mercado.js` | olheiros (`OLHEIROS`), negociação de salário e contrato (`NEGOCIACAO`), ULS rivais, contratos a termo |
 | `js/internos.js` | internato médico (`INTERNATO` em config): concursos semanais, tutoria, fim do internato |
 | `js/imprensa.js` | imprensa (`IMPRENSA` em config, textos em `data/imprensa.js`): notícia do turno, conferências; ecrã em `js/tutela-ui.js` |
+| `js/carreira.js` | carreira do diretor (`CARREIRA` em config, prémios em `data/tutela.js`): prestígio, propostas, mudar de hospital; ecrã em `js/carreira-ui.js` |
 | `js/gabinete.js` | gabinete do diretor: `gerarAssuntos`, `decidirAssunto`, `modificador` (assuntos em `data/assuntos.js`) |
 | `js/cenarios.js` | cenários: `iniciarCenario`, `processarCenario`, `avancarCenario`, `pontuacaoCenario` |
 | `js/escalas.js` | escalas semanais (`p.semana`, `HORARIO` em config): presença por hora, `gerarEscala`, `encaixarNaEscala`, `alocarNoSector`, salário à hora, horas extra, tarefeiros (automáticos) e baixas |

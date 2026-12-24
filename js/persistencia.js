@@ -74,6 +74,7 @@ function aplicarCompatibilidade(s) {
     if (!s.tutela) s.tutela = tutelaVazia();
     if (!s.internato) s.internato = internatoVazio();
     if (!s.imprensa) s.imprensa = imprensaVazia();
+    if (!s.carreira) s.carreira = carreiraVazia(s);
     if (!Array.isArray(s.historico)) s.historico = [];
     if (!s.liga) {
         // Jogos antigos: a tabela que já existe continua, e o mês fecha quando completar os turnos

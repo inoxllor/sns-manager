@@ -215,3 +215,12 @@ Lista curta para não voltar a discutir. Acrescentar uma linha por decisão nova
   repõe as nove salas sempre que faltem e `reiniciarMapa()` limpa os marcadores ao trocar de jogo. As secções integradas
   abrem o separador que as contém (`SECCOES_INTEGRADAS`). Uma gravação danificada avisa e não altera o jogo aberto.
   Mudar de tema deixou de apagar as preferências de acessibilidade. Sem alterações ao motor.
+
+- 2026-12-24: Carreira do diretor (ideia 7). Prestígio 0–100 (`CARREIRA` em `config.js`, motor `js/carreira.js`, ecrã
+  no Gabinete em `js/carreira-ui.js`): +4 por objetivo da tutela cumprido, −3 por falhado, +5 por prémio e −15 por
+  despedimento. Prémios no fim da época (`PREMIOS_CARREIRA` em `data/tutela.js`): época perfeita, melhor urgência da região
+  (lugar médio ≤ 1,5) e urgência segura (≤ 0,1 mortes por turno). Com 4+ objetivos cumpridos chegam 2 propostas de
+  hospitais da dimensão acima; despedido, propostas da mesma dimensão ou abaixo (escolha pelo hash, sem `aleatorio()`),
+  válidas até ao fim da época seguinte. Aceitar recomeça noutro hospital (equipa nova com os lugares de `STAFF_INICIAL`,
+  liga, tutela, contas pela dimensão: €500 000 / €700 000 / €900 000), mantendo o diretor, as preferências e a carreira;
+  a confiança inicial da tutela sobe com o prestígio. Sem efeito na simulação de um hospital (sementes iguais à main).
