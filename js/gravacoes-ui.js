@@ -9,6 +9,7 @@ function atualizarMenuGravacoes() {
     const espacos = ESPACOS_GRAVACAO.map((n) => ({ n, jogo: lerEspaco(n) }));
     const recente = espacoMaisRecente();
     const aMeio = jogoEmCurso();
+    renderizarDesafioDoDia(); // js/desafio-dia-ui.js
 
     // Botão principal: continuar o último jogo gravado. A meio de um jogo, o principal é voltar a ele.
     const continuar = document.getElementById('btn-load-game');
@@ -77,7 +78,7 @@ function criarLinhaGravacao(n, jogo, aMeio) {
     if (aEscolherEspaco) botao('Substituir', () => iniciarNovoJogo(n), 'Substituir mesmo?');
     else {
         if (jogo && !jogo.danificado) botao('Carregar', () => carregarJogoSalvo(n));
-        if (aMeio) botao('Guardar aqui', () => guardarNoEspaco(n), jogo && n !== espacoAtivo ? 'Substituir mesmo?' : null);
+        if (aMeio && espacoAtivo) botao('Guardar aqui', () => guardarNoEspaco(n), jogo && n !== espacoAtivo ? 'Substituir mesmo?' : null);
         if (jogo) botao('Apagar', () => apagarDoMenu(n), 'Apagar mesmo?');
     }
     li.append(info, botoes);

@@ -446,6 +446,22 @@ const CENARIO_PONTOS = {
     recordesPorCenario: 5, // recordes guardados no browser por cenário
 };
 
+// Desafio do dia (js/desafio-dia.js; temas e metas em data/desafio-dia.js)
+const DESAFIO_DIA = {
+    primeiro: '2026-12-24', // dia do desafio n.º 1
+    orcamento: 60000, // menos do que na carreira: num só turno, gastar tem de ser uma escolha
+    // Num jogo novo o primeiro turno é fácil: aqui herda-se a urgência cheia do turno anterior e a equipa já cansada
+    pressao: 1.35, // afluência, a multiplicar pela do tema
+    reputacao: 80,
+    fadiga: 35,
+    salas: { reanima: 1, laranja: 5, amarelo: 11, verde: 15 },
+    fila: { admissao: 10, triagem: 8 },
+    passoTema: 5, // saltos na lista de temas e de hospitais de um dia para o outro (primos com o tamanho das listas)
+    passoHospital: 11,
+    maxGuardados: 400, // dias guardados no browser
+    link: 'https://inoxllor.github.io/sns-manager/',
+};
+
 // Presets de escala (js/escalas.js). Os fixos geram a escala semanal; os do jogador guardam a atual.
 // todosDeServico: escala completa (até à lotação de cada sector); folgaMaxima: escala mínima
 // (uma pessoa por sector em cada hora, se houver gente).

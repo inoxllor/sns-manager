@@ -139,7 +139,7 @@ function prepararRetomaTurno(s) {
 // --- TRÊS ESPAÇOS DE GRAVAÇÃO ---
 // O espaço 1 usa a chave de sempre: quem já tinha um jogo gravado encontra-o lá.
 const ESPACOS_GRAVACAO = [1, 2, 3];
-let espacoAtivo = 1; // onde grava o jogo aberto, incluindo a gravação automática
+let espacoAtivo = 1; // onde grava o jogo aberto, incluindo a gravação automática; null no desafio do dia, que não se grava
 
 function chaveEspaco(n) {
     return n === 1 ? 'sns_manager_save' : `sns_manager_save_${n}`;
@@ -177,6 +177,10 @@ function apagarEspaco(n) {
 
 // automatico = true: gravação no fim de cada turno, sem toast (o relatório do turno já tem um)
 function salvarJogo(automatico = false) {
+    if (!espacoAtivo) {
+        if (!automatico) mostrarToast('O desafio do dia não se grava: joga-se de uma vez.');
+        return false;
+    }
     try {
         localStorage.setItem(chaveEspaco(espacoAtivo), JSON.stringify({ ...state, timerId: null, gravadoEm: Date.now() }));
     } catch (e) {
@@ -203,6 +207,7 @@ function carregarJogoSalvo(espaco = espacoMaisRecente() ?? espacoAtivo) {
         }
         if (state.timerId) clearInterval(state.timerId); // evita dois temporizadores ao carregar durante um turno
         Object.assign(state, gravado);
+        definirSemente(null); // a semente de um cenário ou desafio aberto antes não passa para este jogo
         espacoAtivo = espaco;
         garantirEscala(); // jogos de antes das escalas semanais
         prepararRetomaTurno(state);

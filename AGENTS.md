@@ -12,6 +12,7 @@ Este ficheiro é a regra comum para Claude, Copilot, OpenCode, Codex, Jules e An
 | `data/equipamentos.js` | `EQUIP_CATALOG` (preço, sectores, efeitos) e `MARCAS_EQUIP` (marcas: preço, efeito, avarias, manutenção) |
 | `data/eventos.js` | `EVENTOS` aleatórios (probabilidade, texto, `aplicar(state)`) |
 | `data/cenarios.js` | `CENARIOS` oficiais (turnos, semente, modificadores, surtos) |
+| `data/desafio-dia.js` | `TEMAS_DIA` (tema de cada dia, formato dos cenários) e `METAS_DIA` |
 | `data/imprensa.js` | `NOTICIAS` (títulos, perguntas e respostas da conferência de imprensa) |
 | `data/doentes.js` | `HISTORIAS_DOENTES`: doentes com nome, cenas, opções e desfechos |
 | `data/crises.js` | `CRISES` em cadeia, no formato das histórias (motor em `js/historias.js`, números em `CRISE`) |
@@ -33,6 +34,7 @@ Este ficheiro é a regra comum para Claude, Copilot, OpenCode, Codex, Jules e An
 | `js/carreira.js` | carreira do diretor (`CARREIRA` em config, prémios em `data/tutela.js`): prestígio, propostas, mudar de hospital; ecrã em `js/carreira-ui.js` |
 | `js/gabinete.js` | gabinete do diretor: `gerarAssuntos`, `decidirAssunto`, `modificador` (assuntos em `data/assuntos.js`) |
 | `js/cenarios.js` | cenários: `iniciarCenario`, `processarCenario`, `avancarCenario`, `pontuacaoCenario` |
+| `js/desafio-dia.js` | desafio do dia (`DESAFIO_DIA` em config): `desafioDoDia(data)`, resultado, sequência e texto a partilhar; é o cenário `dia`; ecrã em `js/desafio-dia-ui.js` |
 | `js/escalas.js` | escalas semanais (`p.semana`, `HORARIO` em config): presença por hora, `gerarEscala`, `encaixarNaEscala`, `alocarNoSector`, salário à hora, horas extra, tarefeiros (automáticos) e baixas |
 | `js/simulacao.js` | motor sem DOM: `prepararTurno`, `passoSimulacao`, `processarEntradaDoentes`, `processarAtendimento`, `processarFadiga`, `eventosAleatorios`, `fecharTurno`, `simularTurnoCompleto` |
 | `js/persistencia.js` | `salvarJogo`, `carregarJogoSalvo`, `aplicarCompatibilidade`, preferências |

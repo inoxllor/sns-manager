@@ -340,3 +340,11 @@ Lista curta para não voltar a discutir. Acrescentar uma linha por decisão nova
   reparação do gerador no Gabinete faz o gerador falhar na crise de energia. Não há crises nos cenários. Equilíbrio, sempre com a
   opção por omissão (32 sementes × 56 turnos): sem gestão −€1 709 → −€1 942 por turno; a contratar +€1 896 → +€1 675; mortes
   1,03 e 0,27 → 0,31. Decidir bem custa menos.
+
+- 2026-12-24: Desafio do dia (ideia 5). A data local escolhe o tema, o hospital e a semente, por isso não é preciso servidor: com
+  as mesmas decisões o resultado é o mesmo em qualquer browser. É um cenário de um turno (`id: 'dia'`). O primeiro turno
+  de um jogo novo resolve-se sozinho; por isso herda-se a urgência cheia, com mais 35% de doentes, €60 000 e sem tarefeiros
+  automáticos. Conta a primeira tentativa acabada, guardada no browser; as outras são treino. É só honra: sem servidor não há
+  forma de confirmar resultados. Partilham-se pontos e cinco metas em quadrados, sem revelar decisões. Não ocupa espaço
+  de gravação, e o jogo aberto grava-se antes de começar. Em 26 dias simulados: sem gestão 649 pontos e 2,2 metas em média; a
+  contratar 11 pessoas, 781 e 2,8.
