@@ -196,7 +196,7 @@ function ritmoAtendimento(sectorId) {
         ritmo += efeitoEquipamento(e, 'throughput');
     });
     if (state.chiefDoctorId && SECTORS[sectorId] && SECTORS[sectorId].papelReq === 'medico') ritmo *= 1.15;
-    return ritmo * modificador('ritmo', sectorId); // decisões do gabinete (contingência, greve, avarias)
+    return ritmo * fatorObras('ritmo', sectorId) * modificador('ritmo', sectorId); // decisões do gabinete (contingência, greve, avarias)
 }
 // Doentes que a triagem classifica por passo (4 por enfermeiro com rendimento 1.0, mais perks de triagem)
 function capacidadeTriagem() {
@@ -204,7 +204,7 @@ function capacidadeTriagem() {
     if (!equipa.length) return 1;
     let cap = equipa.reduce((t, p) => t + (4 + bonusPerkDe(p, 'triagem', 'triagem')) * rendimentoProfissional(p, 'triagem'), 0);
     if (state.chiefNurseId) cap *= 1.2;
-    cap *= modificador('ritmo', 'triagem');
+    cap *= fatorObras('ritmo', 'triagem') * modificador('ritmo', 'triagem');
     return Math.max(1, Math.round(cap));
 }
 // Fator de velocidade de diagnóstico global (MCDT): 1.0 = normal, >1 mais rápido
@@ -247,7 +247,7 @@ function recalcularCapacidades() {
         equipAtivoDoSector(sectorId).forEach((e) => {
             extra += efeitoEquipamento(e, 'capacidade');
         });
-        state.rooms[sala].max = ROOM_BASE[sala] + extra;
+        state.rooms[sala].max = ROOM_BASE[sala] + extra + lugaresObras(sala);
         if (state.rooms[sala].current > state.rooms[sala].max) state.rooms[sala].current = state.rooms[sala].max;
         // Quem espera cama nunca é mais do que os doentes na sala
         const ag = state.internamento?.aguardam;

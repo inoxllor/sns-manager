@@ -134,6 +134,7 @@ function mudarDeHospital(id) {
     state.budget = CARREIRA.orcamento[h.dimensao] || CARREIRA.orcamento.medio;
     state.staff = equipaNovoHospital();
     state.tutela = tutelaVazia();
+    state.obras = obrasVazio();
     state.desafios = desafiosVazio(); // o reconhecimento é do hospital, não do diretor
     state.tutela.confianca = Math.min(100, Math.round(TUTELA.confiancaInicial + carreira.prestigio * CARREIRA.confiancaPorPrestigio));
     hospitalAtualCarreira();

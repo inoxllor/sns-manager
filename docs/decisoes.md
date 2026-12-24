@@ -326,3 +326,10 @@ Lista curta para não voltar a discutir. Acrescentar uma linha por decisão nova
   recompensa quem prepara a escala. Há épocas calmas para compensar as cheias. Não gasta `aleatorio()` e não conta nos
   cenários. Equilíbrio (32 sementes × 56 turnos): sem gestão −€1 627 → −€1 709 por turno e 1,01 → 1,03 mortes; a contratar
   até 28 pessoas +€2 107 → +€1 896 e 0,25 → 0,27 mortes.
+
+- 2026-12-24: Obras no hospital (ideia 3). Seis obras em `data/obras.js`, uma de cada vez, pagas à cabeça: durante os turnos
+  de obra a sala perde lugares ou ritmo e depois fica com mais. Ao ritmo normal pode haver até três turnos de atraso; também
+  de noite custa mais, acaba antes e não se atrasa. Quem estava nas macas que saem volta à fila da triagem. As melhorias
+  imediatas que já existiam (Lab Fast-Track, RX digital, UICD) ficam como estavam. Os atrasos usam `sorteioHistoria()`. Sem obras, a
+  simulação é igual à de antes. Uma obra de lugares só compensa com equipa para os usar; a da triagem é a que mais rende e
+  por isso é cara. Ao mudar de hospital as obras ficam para trás.

@@ -147,6 +147,9 @@
                 <h3>💶 Economia</h3>
                 <p>No fecho de cada turno entram financiamento base, receitas por altas e internamentos e eventuais bónus de reputação. São pagos salários e custos operacionais; a reputação baixa e os eventos adversos podem trazer penalizações. Gere a tesouraria para manter o hospital sustentável.</p>
 
+                <h3>🏗️ Obras do hospital</h3>
+                <p>No Gabinete, entre turnos, podes ampliar salas, renovar a triagem ou abrir uma via verde do AVC. A obra paga-se à cabeça e dura vários turnos: até acabar, o sector fica com menos lugares ou trabalha mais devagar; depois ganha para sempre. Faz-se uma obra de cada vez. Escolhe uma época calma do calendário para a começar.</p>
+
                 <h3>📅 Calendário</h3>
                 <p>Cada mês do jogo são 14 turnos: uma semana, de segunda a domingo. Um jogo novo começa em março. Santos Populares, agosto, vagas de frio, Natal e outras datas mudam o número de doentes e o tipo de casos, e o efeito depende de o hospital ser do litoral, de uma grande cidade ou do interior. O cartão Próximas horas avisa com antecedência. Nos cenários não há calendário.</p>
 
@@ -540,6 +543,7 @@ var(--border-highlight); border-radius:10px; padding:15px; display:flex; flex-di
             </div>
         </section>
         <div class="grid-2">
+            <div style="display:flex; flex-direction:column; gap:16px;">
             <div class="card">
                 <div class="card-header">
                     <span>📨 Caixa de entrada</span>
@@ -547,6 +551,11 @@ var(--border-highlight); border-radius:10px; padding:15px; display:flex; flex-di
                 </div>
                 <div id="gabinete-pedidos" class="gabinete-lista"></div>
                 <div id="gabinete-caixa" class="gabinete-lista"></div>
+            </div>
+            <div class="card">
+                <div class="card-header"><span>🏗️ Obras do hospital</span></div>
+                <div id="gabinete-obras"></div>
+            </div>
             </div>
             <div style="display:flex; flex-direction:column; gap:16px;">
                 <div class="card">
@@ -775,6 +784,7 @@ var(--border-highlight); border-radius:10px; padding:15px; display:flex; flex-di
 <script src="data/imprensa.js"></script>
 <script src="data/doentes.js"></script>
 <script src="data/calendario.js"></script>
+<script src="data/obras.js"></script>
 <script src="js/config.js"></script>
 <script src="js/estado.js"></script>
 <script src="js/rng.js"></script>
@@ -793,6 +803,7 @@ var(--border-highlight); border-radius:10px; padding:15px; display:flex; flex-di
 <script src="js/imprensa.js"></script>
 <script src="js/historias.js"></script>
 <script src="js/calendario.js"></script>
+<script src="js/obras.js"></script>
 <script src="js/carreira.js"></script>
 <script src="js/alertas.js"></script>
 <script src="js/relatorio.js"></script>
@@ -811,6 +822,7 @@ var(--border-highlight); border-radius:10px; padding:15px; display:flex; flex-di
 <script src="js/tutela-ui.js"></script>
 <script src="js/desafios-ui.js"></script>
 <script src="js/historias-ui.js"></script>
+<script src="js/obras-ui.js"></script>
 <script src="js/carreira-ui.js"></script>
 <script src="js/turno.js"></script>
 <script src="js/mapa.js"></script>

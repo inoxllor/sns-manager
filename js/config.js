@@ -221,6 +221,16 @@ const IMPRENSA = {
 const CALENDARIO = {
     mesInicial: 2, // um jogo novo começa em março, mês calmo (0 = janeiro)
 };
+// --- OBRAS DO HOSPITAL (js/obras.js; lista em data/obras.js) ---
+const OBRAS_HOSPITAL = {
+    // custo e duracao multiplicam os da obra; atraso: hipótese de atrasar um turno em cada fecho
+    modos: {
+        normal: { nome: 'Ritmo normal', custo: 1, duracao: 1, atraso: 0.1 },
+        acelerada: { nome: 'Também de noite', custo: 1.35, duracao: 0.6, atraso: 0 },
+    },
+    maxAtrasos: 3,
+    reputacaoInauguracao: 3,
+};
 // --- HISTÓRIAS (js/historias.js; textos em data/doentes.js): no máximo uma cena por turno ---
 const HISTORIAS = {
     primeiroTurno: 1, // o primeiro turno do jogo (0) fica livre para aprender

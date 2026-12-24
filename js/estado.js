@@ -107,4 +107,6 @@ const state = {
     historias: null,
     // Calendário português (js/calendario.js): mês do ano em que o jogo começou
     calendario: null,
+    // Obras do hospital (js/obras.js): a que está em curso e as feitas
+    obras: null,
 };
