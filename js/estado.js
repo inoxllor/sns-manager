@@ -98,4 +98,6 @@ const state = {
     internato: { vagas: [], proximoConcurso: 0, seq: 100000 },
     // Imprensa (js/imprensa.js): notícias recentes, conferência por responder, último turno de cada tipo
     imprensa: { noticias: [], conferencia: null, ultimoTipo: {} },
+    // Carreira do diretor (js/carreira.js): prestígio, hospitais, prémios e propostas
+    carreira: null,
 };

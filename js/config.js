@@ -210,6 +210,20 @@ const IMPRENSA = {
     prazoConferencia: 2, // turnos para responder à imprensa
     maxNoticias: 20, // notícias guardadas
 };
+// --- CARREIRA DO DIRETOR (js/carreira.js; prémios em data/tutela.js) ---
+// Prestígio 0–100: sobe com objetivos da tutela cumpridos e prémios. Uma boa época traz propostas de hospitais
+// maiores; um despedimento traz propostas de hospitais da mesma dimensão ou menores.
+const CARREIRA = {
+    prestigioInicial: 30,
+    porCumprido: 4,
+    porFalhado: -3,
+    porPremio: 5,
+    despedimento: -15,
+    propostasMinCumpridos: 4, // objetivos cumpridos numa época para receber propostas de hospitais maiores
+    numPropostas: 2,
+    orcamento: { medio: 500000, grande: 700000, central: 900000 }, // tesouraria ao chegar a um hospital novo
+    confiancaPorPrestigio: 0.2, // confiança inicial da tutela no hospital novo: base + prestígio × 0,2
+};
 const INDICADORES = {
     maxHistorico: 60, // turnos guardados em state.historico (30 dias)
 };

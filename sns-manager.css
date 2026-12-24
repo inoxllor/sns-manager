@@ -1959,3 +1959,23 @@ body.theme-retro .ed-room .ed-room-label::before {
 .turno-estado[data-fase="prorrogacao"]::before { content: '⏳'; }
 .turno-estado[data-fase="pausa"] { color: var(--heat-mid); }
 .turno-estado[data-fase="pausa"]::before { content: '❚❚'; }
+
+
+/* Controlos Play/Pausa no cabeçalho: Play fica sempre imediatamente antes de Pausa. */
+.speed-btn.play-btn:not(:disabled) {
+    background: var(--btn-primary-bg);
+    color: var(--btn-primary-fg);
+}
+.speed-btn.play-btn:disabled {
+    opacity: .45;
+    cursor: not-allowed;
+}
+.speed-btn:disabled {
+    opacity: .45;
+    cursor: not-allowed;
+}
+
+/* --- CARREIRA DO DIRETOR (js/carreira-ui.js) --- */
+.carreira-titulo { font-size: 0.85rem; margin: 10px 0 4px; color: var(--text-muted); }
+.carreira-hospitais li { grid-template-columns: 1fr auto; }
+.carreira-propostas { margin: 8px 0; }

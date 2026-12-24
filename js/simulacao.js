@@ -500,6 +500,8 @@ function fecharTurno() {
         tempoLaranja: tempos.laranja,
         fimDeMes: liga.fimDeMes,
     });
+    // --- CARREIRA DO DIRETOR (js/carreira.js): prémios, prestígio e propostas no fim da época ---
+    const carreira = processarCarreira(tutela);
     // --- IMPRENSA (js/imprensa.js): notícia do turno e conferência de imprensa ---
     const imprensa = processarImprensa({
         mortes: state.turno.criticosPerdidos,
@@ -515,6 +517,7 @@ function fecharTurno() {
         liga,
         tutela,
         imprensa,
+        carreira,
         fadigaFimTurno,
         eventosAdversos: state.turno.eventosAdversos,
         custoEventos,
