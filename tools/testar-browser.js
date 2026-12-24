@@ -3,9 +3,12 @@
 // Instalação pontual: npm install --no-save --package-lock=false playwright && npx playwright install chromium
 // Abre sns-manager.html por file:// e valida percursos reais: novo jogo, navegação durante o turno,
 // mapa, bloqueios de gestão, fim de turno, temas, impressão, e persistência após recarregar.
+// Depois corre os percursos por tema de tools/browser/ (cada um numa página isolada).
 const path = require('node:path');
 const fs = require('node:fs');
 const assert = require('node:assert/strict');
+
+const PERCURSOS = ['mapa'];
 
 let chromium;
 try {
@@ -42,10 +45,10 @@ async function main() {
         d.dismiss();
     });
 
-    const captura = async (nome) => {
+    const captura = async (nome, pagina = page) => {
         if (!pastaCapturas) return;
         fs.mkdirSync(pastaCapturas, { recursive: true });
-        await page.screenshot({ path: path.join(pastaCapturas, `${nome}.jpg`), fullPage: true, type: 'jpeg', quality: 60 });
+        await pagina.screenshot({ path: path.join(pastaCapturas, `${nome}.jpg`), fullPage: true, type: 'jpeg', quality: 60 });
     };
     const ativo = async (id) => page.locator(`#tab-${id}`).evaluate((el) => el.classList.contains('active'));
 
@@ -196,6 +199,10 @@ async function main() {
     await page.reload();
     await page.locator('#btn-load-game').click();
     await page.waitForFunction(() => document.getElementById('main-menu-overlay').style.display === 'none');
+    verificar(
+        (await page.locator('#ed-map .ed-room').count()) === 9,
+        'A planta não foi reconstruída com as nove salas depois de carregar o jogo.',
+    );
     const recuperado = await page.evaluate(() => ({
         turnCount: state.turnCount,
         budget: state.budget,
@@ -217,7 +224,19 @@ async function main() {
         `A página tem overflow horizontal em mobile (${largura.pagina}px > ${largura.viewport}px).`,
     );
     verificar(await page.locator('.nav-list').isVisible(), 'A navegação não está visível em mobile.');
+    await page.evaluate(() => switchTab('simulacao'));
+    verificar((await page.locator('#ed-map .ed-room').count()) === 9, 'A planta perdeu salas ao abrir a urgência em mobile.');
+    verificar(
+        await page.locator('#ed-map').evaluate((el) => el.getBoundingClientRect().width > 0),
+        'A planta não tem largura visível em mobile.',
+    );
     await captura('07-mobile');
+
+    const pedidos = opcao('percursos', PERCURSOS.join(',')).split(',').filter(Boolean);
+    for (const nome of pedidos) {
+        await require(`./browser/${nome}.js`)({ browser, url, erros, captura });
+        console.log(`Percurso ${nome}: concluído.`);
+    }
 
     await browser.close();
     if (erros.length) {
