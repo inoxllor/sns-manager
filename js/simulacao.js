@@ -6,8 +6,11 @@
 // Reinicia os contadores no início de um turno (usado pelo browser e pelos testes)
 function prepararTurno() {
     iniciarEscalaDoTurno(); // antes de o turno arrancar: a escala só muda entre turnos
+    objetivosDoTurno(); // js/desafios.js: as propostas fecham antes de o turno arrancar
     state.shiftRunning = true;
+    const previsaoMax = preverAfluencia().max;
     state.turno = turnoVazio();
+    state.turno.previsaoMax = previsaoMax;
     state.turno.medidas.exames.concluidosInicio = state.mcdt.concluidos;
     state.avisouProrrogacao = false;
     recalcularCapacidades();
@@ -30,6 +33,8 @@ function turnoVazio() {
         receita: 0,
         custos: 0,
         chegadas: 0,
+        previsaoMax: null, // chegadas esperadas no máximo; acima disso o turno é excecional (js/desafios.js)
+        externos: 0, // acidentes e outros eventos que o diretor não controla
         pausaInteligenteDisparada: false,
         desfechosAvisados: {},
         alertasVistos: {},
@@ -441,6 +446,7 @@ function eventosAleatorios() {
         if (aleatorio() < ev.probabilidade) {
             logConsole(ev.texto, ev.tipo);
             ev.aplicar(state);
+            if (ev.externo) state.turno.externos++;
             return;
         }
     }
@@ -559,6 +565,7 @@ function fecharTurno() {
     };
     relatorio.analise = analisarTurno(relatorio);
     relatorio.indicadores = registarIndicadores(relatorio, liga);
+    relatorio.desafios = processarDesafios(relatorio);
     relatorio.cenario = avancarCenario(relatorio);
     return relatorio;
 }

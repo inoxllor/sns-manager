@@ -29,6 +29,7 @@ function renderizarTutela() {
     const classe = conf >= 60 ? 'nota-alta' : conf >= 30 ? 'nota-media' : 'nota-baixa';
     el.innerHTML = `
         <p class="ficha-legenda">Época ${t.epoca} · faltam ${restam} turno(s) · cada objetivo cumprido vale €${TUTELA.premioPorObjetivo.toLocaleString('pt-PT')}</p>
+        <div class="ficha-linha"><span>Época</span>${htmlBarra(t.turnoNaEpoca, TUTELA.turnosPorEpoca, `Época: ${t.turnoNaEpoca} de ${TUTELA.turnosPorEpoca} turnos`)}<span>${t.turnoNaEpoca}/${TUTELA.turnosPorEpoca}</span></div>
         <ul class="tutela-objetivos">${htmlObjetivos(objetivosTutela())}</ul>
         <div class="ficha-linha"><span>Confiança da tutela</span><span class="ficha-barra"><span style="width:${conf}%"></span></span><span class="ficha-nota ${classe}">${conf}</span></div>
         <p class="ficha-legenda">Abaixo de ${TUTELA.limiteDespedimento} no fim de uma época, o diretor é despedido.${t.exigencia ? ` Nível de exigência ${t.exigencia}.` : ''}</p>`;

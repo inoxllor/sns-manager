@@ -250,6 +250,23 @@ const INDICADORES = {
 };
 
 // Desbloqueios de meta-gestão: turnos consecutivos sem mortes na Reanimação.
+// --- OBJETIVOS DE TURNO E DESAFIOS (js/desafios.js, textos em data/desafios.js) ---
+// Só dão pontos de reconhecimento; o único efeito fora deles é a confiança da tutela ao subir de nível.
+const DESAFIOS = {
+    // Meta = habitual × fator + passo, arredondada e dentro de [min, max]; 'inicial' enquanto não há habitual
+    metas: {
+        laranja: { inicial: 75, fator: 0.95, passo: 0, arredondar: 5, min: 60, max: 120 },
+        escoamento: { inicial: 75, fator: 1, passo: 2, arredondar: 1, min: 60, max: 95 },
+        saldo: { inicial: 0, fator: 1, passo: 300, arredondar: 100, min: -2000, max: 3000 },
+        erros: { inicial: 5, fator: 0.95, passo: 0, arredondar: 1, min: 2, max: 8 },
+        fadiga: { inicial: 30, fator: 0.95, passo: 0, arredondar: 1, min: 15, max: 60 },
+    },
+    pontosObjetivo: 3,
+    pontosFalhado: -1, // só quando foi o jogador a escolher
+    pontosEtapa: [5, 10, 20], // bronze, prata, ouro
+    confiancaPorNivel: 3, // confiança da tutela ao subir de nível (3 níveis: +9 no máximo)
+    acidentesExcecional: 5, // acidentes múltiplos num turno (o normal são 2) que o tornam excecional
+};
 const PROGRESSAO = {
     desbloqueios: { moral: 3, olheiros: 5, internato: 8, imprensa: 10 },
 };

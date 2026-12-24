@@ -379,6 +379,10 @@
                         <li><strong>Iniciar turno</strong> no topo do ecrã (ou barra de espaço): o mesmo botão pausa e retoma. Segue a barra <em>Gargalo</em> no topo e, no fim, lê o relatório do turno.</li>
                     </ol>
                 </section>
+                <section class="card objetivo-card">
+                    <div class="card-header"><span>🎯 Objetivo do turno</span></div>
+                    <div id="objetivo-turno"></div>
+                </section>
                 <section class="card turno-card">
                     <div class="card-header"><span>Próximas horas</span></div>
                     <p id="previsao-turno" class="previsao-turno"></p>
@@ -536,6 +540,10 @@ var(--border-highlight); border-radius:10px; padding:15px; display:flex; flex-di
                 <div class="card">
                     <div class="card-header"><span>📰 Imprensa</span></div>
                     <div id="gabinete-imprensa"></div>
+                </div>
+                <div class="card">
+                    <div class="card-header"><span>🎯 Objetivos e desafios</span></div>
+                    <div id="gabinete-desafios"></div>
                 </div>
                 <div class="card">
                     <div class="card-header"><span>🏛️ Objetivos da tutela</span></div>
@@ -747,6 +755,7 @@ var(--border-highlight); border-radius:10px; padding:15px; display:flex; flex-di
 <script src="data/assuntos.js"></script>
 <script src="data/cenarios.js"></script>
 <script src="data/tutela.js"></script>
+<script src="data/desafios.js"></script>
 <script src="data/imprensa.js"></script>
 <script src="js/config.js"></script>
 <script src="js/estado.js"></script>
@@ -767,6 +776,7 @@ var(--border-highlight); border-radius:10px; padding:15px; display:flex; flex-di
 <script src="js/carreira.js"></script>
 <script src="js/alertas.js"></script>
 <script src="js/relatorio.js"></script>
+<script src="js/desafios.js"></script>
 <script src="js/simulacao.js"></script>
 <script src="js/persistencia.js"></script>
 <script src="js/avatares.js"></script>
@@ -777,6 +787,7 @@ var(--border-highlight); border-radius:10px; padding:15px; display:flex; flex-di
 <script src="js/gestao.js"></script>
 <script src="js/ficha.js"></script>
 <script src="js/tutela-ui.js"></script>
+<script src="js/desafios-ui.js"></script>
 <script src="js/carreira-ui.js"></script>
 <script src="js/turno.js"></script>
 <script src="js/mapa.js"></script>

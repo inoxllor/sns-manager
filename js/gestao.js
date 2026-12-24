@@ -295,6 +295,7 @@ function renderizarGabinete() {
     ]);
     if (chave === chaveGabinete) return;
     chaveGabinete = chave;
+    renderizarDesafios(); // objetivos de turno e desafios (js/desafios-ui.js)
     renderizarTutela(); // objetivos da época (js/tutela-ui.js)
     renderizarCarreira(); // carreira do diretor (js/carreira-ui.js)
     renderizarImprensa();
