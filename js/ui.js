@@ -75,6 +75,7 @@ function switchTab(pedido) {
         atualizarSelectsLideranca();
         renderizarEscala();
     }
+    if (VISTA_DA_SECCAO[pedido]) mudarVistaUrgencia(VISTA_DA_SECCAO[pedido]);
     if (tabId !== pedido) document.getElementById(`tab-${pedido}`)?.scrollIntoView({ block: 'start' });
 }
 
@@ -83,7 +84,7 @@ function atualizarDisponibilidadeGestao() {
         const onclick = btn.getAttribute('onclick') || '';
         const tabId = onclick.match(/switchTab\('([^']+)'\)/)?.[1];
         const bloqueado = tabId ? tabBloqueadaDuranteTurno(tabId) : false;
-        btn.disabled = bloqueado;
+        // Fica clicável: ao tocar, switchTab() explica porque está fechada (num telemóvel não há dica ao passar o rato)
         btn.setAttribute('aria-disabled', String(bloqueado));
         if (bloqueado) btn.title = 'Disponível entre turnos';
         else if (btn.title === 'Disponível entre turnos') btn.removeAttribute('title');
@@ -106,6 +107,8 @@ function logConsole(msg, tipo = '') {
     if (tipo) div.className = `log-${tipo}`;
     div.innerHTML = `[${hora}] ${msg}`;
     box.appendChild(div);
+    const ultimo = document.getElementById('registo-ultimo');
+    if (ultimo) ultimo.textContent = msg.trim(); // última linha, visível com o registo recolhido
     box.scrollTop = box.scrollHeight;
 }
 
@@ -728,7 +731,7 @@ document.addEventListener('keydown', (event) => {
     const tabId = tabs[event.key];
     if (!tabId) return;
     const button = document.querySelector(`.nav-list .tab-btn[onclick="switchTab('${tabId}')"]`);
-    if (!button || button.disabled || button.hidden) return;
+    if (!button || button.hidden) return;
     event.preventDefault();
     switchTab(tabId);
 });

@@ -231,3 +231,11 @@ Lista curta para não voltar a discutir. Acrescentar uma linha por decisão nova
   válidas até ao fim da época seguinte. Aceitar recomeça noutro hospital (equipa nova com os lugares de `STAFF_INICIAL`,
   liga, tutela, contas pela dimensão: €500 000 / €700 000 / €900 000), mantendo o diretor, as preferências e a carreira;
   a confiança inicial da tutela sobe com o prestígio. Sem efeito na simulação de um hospital (sementes iguais à main).
+
+- 2026-12-24: Experiência, fase 3 (ecrãs pequenos, até 820 px). As quatro áreas e "Mais" passam para uma barra em baixo; o
+  menu lateral abre como folha em "Mais". O cabeçalho fica fixo com relógio, controlo do turno e quatro indicadores (menos
+  de 150 px). A Urgência ao vivo mostra uma vista de cada vez (Resumo, Mapa, Equipa, Recursos: `js/mobile.js`) em vez de
+  uma página de 7 000 px; nada foi retirado. Com o mapa abaixo de 780 px a planta usa duas colunas (`PLANTA_ESTREITA`) e
+  as mesmas nove salas. O painel da sala abre por cima da barra e fecha com um botão. As áreas fechadas durante o turno
+  continuam a reagir ao toque para explicar porquê. Percurso `tools/browser/mobile.js` em seis ecrãs: sem scroll
+  horizontal, alvos de 40 px ou mais, letra de 10,5 px ou mais.

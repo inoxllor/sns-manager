@@ -48,6 +48,9 @@ module.exports = async function percursoMapa(ctx) {
     for (const [ecra, contexto] of Object.entries(ECRAS)) {
         const page = await abrirPagina({ ...ctx, contexto, nome: `mapa ${ecra}` });
         await novoJogo(page);
+        // No telemóvel a planta está na vista Mapa da Urgência
+        const abrirMapa = () => page.evaluate(() => switchTab('tactical'));
+        await abrirMapa();
         await confirmarPlanta(page, `${ecra}, novo jogo`);
 
         // Turno em curso, com o temporizador parado para comparar sempre o mesmo instante
@@ -63,6 +66,7 @@ module.exports = async function percursoMapa(ctx) {
         for (const destino of ['ranking', 'simulacao', 'tactical', 'alocacao']) {
             await page.evaluate((id) => switchTab(id), destino);
             if (destino !== 'ranking') {
+                if (ecra === 'mobile') await abrirMapa();
                 verificar(await page.locator('#ed-map').isVisible(), `${ecra}: abrir "${destino}" deixou a planta escondida.`);
                 await confirmarPlanta(page, `${ecra}, depois de abrir ${destino}`);
             }
@@ -80,6 +84,7 @@ module.exports = async function percursoMapa(ctx) {
         const minutos = await page.evaluate(() => state.shiftMinutes);
         await page.reload({ waitUntil: 'domcontentloaded' });
         await page.locator('#btn-load-game').click();
+        await abrirMapa();
         await page.evaluate(() => pausarSimulacao());
         assert.equal(await page.evaluate(() => state.shiftMinutes), minutos, `${ecra}: o turno gravado perdeu o relógio.`);
         await confirmarPlanta(page, `${ecra}, jogo carregado depois de recarregar`);
@@ -113,6 +118,7 @@ module.exports = async function percursoMapa(ctx) {
         });
         await page.reload({ waitUntil: 'domcontentloaded' });
         await page.locator('#btn-load-game').click();
+        await abrirMapa();
         await confirmarPlanta(page, `${ecra}, gravação antiga`);
 
         // Uma gravação estragada avisa e não toca no jogo aberto
