@@ -361,4 +361,4 @@ Lista curta para não voltar a discutir. Acrescentar uma linha por decisão nova
   os doentes, monitor quando há alguém na Reanimação, alarmes, sirene e altifalante. Vem ligado, a volume moderado, com botão
   de silêncio no menu lateral e volume nas Preferências; só toca com o turno a correr e a página à vista, e nada existe só em
   som. As 29 medalhas são do jogador e não do jogo gravado: ficam no browser, sem prémios, para não mexerem no
-  equilíbrio. Onze são secretas, quase todas de azar ou de asneiras.
+  equilíbrio. Dez são secretas, quase todas de azar ou de asneiras.
