@@ -105,6 +105,8 @@ const state = {
     carreira: null,
     // Histórias de doentes (js/historias.js): cena ativa, cenas marcadas e diário
     historias: null,
+    // Hospitais vizinhos (js/rede.js): relação, carga, memória e pedido por responder
+    rede: null,
     // Calendário português (js/calendario.js): mês do ano em que o jogo começou
     calendario: null,
     // Obras do hospital (js/obras.js): a que está em curso e as feitas

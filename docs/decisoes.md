@@ -348,3 +348,11 @@ Lista curta para não voltar a discutir. Acrescentar uma linha por decisão nova
   forma de confirmar resultados. Partilham-se pontos e cinco metas em quadrados, sem revelar decisões. Não ocupa espaço
   de gravação, e o jogo aberto grava-se antes de começar. Em 26 dias simulados: sem gestão 649 pontos e 2,2 metas em média; a
   contratar 11 pessoas, 781 e 2,8.
+
+- 2026-12-24: Rede regional (ideia 6). Três vizinhos, os rivais da liga mais próximos, com relação de 0 a 100, carga e memória
+  das últimas cinco interações. Durante o turno pode-se desviar ambulâncias (−30% de doentes em três horas, uma vez por turno) e
+  transferir quem espera cama; o ecrã diz antes se aceitam e porquê, sem sorteio. Cada pedido gasta relação e só se recupera
+  ajudando quando são eles a pedir, no Gabinete. Com má relação mandam ambulâncias; com boa, abrem camas. Não responder custa
+  menos do que recusar, para quem ignora a rede não ser castigado. Nos cenários há as ações, mas não os pedidos. Equilíbrio sem
+  usar a rede (32 sementes × 56 turnos): sem gestão −€1 942 → −€1 719 por turno; a contratar +€1 675 → +€1 828; mortes iguais
+  (as diferenças são de outra sequência de histórias).

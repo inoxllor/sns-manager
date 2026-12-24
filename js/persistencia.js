@@ -85,6 +85,7 @@ function aplicarCompatibilidade(s) {
     if (typeof s.calendario?.mesInicial !== 'number') s.calendario = calendarioVazio();
     if (!s.obras || !Array.isArray(s.obras.feitas)) s.obras = obrasVazio();
     s.historias = { ...historiasVazio(s.turnCount || 1), ...(s.historias && typeof s.historias === 'object' ? s.historias : {}) };
+    if (!Array.isArray(s.rede?.vizinhos)) s.rede = criarRede(s.hospitalId);
     if (!s.carreira) s.carreira = carreiraVazia(s);
     if (!Array.isArray(s.historico)) s.historico = [];
     if (!s.liga) {

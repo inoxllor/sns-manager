@@ -40,6 +40,7 @@ function escolherHospital(id) {
     state.hospitalName = h.nome;
     state.league = montarLiga(h.id);
     state.liga = { mes: 1, turnoNoMes: 0, resultados: [] };
+    state.rede = criarRede(h.id); // js/rede.js
     return h;
 }
 

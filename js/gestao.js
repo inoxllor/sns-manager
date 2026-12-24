@@ -315,6 +315,8 @@ function renderizarGabinete() {
         state.carreira.propostas.length,
         state.historias.diario.length,
         state.obras,
+        state.rede.pedido,
+        state.rede.vizinhos,
         state.budget, // os botões das obras dependem do saldo
         state.historias.diario[0]?.turno,
     ]);
@@ -326,6 +328,7 @@ function renderizarGabinete() {
     renderizarImprensa();
     renderizarHistorias(); // js/historias-ui.js
     renderizarObras(); // js/obras-ui.js
+    renderizarRedeGabinete(); // js/rede-ui.js
     // Pedidos da equipa (moral, js/moral.js): resposta direta ao profissional
     document.getElementById('gabinete-pedidos').innerHTML = pedidos.map((p) => htmlPedido(p, true)).join('');
     caixa.innerHTML = '';
