@@ -32,6 +32,7 @@ Este ficheiro é a regra comum para Claude, Copilot, OpenCode, Codex, Jules e An
 | `js/turno.js` | temporizador do browser: `iniciarTurno`, `tickSimulacao`, `concluirTurno` |
 | `js/alertas.js` | motor dos alertas com ação: `alertasOperacionais()`, `alertasPorNotificar()` (`ALERTAS` em config); ecrã em `js/alertas-ui.js` |
 | `js/relatorio.js` | análise do turno: `medirTurno` (por passo), `analisarTurno`, gargalo e causas, `habitualDoTurno`, tendências (`RELATORIO` em config); ecrã em `js/relatorio-ui.js` (quatro camadas) |
+| `js/desafios.js` | objetivos de turno, desafios e reconhecimento do hospital (`DESAFIOS` em config, textos em `data/desafios.js`); ecrã em `js/desafios-ui.js` |
 | `js/avatares.js` | avatares em pixel art (traços por hash do índice, roupa por papel) |
 | `js/ui.js` | `atualizarUI`, `switchTab`, `logConsole`, `mostrarToast`, ranking |
 | `js/ficha.js` | ficha do profissional (janela): atributos, evolução, formação, moral e pedidos; cartões do mercado (observar, negociar) |

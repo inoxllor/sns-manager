@@ -298,13 +298,7 @@ function atualizarProgressaoTurno() {
     Object.entries(PROGRESSAO.desbloqueios).forEach(([id, limiar]) => {
         if (state.progressao.turnosSeguros >= limiar && !sistemaDesbloqueado(id)) {
             state.progressao.desbloqueados.push(id);
-            const nomes = {
-                moral: 'Gestão da moral e conversas individuais',
-                olheiros: 'Olheiros e relatórios de recrutamento',
-                internato: 'Internato médico',
-                imprensa: 'Imprensa e comunicação pública',
-            };
-            logConsole(`🔓 Novo sistema desbloqueado: ${nomes[id]}.`, 'success');
+            logConsole(`🔓 Novo sistema desbloqueado: ${NOME_SISTEMA[id]}.`, 'success');
         }
     });
     return { turnosSeguros: state.progressao.turnosSeguros, desbloqueados: [...state.progressao.desbloqueados] };

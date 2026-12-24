@@ -6,6 +6,7 @@
 const EVENTOS = [
     {
         id: 'acidente-multiplo',
+        externo: true, // não depende do diretor (js/desafios.js)
         probabilidade: 0.04,
         texto: '🚨 Acidente Rodoviário Múltiplo! Entrada súbita de 4 doentes críticos.',
         tipo: 'alert',

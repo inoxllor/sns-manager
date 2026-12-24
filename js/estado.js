@@ -80,6 +80,9 @@ const state = {
     // Progressão: turnos consecutivos sem perder doentes na Reanimação e sistemas já desbloqueados.
     progressao: { turnosSeguros: 0, desbloqueados: [] },
 
+    // Objetivos de turno, desafios e reconhecimento do hospital (js/desafios.js)
+    desafios: null,
+
     // Gabinete do diretor: assuntos por decidir, decisões tomadas e efeitos temporários (js/gabinete.js)
     gabinete: { caixa: [], historico: [], seq: 1 },
     modificadores: [],

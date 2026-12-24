@@ -74,6 +74,8 @@ function aplicarCompatibilidade(s) {
     if (!Array.isArray(s.presetsEscala)) s.presetsEscala = [];
     if (s.cenario === undefined) s.cenario = null;
     if (!s.tutela) s.tutela = tutelaVazia();
+    s.desafios = { ...desafiosVazio(), ...(s.desafios && typeof s.desafios === 'object' ? s.desafios : {}) };
+    if (typeof s.turno.externos !== 'number') s.turno.externos = 0;
     if (!s.internato) s.internato = internatoVazio();
     if (!s.imprensa) s.imprensa = imprensaVazia();
     if (!s.carreira) s.carreira = carreiraVazia(s);

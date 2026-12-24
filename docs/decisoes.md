@@ -257,3 +257,14 @@ Lista curta para não voltar a discutir. Acrescentar uma linha por decisão nova
   medidas ou prováveis; os tempos médios são uma estimativa (lei de Little). A comparação com o turno anterior saiu, porque
   punha o dia contra a noite: compara-se com a média dos últimos 2 a 4 turnos à mesma hora e no mesmo cenário, com 5 saídas
   ou mais por fila. As tendências usam 6 turnos contra os 6 anteriores. Números em `RELATORIO` (`js/config.js`).
+
+- 2026-12-24: Experiência, fase 6 (objetivos, desafios e progressão). A Liga, a tutela, a reputação, a carreira e os
+  desbloqueios já cobrem a época; faltava o curto prazo. Em cada turno há três objetivos (Laranjas, escoamento e um de
+  saldo, erros ou fadiga), com a meta um pouco melhor do que o habitual do hospital à mesma hora e limites em `DESAFIOS`
+  (`js/config.js`). O jogador escolhe um: +3 pontos se cumprir, −1 se falhar o que escolheu; sem escolha conta o primeiro,
+  sem perda. Desafios por turnos seguidos (`data/desafios.js`), em bronze, prata e ouro. Os pontos dão quatro níveis de
+  reconhecimento do hospital, que abrem desafios novos e +3 de confiança da tutela cada; um nível não se perde. Não há
+  prémios em dinheiro nem em reputação. Um turno com mais chegadas do que o máximo previsto, ou com 5 acidentes ou mais, é
+  excecional: falhar não quebra sequências nem tira pontos. Medido em 8 sementes × 56 turnos: sem gestão cumprem-se 38% a
+  70% dos objetivos e chega-se ao nível 2; com a farmácia sempre reabastecida, 41% a 84% e o nível 3. Simulação e
+  auditoria de épocas iguais antes e depois. Mudar de hospital recomeça o reconhecimento (é do hospital).
