@@ -2166,7 +2166,7 @@ body.theme-retro .room-card button.room-abrir:not(.tab-btn, .ed-room, .gargalo-b
 .mapa-card { gap: 12px; }
 .mapa-card h2 { font-size: 1.05rem; font-weight: 700; font-family: var(--font-titulos); letter-spacing: var(--titulos-espacamento); }
 /* Enche a altura do ecrã, para se ver a urgência inteira sem deslocar a página */
-.mapa-card .ed-map:not(.planta-estreita) { height: clamp(390px, calc(100vh - 505px), 560px); }
+.mapa-card .ed-map:not(.planta-estreita) { height: clamp(350px, calc(100vh - var(--mapa-topo, 505px) - 8px), 560px); }
 .ed-map:not(.planta-estreita) :is(#edcount-entrada, #edcount-triagem) { top: 34px; }
 .ed-room .ed-room-count:empty { display: none; }
 .alert-count:not(.has-alerts, #ops-alertas-n) { display: none; }

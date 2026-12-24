@@ -21,8 +21,12 @@ module.exports = async ({ browser, url, erros, captura }) => {
         assert.equal(await page.locator('.kpi-variacao').count(), 0, `${nome}: começar um jogo mostrou um ganho que não existe.`);
 
         if (viewport.width === 1440) {
+            await page.evaluate(() => document.fonts.ready.then(() => atualizarUI()));
             const mapa = await caixa('#ed-map');
-            verificar(mapa.y + mapa.height <= viewport.height + 10, `${nome}: o mapa não cabe no primeiro ecrã.`);
+            verificar(
+                mapa.y + mapa.height <= viewport.height + 10,
+                `${nome}: o mapa não cabe no primeiro ecrã (de ${Math.round(mapa.y)} a ${Math.round(mapa.y + mapa.height)} px).`,
+            );
             verificar(
                 !(await page.locator('#ed-map').evaluate((m) => m.classList.contains('planta-estreita'))),
                 'O mapa usou a planta estreita.',

@@ -100,6 +100,9 @@ function medirMapa() {
     const map = document.getElementById('ed-map');
     if (!map) return;
     if (!map.clientWidth) return; // escondido: mantém as medidas anteriores
+    // Onde o mapa começa depende das fontes e do tamanho do texto: a altura (no CSS) parte da medida real
+    const topo = `${Math.round(map.getBoundingClientRect().top + window.scrollY)}px`;
+    if (map.style.getPropertyValue('--mapa-topo') !== topo) map.style.setProperty('--mapa-topo', topo);
     const planta = map.clientWidth < LARGURA_PLANTA_ESTREITA ? PLANTA_ESTREITA : PLANTA_LARGA;
     if (planta !== MAP_ZONES) {
         // Rodar o telemóvel ou mudar a janela: troca a planta e volta a colocar toda a gente
