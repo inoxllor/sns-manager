@@ -2032,7 +2032,7 @@ body.theme-retro .ed-room .ed-room-label::before {
     .sidebar-actions { width: 100%; }
 
     /* Cabeçalho: relógio e estado, controlo principal e quatro indicadores, em três linhas baixas */
-    .topbar { position: sticky; top: 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: 6px; padding: 8px 12px; }
+    .topbar { position: sticky; top: 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: 6px; padding: 6px 12px; line-height: 1.2; }
     .clock-block { width: 100%; display: grid; grid-template-columns: auto 1fr; align-items: center; gap: 4px 10px; }
     .clock-time { font-size: 1.1rem; }
     .clock-row { justify-content: flex-start; }

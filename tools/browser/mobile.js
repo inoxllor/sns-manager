@@ -62,6 +62,8 @@ async function percorrer({ browser, url, erros, captura }, [width, height]) {
         contexto: { viewport: { width, height }, isMobile: movel, hasTouch: movel },
     });
     const tocar = (sel) => (movel ? page.locator(sel).tap() : page.locator(sel).click());
+    // Mede com as fontes finais, se houver rede (as do sistema têm outra altura)
+    await page.evaluate(() => Promise.race([document.fonts.ready, new Promise((r) => setTimeout(r, 3000))]));
     await semOverflow(page, `${nome}, menu inicial`);
     await tocar('button[onclick="iniciarNovoJogo()"]');
     await semOverflow(page, `${nome}, novo jogo`);
