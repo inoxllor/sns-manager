@@ -294,7 +294,7 @@ function processarRiscoClinico() {
         const espera = (emTratamento / Math.max(ritmoAtendimento(sala), RISCO_CLINICO.ritmoMinimo)) * 15;
         const excesso = excessoEspera(espera, TEMPO_META[sala]);
         if (excesso <= 0) return;
-        const p = base[sala] * excesso;
+        const p = base[sala] * excesso * fatorObras('risco', sala);
         let mortes = 0;
         for (let i = 0; i < emTratamento; i++) if (aleatorio() < p) mortes++;
         if (mortes === 0) return;
@@ -547,8 +547,11 @@ function fecharTurno() {
     // --- HISTÓRIAS (js/historias.js): o caso que ficou sem decisão resolve-se sozinho ---
     const historias = fecharHistoriasDoTurno();
 
+    const obra = avancarObra(); // js/obras.js
+
     const relatorio = {
         horaInicio,
+        obra,
         historias,
         tempos,
         liga,

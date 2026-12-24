@@ -314,6 +314,8 @@ function renderizarGabinete() {
         state.carreira.prestigio,
         state.carreira.propostas.length,
         state.historias.diario.length,
+        state.obras,
+        state.budget, // os botões das obras dependem do saldo
         state.historias.diario[0]?.turno,
     ]);
     if (chave === chaveGabinete) return;
@@ -323,6 +325,7 @@ function renderizarGabinete() {
     renderizarCarreira(); // carreira do diretor (js/carreira-ui.js)
     renderizarImprensa();
     renderizarHistorias(); // js/historias-ui.js
+    renderizarObras(); // js/obras-ui.js
     // Pedidos da equipa (moral, js/moral.js): resposta direta ao profissional
     document.getElementById('gabinete-pedidos').innerHTML = pedidos.map((p) => htmlPedido(p, true)).join('');
     caixa.innerHTML = '';

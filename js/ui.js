@@ -275,6 +275,7 @@ function atualizarUI() {
     });
 
     renderizarEquipaServico();
+    sinalizarObras(); // js/obras-ui.js
 
     // Fluxo do doente (separador Urgência ao vivo)
     setTxt('ops-admissao', state.flow.admissao);

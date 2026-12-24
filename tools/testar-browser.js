@@ -20,6 +20,7 @@ const PERCURSOS = [
     'gravacoes',
     'historias',
     'calendario',
+    'obras',
 ];
 
 let chromium;
