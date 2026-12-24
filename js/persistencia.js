@@ -129,32 +129,74 @@ function prepararRetomaTurno(s) {
     return retomar;
 }
 
+// --- TRÊS ESPAÇOS DE GRAVAÇÃO ---
+// O espaço 1 usa a chave de sempre: quem já tinha um jogo gravado encontra-o lá.
+const ESPACOS_GRAVACAO = [1, 2, 3];
+let espacoAtivo = 1; // onde grava o jogo aberto, incluindo a gravação automática
+
+function chaveEspaco(n) {
+    return n === 1 ? 'sns_manager_save' : `sns_manager_save_${n}`;
+}
+
+// O jogo gravado no espaço, null se está vazio, ou { danificado: true } se não se consegue ler
+function lerEspaco(n) {
+    try {
+        const texto = localStorage.getItem(chaveEspaco(n));
+        if (!texto) return null;
+        const jogo = JSON.parse(texto);
+        return Array.isArray(jogo?.staff) ? jogo : { danificado: true };
+    } catch (e) {
+        return { danificado: true };
+    }
+}
+
+// Número do espaço com a última gravação legível, ou null
+function espacoMaisRecente() {
+    let melhor = null;
+    for (const n of ESPACOS_GRAVACAO) {
+        const jogo = lerEspaco(n);
+        if (!jogo || jogo.danificado) continue;
+        // As gravações de antes dos três espaços não têm data
+        if (!melhor || (jogo.gravadoEm || 0) > melhor.quando) melhor = { n, quando: jogo.gravadoEm || 0 };
+    }
+    return melhor && melhor.n;
+}
+
+function apagarEspaco(n) {
+    try {
+        localStorage.removeItem(chaveEspaco(n));
+    } catch (e) {}
+}
+
 // automatico = true: gravação no fim de cada turno, sem toast (o relatório do turno já tem um)
 function salvarJogo(automatico = false) {
     try {
-        localStorage.setItem('sns_manager_save', JSON.stringify({ ...state, timerId: null }));
+        localStorage.setItem(chaveEspaco(espacoAtivo), JSON.stringify({ ...state, timerId: null, gravadoEm: Date.now() }));
     } catch (e) {
         mostrarToast('⚠️ Não foi possível gravar o jogo neste browser.');
         return false;
     }
-    if (!automatico) mostrarToast('💾 Jogo Guardado com Sucesso!');
+    if (!automatico) mostrarToast(`💾 Jogo guardado no espaço ${espacoAtivo}.`);
     return true;
 }
 
-function carregarJogoSalvo() {
-    const saved = localStorage.getItem('sns_manager_save');
+// Sem espaço indicado, abre a última gravação
+function carregarJogoSalvo(espaco = espacoMaisRecente() ?? espacoAtivo) {
+    const saved = localStorage.getItem(chaveEspaco(espaco));
     if (saved) {
         let gravado;
         try {
             // Os valores por omissão entram antes de juntar ao state: um campo que falte na gravação
             // não pode herdar o valor do jogo que está aberto.
             gravado = aplicarCompatibilidade(JSON.parse(saved));
+            delete gravado.gravadoEm; // é da gravação, não do jogo
         } catch (e) {
             mostrarToast('⚠️ A gravação está danificada e não pôde ser carregada.');
             return;
         }
         if (state.timerId) clearInterval(state.timerId); // evita dois temporizadores ao carregar durante um turno
         Object.assign(state, gravado);
+        espacoAtivo = espaco;
         garantirEscala(); // jogos de antes das escalas semanais
         prepararRetomaTurno(state);
         state.pausaInicio = performance.now();
@@ -171,15 +213,15 @@ function carregarJogoSalvo() {
         switchTab(tabBloqueadaDuranteTurno(aberto) ? 'simulacao' : aberto);
         reiniciarMapa();
         arrancarTemporizador();
-        mostrarToast('📂 Jogo Carregado com Sucesso!');
+        mostrarToast(`📂 Jogo do espaço ${espaco} carregado.`);
     } else {
         mostrarToast('⚠️ Nenhum jogo salvo encontrado!');
     }
 }
 
 function resetarDados() {
-    if (confirm('Tem a certeza que deseja reiniciar o jogo?')) {
-        localStorage.removeItem('sns_manager_save');
+    if (confirm('Isto apaga os três espaços de gravação. Queres mesmo recomeçar?')) {
+        ESPACOS_GRAVACAO.forEach(apagarEspaco);
         location.reload();
     }
 }

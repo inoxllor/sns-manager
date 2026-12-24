@@ -289,3 +289,11 @@ Lista curta para não voltar a discutir. Acrescentar uma linha por decisão nova
   (`alertaEscala()`), com os sectores, as horas sem ninguém e o custo dos tarefeiros. É aviso com os tarefeiros automáticos
   ligados, porque o turno fica coberto, e grave com eles desligados. Passa a contar também os buracos a meio do turno, que
   antes não se viam; menos de 6 h cobertas por tarefeiros não geram alerta. Durante o turno nada muda. Simulação igual antes e depois.
+
+- 2026-12-24: Tema, nome e gravações (pedido do RG). O tema por omissão passa a claro (Hospital), só para quem ainda não
+  escolheu: a escolha fica no browser (`sns_tema`) e, antes de haver essa preferência, vale o tema do último jogo gravado. O
+  nome inicial é "Dr. Sousa Martins", editável. Há três espaços de gravação: o 1 usa a chave antiga (`sns_manager_save`), por
+  isso ninguém perde o jogo que tinha. Cada jogo grava no seu espaço, também no fim do turno. Um jogo novo ocupa o primeiro
+  espaço vazio e só pergunta qual substituir quando os três estão ocupados; a gravação antiga só desaparece quando o jogo novo
+  grava pela primeira vez. "Guardar aqui", no menu, copia o jogo aberto para outro espaço e passa a usá-lo. Apagar e
+  substituir pedem um segundo toque.

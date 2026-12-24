@@ -35,6 +35,7 @@ Este ficheiro é a regra comum para Claude, Copilot, OpenCode, Codex, Jules e An
 | `js/desafios.js` | objetivos de turno, desafios e reconhecimento do hospital (`DESAFIOS` em config, textos em `data/desafios.js`); ecrã em `js/desafios-ui.js` |
 | `js/avatares.js` | avatares em pixel art (traços por hash do índice, roupa por papel) |
 | `js/capa.js` | cena em pixel art do menu inicial (só decoração) |
+| `js/gravacoes-ui.js` | menu: os três espaços de gravação (carregar, guardar aqui, apagar, substituir); dados em `js/persistencia.js` |
 | `js/ui.js` | `atualizarUI`, `switchTab`, `logConsole`, `mostrarToast`, reação dos indicadores, equipa de serviço, ranking |
 | `js/ficha.js` | ficha do profissional (janela): atributos, evolução, formação, moral e pedidos; cartões do mercado (observar, negociar) |
 | `js/gestao.js` | ações do jogador: alocação, equipamentos, liderança, mercado, farmácia |

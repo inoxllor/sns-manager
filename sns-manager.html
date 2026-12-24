@@ -9,7 +9,7 @@
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500;600&family=IBM+Plex+Sans:wght@400;500;600;700&family=Press+Start+2P&family=VT323&display=swap">
     <link rel="stylesheet" href="sns-manager.css">
 </head>
-<body class="theme-noite">
+<body class="theme-hospital">
 
 <div id="toast-container"></div>
 
@@ -22,8 +22,14 @@
             <p>Dirige a urgência de um hospital português. Cada turno conta.</p>
         </header>
         <div class="menu-campos">
+            <section id="menu-gravacoes" class="menu-gravacoes" aria-labelledby="gravacoes-titulo" hidden>
+                <h2 id="gravacoes-titulo" class="menu-rotulo">Jogos gravados</h2>
+                <p id="gravacoes-aviso" class="gravacoes-aviso" role="status"></p>
+                <ul id="gravacoes-lista"></ul>
+            </section>
+
             <label for="input-director-name">O teu nome</label>
-            <input type="text" id="input-director-name" placeholder="Ex.: Dr. Fernando Araújo" value="Dr. Henrique Vasconcelos">
+            <input type="text" id="input-director-name" placeholder="Ex.: Dr. Fernando Araújo" value="Dr. Sousa Martins">
 
             <span class="menu-rotulo" id="avatar-label">O teu avatar</span>
             <div class="avatar-grid" id="avatar-picker" role="radiogroup" aria-labelledby="avatar-label"></div>
@@ -39,24 +45,24 @@
 
             <label for="select-theme">Aspeto do jogo</label>
             <select id="select-theme" onchange="mudarTema(this.value)">
+                <optgroup label="Claros">
+                    <option value="theme-hospital">Hospital (recomendado)</option>
+                    <option value="theme-mar">Mar</option>
+                    <option value="theme-papel">Papel</option>
+                </optgroup>
                 <optgroup label="Escuros">
-                    <option value="theme-noite">Noite (recomendado)</option>
+                    <option value="theme-noite">Noite</option>
                     <option value="theme-grafite">Grafite</option>
                     <option value="theme-cyberpunk">Cyberpunk</option>
                     <option value="theme-emerald">Esmeralda</option>
                     <option value="theme-retro">Retro</option>
                     <option value="theme-contraste">Alto contraste</option>
                 </optgroup>
-                <optgroup label="Claros">
-                    <option value="theme-hospital">Hospital</option>
-                    <option value="theme-mar">Mar</option>
-                    <option value="theme-papel">Papel</option>
-                </optgroup>
             </select>
         </div>
         <div class="menu-acoes">
             <button class="btn-success" id="btn-voltar-jogo" type="button" onclick="fecharMenuInicial()" hidden>Voltar ao jogo</button>
-            <button class="btn-secondary" id="btn-load-game" type="button" onclick="carregarJogoSalvo()">Carregar jogo gravado</button>
+            <button class="btn-success" id="btn-load-game" type="button" onclick="carregarJogoSalvo()" hidden>Continuar</button>
             <button class="btn-success" id="btn-novo-jogo" type="button" onclick="iniciarNovoJogo()">Começar novo jogo</button>
             <a class="btn-cafe" target="_blank" rel="noopener noreferrer">☕ Buy Me a Coffee</a>
         </div>
@@ -237,6 +243,11 @@
             </div>
             <label class="sidebar-label" for="theme-selector-ingame">Tema</label>
             <select id="theme-selector-ingame" onchange="mudarTema(this.value)">
+                <optgroup label="Claros">
+                    <option value="theme-hospital">Hospital</option>
+                    <option value="theme-mar">Mar</option>
+                    <option value="theme-papel">Papel</option>
+                </optgroup>
                 <optgroup label="Escuros">
                     <option value="theme-noite">Noite</option>
                     <option value="theme-grafite">Grafite</option>
@@ -245,13 +256,8 @@
                     <option value="theme-retro">Retro</option>
                     <option value="theme-contraste">Alto contraste</option>
                 </optgroup>
-                <optgroup label="Claros">
-                    <option value="theme-hospital">Hospital</option>
-                    <option value="theme-mar">Mar</option>
-                    <option value="theme-papel">Papel</option>
-                </optgroup>
             </select>
-            <div id="theme-description" class="sidebar-label" aria-live="polite">Noite: azul fechado, texto claro e acento teal. Leitura longa.</div>
+            <div id="theme-description" class="sidebar-label" aria-live="polite">Hospital: superfície clara e fria, leitura diurna.</div>
             <div class="sidebar-actions">
                 <button class="btn-secondary" onclick="salvarJogo()">Guardar</button>
                 <button class="btn-secondary" onclick="abrirAjuda()" aria-label="Ajuda e regras do jogo">?</button>
@@ -769,6 +775,7 @@ var(--border-highlight); border-radius:10px; padding:15px; display:flex; flex-di
 <script src="js/persistencia.js"></script>
 <script src="js/avatares.js"></script>
 <script src="js/capa.js"></script>
+<script src="js/gravacoes-ui.js"></script>
 <script src="js/ui.js"></script>
 <script src="js/alertas-ui.js"></script>
 <script src="js/relatorio-ui.js"></script>
