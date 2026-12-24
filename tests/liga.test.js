@@ -163,6 +163,13 @@ test('uma região pequena completa a liga com hospitais de outras regiões', () 
     assert.equal(j.correr("montarLiga('algarve').map((h) => h.id).join()"), j.state.league.map((h) => h.id).join());
 });
 
+test('um jogo novo começa no Hospital de Vila Franca de Xira, com a liga da região', () => {
+    const j = carregarJogo();
+    assert.equal(j.state.hospitalId, 'estuario-tejo');
+    assert.equal(j.state.hospitalName, 'Hospital de Vila Franca de Xira');
+    assert.equal(j.state.league.find((h) => h.isPlayer).id, 'estuario-tejo');
+});
+
 test('jogo gravado sem hospitalId encontra o hospital pelo nome', () => {
     const j = carregarJogo();
     assert.equal(j.correr("aplicarCompatibilidade({ hospitalName: 'Hospital de Faro' }).hospitalId"), 'algarve');

@@ -289,8 +289,10 @@ const REGIOES_VIZINHAS = {
     Algarve: ['Alentejo', 'Lisboa e Vale do Tejo'],
 };
 
-// Hospital por omissão (novo jogo e jogos gravados antes da escolha por id)
-const HOSPITAL_INICIAL = 'leziria';
+// Hospital já escolhido no menu ao começar um jogo novo
+const HOSPITAL_INICIAL = 'estuario-tejo';
+// Hospital dos jogos gravados antes de se poder escolher (era o inicial nessa altura): não mudar
+const HOSPITAL_JOGOS_ANTIGOS = 'leziria';
 
 // Diretores fictícios dos hospitais rivais (sorteados por ordem, sem relação com pessoas reais)
 const DIRETORES_RIVAIS = [

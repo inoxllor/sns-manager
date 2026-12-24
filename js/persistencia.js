@@ -86,9 +86,9 @@ function aplicarCompatibilidade(s) {
         s.liga = { mes: 1, turnoNoMes: jogador ? jogador.turns % LIGA.turnosPorMes : 0, resultados: [] };
     }
     if (typeof s.hospitalId !== 'string') {
-        // Jogos antigos só guardavam o nome: procura-o na lista, senão fica o hospital por omissão
+        // Jogos antigos só guardavam o nome: procura-o na lista, senão fica o que era o inicial
         const h = HOSPITAIS_SNS.find((x) => x.nome === s.hospitalName);
-        s.hospitalId = h ? h.id : HOSPITAL_INICIAL;
+        s.hospitalId = h ? h.id : HOSPITAL_JOGOS_ANTIGOS;
     }
     if (Array.isArray(s.league)) {
         // Rivais antigos sem perfil: a reputação que tinham passa a ser a típica
