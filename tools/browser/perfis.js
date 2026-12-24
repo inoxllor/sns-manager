@@ -295,6 +295,23 @@ const PERFIS = {
                 await page.keyboard.press('Escape');
                 verificar(!(await page.locator(`#${id}`).isVisible()), `o Escape não fechou ${id}.`);
             }
+            // Coluna principal mais alta do que a lateral: os objetivos não podem ficar presos por baixo do registo fixo
+            const objetivo = await page.evaluate(() => {
+                switchTab('simulacao');
+                const principal = document.querySelector('.ops-main');
+                principal.style.minHeight = '3000px';
+                scrollTo(0, 900);
+                document.querySelector('#objetivo-turno button').focus();
+                return new Promise((ok) => {
+                    requestAnimationFrame(() => {
+                        const r = document.activeElement.getBoundingClientRect();
+                        const fundo = document.querySelector('.turno-registo-sticky').getBoundingClientRect().bottom;
+                        principal.style.minHeight = '';
+                        ok({ topo: r.top, fundo });
+                    });
+                });
+            });
+            verificar(objetivo.topo >= objetivo.fundo, `objetivo do turno por baixo do registo: ${JSON.stringify(objetivo)}`);
             for (const area of AREAS) {
                 await page.evaluate((id) => {
                     switchTab(id);
