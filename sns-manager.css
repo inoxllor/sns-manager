@@ -1374,58 +1374,6 @@ body.preferencia-modo-compacto .card { padding:12px; }
 body.preferencia-modo-compacto .grid-2,body.preferencia-modo-compacto .grid-3 { gap:10px; }
 @media(max-width:640px){.preferences-overlay{padding:8px;align-items:flex-start}.preferences-card{padding:16px}.preferences-actions>button{flex:1 1 100%}}
 
-/* --- Fluxo horizontal compacto no topo do mapa táctico --- */
-.ed-flow-strip {
-    display: flex;
-    align-items: stretch;
-    gap: 7px;
-    overflow-x: auto;
-    padding: 2px 2px 10px;
-    margin: 4px 0 12px;
-    scrollbar-width: thin;
-}
-.ed-flow-stage {
-    display: flex;
-    flex: 1 0 104px;
-    min-width: 104px;
-    min-height: 76px;
-    flex-direction: column;
-    align-items: flex-start;
-    justify-content: center;
-    gap: 3px;
-    padding: 9px 11px;
-    color: var(--text-main);
-    background: var(--bg-color);
-    border: 1px solid var(--border-color);
-    border-radius: 9px;
-    text-align: left;
-    font: inherit;
-}
-button.ed-flow-stage { cursor: pointer; }
-button.ed-flow-stage:hover, button.ed-flow-stage:focus-visible {
-    border-color: var(--accent-cyan);
-    outline-offset: 2px;
-}
-.ed-flow-stage strong {
-    font-family: var(--font-mono);
-    font-size: 1.15rem;
-    line-height: 1.1;
-    color: var(--text-main);
-    font-variant-numeric: tabular-nums;
-}
-.ed-flow-stage small { color: var(--text-muted); font-size: .65rem; }
-.ed-flow-label { font-size: .7rem; font-weight: 800; white-space: nowrap; }
-.ed-flow-arrow { align-self: center; color: var(--text-muted); font-size: 1rem; flex: 0 0 auto; }
-.ed-flow-stage.priority-reanima { border-top: 3px solid #ef4444; }
-.ed-flow-stage.priority-laranja { border-top: 3px solid #f97316; }
-.ed-flow-stage.priority-amarelo { border-top: 3px solid #eab308; }
-.ed-flow-stage.priority-verde { border-top: 3px solid #22c55e; }
-.ed-flow-outcome { border-style: dashed; }
-@media (max-width: 700px) {
-    .ed-flow-stage { flex-basis: 96px; min-width: 96px; min-height: 70px; padding: 8px; }
-    .ed-flow-label { font-size: .65rem; }
-}
-
 /* Impressão e partilha: o tema Hospital transforma o ecrã ativo numa folha limpa. */
 @media print {
     body.theme-hospital {
@@ -1995,11 +1943,6 @@ body.theme-retro .ed-room .ed-room-label::before {
     font-size: 1.15rem;
     font-variant-numeric: tabular-nums;
 }
-.director-overview-note {
-    margin: 10px 0 0;
-    color: var(--text-muted);
-    font-size: .72rem;
-}
 @media (max-width: 620px) {
     .director-overview-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
@@ -2052,7 +1995,7 @@ body.theme-retro .ed-room .ed-room-label::before {
 .seccao-recolhivel[open] > summary.card-header::after { content: '⌄'; }
 .app-main > .tab-content { padding: 20px 24px; }
 
-/* Planta em duas colunas (mapa com menos de 780 px, js/mapa.js) */
+/* Planta em duas colunas (mapa com menos de 700 px, js/mapa.js) */
 .ed-map.planta-estreita { height: 580px; }
 .ed-map.planta-estreita .ed-room .ed-room-label { font-size: 0.74rem; padding: 2px 5px; left: 5px; }
 .ed-map.planta-estreita .ed-room .ed-room-count { font-size: 0.78rem; right: 5px; bottom: auto; top: 6px; }
@@ -2135,7 +2078,7 @@ body.theme-retro .ed-room .ed-room-label::before {
     #tab-simulacao:not([data-vista="recursos"]) #tab-alocacao,
     #tab-simulacao:not([data-vista="equipa"]) .equipa-card,
     #tab-simulacao:not([data-vista="resumo"]) :is(.salas-titulo, .heatmap-grid, .fluxo-card, .ops-side),
-    #tab-simulacao:is([data-vista="mapa"], [data-vista="recursos"]) .ops-layout { display: none; }
+    #tab-simulacao[data-vista="recursos"] .ops-layout { display: none; }
     .ops-layout { gap: 12px; }
     .ops-main, #tab-simulacao[data-vista="resumo"] .ops-side { display: contents; }
     .primeiros-passos { order: -1; }
@@ -2155,7 +2098,6 @@ body.theme-retro .ed-room .ed-room-label::before {
     .room-stats b { margin: 0; font-size: 0.8rem; }
 
     /* Mapa */
-    .ed-flow-strip { display: none; } /* a planta mostra as mesmas contagens, sala a sala */
     .ed-planta .ed-map { flex: 1 1 100%; }
     .ed-clock { font-size: 0.85rem; padding: 2px 8px; white-space: normal; }
     /* Painel da sala: folha por cima da barra de baixo, para não obrigar a procurar por baixo do mapa */
@@ -2194,3 +2136,129 @@ body.theme-retro .ed-room .ed-room-label::before {
 
 /* O cabeçalho e o registo do turno ficam fixos: quem navega com o Tab não pode ficar com o foco por baixo deles */
 @media (min-width: 821px) { html { scroll-padding: 270px 0 40px; } }
+
+/* --- POLIMENTO: o mapa no centro do ecrã, painel da sala ao lado e indicadores que reagem --- */
+/* As áreas de gestão vivem fora de .app-content: vazio, deixava uma faixa em branco no topo */
+.app-content:not(:has(.tab-content.active)) { display: none; }
+.app-main > .tab-content { padding-top: 16px; }
+.app-content { padding-top: 16px; }
+
+/* Registo do turno: três linhas à vista em vez de meio ecrã, com a hora do jogo */
+.log-hora { color: var(--text-muted); font-family: var(--font-mono); margin-right: 4px; }
+.turno-registo-sticky > summary { gap: 10px; justify-content: flex-start; }
+.kpi-value { font-variant-numeric: tabular-nums; }
+
+/* Salas: o cartão inteiro abre a sala */
+.room-card { position: relative; }
+/* transform tem de ser none mesmo ao passar o rato: senão o ::after encolhe para o tamanho do botão e o clique perde-se */
+.room-card .room-abrir,
+.room-card .room-abrir:hover,
+body.theme-retro .room-card button.room-abrir:not(.tab-btn, .ed-room, .gargalo-bar),
+body.theme-retro .room-card button.room-abrir:not(.tab-btn, .ed-room, .gargalo-bar):is(:hover, :active) {
+    min-width: 0; min-height: 0; padding: 0; background: none; color: inherit; border: 0; box-shadow: none !important; font: inherit; text-align: left; transform: none; opacity: 1;
+}
+.room-abrir::after { content: ''; position: absolute; inset: 0; border-radius: var(--radius-lg); }
+.room-abrir:focus-visible { outline: 3px solid var(--accent-cyan); outline-offset: 3px; }
+.room-card:is(:hover, :has(.room-abrir:focus-visible)) { border-color: var(--accent-cyan); }
+.heat-fill { transition: width 0.4s ease; }
+
+/* Mapa */
+.mapa-card { gap: 12px; }
+.mapa-card h2 { font-size: 1.05rem; font-weight: 700; font-family: var(--font-titulos); letter-spacing: var(--titulos-espacamento); }
+/* Enche a altura do ecrã, para se ver a urgência inteira sem deslocar a página */
+.mapa-card .ed-map:not(.planta-estreita) { height: clamp(390px, calc(100vh - 505px), 560px); }
+.ed-map:not(.planta-estreita) :is(#edcount-entrada, #edcount-triagem) { top: 34px; }
+.ed-room .ed-room-count:empty { display: none; }
+.alert-count:not(.has-alerts, #ops-alertas-n) { display: none; }
+.ed-legend { padding: 8px 12px; gap: 8px 28px; }
+.ed-legend .leg-group { flex-flow: row wrap; gap: 6px 14px; align-items: center; }
+#tab-alocacao .grid-2 { align-items: start; }
+.mapa-dica { font-size: 0.78rem; font-weight: 500; color: var(--text-muted); }
+.ed-map:not(.planta-estreita) .ed-room .ed-room-label { font-size: 0.76rem; }
+.ed-map:not(.planta-estreita) .ed-room .ed-room-count { font-size: 0.9rem; top: 6px; bottom: auto; }
+.ed-map:not(.planta-estreita) .ed-room .ed-room-info { font-size: 0.7rem; right: 7px; }
+.ed-map:not(.planta-estreita) .ed-patient { width: 13px; height: 13px; }
+.ed-map:not(.planta-estreita) .ed-staff { width: 19px; height: 19px; }
+.staff-mini.clicavel:hover { border-color: var(--accent-cyan); background: var(--card-hover); }
+.staff-fora .pixel-avatar { opacity: 0.45; filter: grayscale(1); } /* só o retrato: o texto tem de manter o contraste */
+
+/* Indicadores: quanto se ganhou ou perdeu */
+.kpi { position: relative; }
+.kpi-variacao {
+    position: absolute; top: 100%; right: 0; z-index: 2; padding: 1px 7px; border-radius: 999px; font: 700 0.78rem var(--font-mono);
+    white-space: nowrap; pointer-events: none; animation: kpi-variacao 2.4s ease both;
+}
+.kpi:first-child .kpi-variacao { right: auto; left: 0; }
+.kpi-sobe { background: var(--ok); color: var(--on-ok); }
+.kpi-desce { background: var(--crit); color: var(--on-crit); }
+@keyframes kpi-variacao { 0% { opacity: 0; transform: translateY(-8px); } 12%, 75% { opacity: 1; transform: none; } 100% { opacity: 0; transform: translateY(6px); } }
+
+/* Com o turno parado, o próximo passo é este botão */
+.turno-btn[data-fase="parado"] { animation: convite 2.4s ease-in-out infinite; }
+@keyframes convite { 0%, 100% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--accent-cyan) 45%, transparent); } 60% { box-shadow: 0 0 0 7px transparent; } }
+.relatorio-card, .ficha-card { animation: janela-entra 0.22s ease-out; }
+@keyframes janela-entra { from { opacity: 0; transform: translateY(14px); } }
+
+/* Menu inicial */
+.menu-inicial { padding: 0; gap: 0; overflow: hidden auto; }
+.menu-inicial h1 { font-size: 2.1rem; padding: 18px 24px 0; }
+.menu-capa p { padding: 4px 24px 0; font-size: 0.95rem; }
+.menu-cena { height: 170px; overflow: hidden; background: #0b1030; }
+.menu-cena svg { display: block; width: 100%; height: 100%; }
+.menu-campos { display: flex; flex-direction: column; gap: 8px; padding: 20px 24px; }
+.menu-campos label, .menu-rotulo { margin-top: 6px; font-size: 0.82rem; font-weight: 700; color: var(--text-muted); }
+.menu-acoes { display: flex; flex-direction: column; gap: 10px; padding: 14px 24px 20px; }
+.menu-acoes button { min-height: 46px; }
+.capa-ambulancia { animation: capa-chega 5s cubic-bezier(0.2, 0.7, 0.3, 1) both; }
+.capa-luz { animation: capa-luz 0.8s steps(2, jump-none) infinite; }
+.capa-janela { animation: capa-janela 7s steps(2, jump-none) infinite; }
+@keyframes capa-chega { from { transform: translateX(-40px); } to { transform: translateX(94px); } }
+@keyframes capa-luz { from { fill: #4fb4ff; } to { fill: #17366e; } }
+@keyframes capa-janela { from { fill: #ffd978; } to { fill: #33427a; } }
+
+@media (min-width: 821px) {
+    .menu-inicial { max-width: 960px; display: grid; grid-template: 1fr auto / 1fr 1fr; }
+    .menu-inicial .menu-campos { grid-area: 1 / 2 / 3 / 3; border-left: 1px solid var(--border-color); }
+    .menu-inicial .menu-cena { height: 250px; }
+    .salas-titulo h2 { font-size: 1.05rem; }
+    .salas-titulo + .heatmap-grid { margin-top: -10px; }
+    .log-card .console-box { height: 74px; padding: 8px 12px; }
+    .registo-hint { margin-left: auto; }
+    .turno-registo-sticky > summary::after { margin-left: 0; }
+    html { scroll-padding-top: 230px; }
+    .ops-integrated-section { scroll-margin-top: 0; }
+
+    /* Painel da sala: ao lado do mapa, sempre à vista, sem lhe roubar largura */
+    .ed-painel { display: none; }
+    .ed-painel.com-sala {
+        display: flex; position: fixed; right: 24px; bottom: 20px; z-index: 46; width: 340px; max-height: calc(100vh - 260px); padding: 14px;
+        background: linear-gradient(var(--panel-bg), var(--panel-bg)), var(--bg-color); border-color: var(--accent-cyan); box-shadow: var(--shadow-3); animation: painel-entra 0.2s ease-out;
+    }
+    #ed-painel-fechar { position: sticky; top: 0; z-index: 1; background-color: var(--panel-bg); }
+    body:has(#tab-simulacao.active .ed-painel.com-sala) #toast-container { right: 384px; }
+}
+@keyframes painel-entra { from { opacity: 0; transform: translateX(24px); } }
+@media (min-width: 1181px) {
+    .heatmap-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    .room-card { padding: 14px 16px; }
+    .ops-side { width: 320px; }
+    .mapa-card { padding: 16px; }
+    .flow-strip { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+@media (max-width: 820px) {
+    .app-main > .tab-content, .app-content { padding-top: 12px; }
+    .mapa-dica { display: none; }
+    .menu-inicial { max-height: calc(100dvh - 24px); }
+    .menu-cena { height: 120px; }
+    .menu-inicial h1 { font-size: 1.7rem; padding-top: 12px; }
+    .menu-campos { padding: 12px 16px; }
+    .menu-acoes { position: sticky; bottom: 0; padding: 12px 16px; gap: 8px; background: var(--card-bg); border-top: 1px solid var(--border-color); }
+    .menu-acoes .btn-cafe { display: none; } /* continua na folha "Mais" */
+    .room-card .room-abrir { min-height: 44px; margin: -12px 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+    .turno-btn, .kpi-variacao, .relatorio-card, .ficha-card, .ed-painel.com-sala, .capa-luz, .capa-janela { animation: none !important; }
+    .capa-ambulancia { animation: none; transform: translateX(94px); }
+}
+body.preferencia-movimento-reduzido .capa-ambulancia { animation: none; transform: translateX(94px); }
+@media print { .ed-painel.com-sala { position: static; } }

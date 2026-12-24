@@ -27,7 +27,7 @@ function renderizarFormularioAlocacao() {
                 )
                 .join('');
         } else {
-            chips = `<span style="font-size:0.72rem; color:var(--accent-rose);">⚠️ Sem ${sec.papelReq} atribuído</span>`;
+            chips = `<span style="font-size:0.72rem; color:var(--accent-rose);">⚠️ Sem ninguém atribuído</span>`;
         }
 
         const equips = equipDoSector(secId);
@@ -36,11 +36,11 @@ function renderizarFormularioAlocacao() {
         let addBox;
         if (elegiveis.length) {
             addBox = `<select onchange="adicionarAlocacao('${secId}', this.value)">
-                <option value="">➕ Adicionar ${sec.papelReq}...</option>
+                <option value="">➕ Adicionar ${NOME_ROLE[sec.papelReq].toLowerCase()}…</option>
                 ${elegiveis.map((st) => `<option value="${st.id}">${st.name} (${st.spec} · ${st.exp}%${(st.perks || []).map((id) => (PERKS[id] ? ` ${PERKS[id].emoji}` : '')).join('')})</option>`).join('')}
             </select>`;
         } else {
-            addBox = `<div style="font-size:0.7rem; color:var(--text-muted);">Sem ${sec.papelReq}s disponíveis — contrate em Recursos Humanos</div>`;
+            addBox = `<div style="font-size:0.7rem; color:var(--text-muted);">Ninguém livre com este perfil. Contrata na área Contratação, entre turnos.</div>`;
         }
 
         const card = document.createElement('div');
@@ -121,7 +121,7 @@ function renderizarEquipamentos() {
 
     if (!state.equipment.length) {
         inv.innerHTML =
-            '<div style="font-size:0.72rem; color:var(--text-muted);">Ainda não há equipamento. Compre acima e depois aloque a um sector.</div>';
+            '<div style="font-size:0.72rem; color:var(--text-muted);">Ainda não há equipamento. Compra na área Contratação, entre turnos, e depois atribui-o a um sector.</div>';
         return;
     }
     state.equipment.forEach((e) => {

@@ -275,3 +275,12 @@ Lista curta para não voltar a discutir. Acrescentar uma linha por decisão nova
   (`gerirTecladoJanela()`), o foco volta à página ao fechar, e o avatar escolhe-se com as setas. No máximo três
   notificações ao mesmo tempo. A auditoria visual do Gemini passa a escrever o relatório também no registo do job e a
   ver o relatório do turno e os objetivos.
+
+- 2026-12-24: Polimento da interface (pedido do RG). No computador o mapa passa para o primeiro ecrã, logo abaixo das quatro
+  salas, e o painel da sala abre ao lado, fixo, sem encolher a planta. Clicar em qualquer ponto do cartão de uma sala abre-a.
+  Saem as repetições: segundo relógio, segunda barra de progresso e tira de fluxo por cima do mapa. A planta larga usa a
+  largura toda e começa nos 700 px. O menu inicial tem uma capa em pixel art (`js/capa.js`) e as ações sempre à vista; com um
+  jogo gravado, "Continuar" é a principal. O registo usa a hora do jogo e guarda 300 linhas. O saldo, a reputação e a Liga
+  mostram quanto mudaram; o que muda atrás de uma janela só aparece ao fechá-la. O relatório limpa os avisos que lhe tapavam
+  os botões. Os cartões da equipa atualizam-se no lugar, para não perderem o clique. Movimento reduzido desliga as animações
+  novas. Sem alterações ao motor. Percurso `tools/browser/polimento.js`.

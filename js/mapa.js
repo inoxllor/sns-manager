@@ -3,15 +3,15 @@
 // ============================================================
 // Zonas em coordenadas percentuais (x,y = canto superior esquerdo; w,h = dimensão)
 const PLANTA_LARGA = {
-    entrada: { x: 2, y: 40, w: 15, h: 26, label: 'Entrada' },
-    triagem: { x: 19, y: 40, w: 14, h: 26, label: 'Triagem' },
-    reanima: { x: 37, y: 4, w: 24, h: 20, label: 'Reanimação' },
-    laranja: { x: 37, y: 26, w: 24, h: 16, label: 'Laranja' },
-    amarelo: { x: 37, y: 44, w: 24, h: 16, label: 'Amarelo' },
-    verde: { x: 37, y: 62, w: 24, h: 18, label: 'Verde' },
-    mcdt: { x: 64, y: 4, w: 21, h: 24, label: 'MCDT' },
-    altas: { x: 64, y: 44, w: 21, h: 16, label: 'Altas' },
-    pessoal: { x: 64, y: 64, w: 21, h: 16, label: 'Sala de Pessoal' },
+    entrada: { x: 1.5, y: 27, w: 15, h: 40, label: 'Entrada' },
+    triagem: { x: 18.5, y: 27, w: 15, h: 40, label: 'Triagem' },
+    reanima: { x: 37, y: 3, w: 29, h: 20, label: 'Reanimação' },
+    laranja: { x: 37, y: 25, w: 29, h: 20, label: 'Laranja' },
+    amarelo: { x: 37, y: 47, w: 29, h: 20, label: 'Amarelo' },
+    verde: { x: 37, y: 69, w: 29, h: 20, label: 'Verde' },
+    mcdt: { x: 69.5, y: 3, w: 29, h: 27, label: 'MCDT' },
+    altas: { x: 69.5, y: 33, w: 29, h: 25, label: 'Altas' },
+    pessoal: { x: 69.5, y: 61, w: 29, h: 28, label: 'Sala de Pessoal' },
 };
 // Ecrã estreito: as mesmas nove áreas em duas colunas, com um corredor ao centro
 const PLANTA_ESTREITA = {
@@ -26,7 +26,7 @@ const PLANTA_ESTREITA = {
     pessoal: { x: 2, y: 78.5, w: 96, h: 18 },
 };
 for (const id of Object.keys(PLANTA_ESTREITA)) PLANTA_ESTREITA[id].label = PLANTA_LARGA[id].label;
-const LARGURA_PLANTA_ESTREITA = 780; // px de mapa abaixo dos quais se usa a planta estreita
+const LARGURA_PLANTA_ESTREITA = 700; // px de mapa abaixo dos quais se usa a planta estreita
 let MAP_ZONES = PLANTA_LARGA;
 
 const COR_TRIAGEM = {
@@ -527,8 +527,8 @@ function iniciarRota(a, pts, velRef) {
     _leg(a, pts[0].x, pts[0].y, velRef);
 }
 
-// Calcula pontos de passagem que contornam o bloco central de salas (x≈37–61, y≈4–80),
-// usando corredores laterais (x=35 / x=62.5) e um corredor inferior (y=90).
+// Calcula pontos de passagem que contornam o bloco central de salas (x≈37–66, y≈3–89),
+// usando corredores laterais (x=35 / x=67.7) e um corredor inferior (y=94).
 function rotaWaypoints(fx, fy, tx, ty) {
     if (MAP_ZONES === PLANTA_ESTREITA) {
         // Duas colunas: tudo passa pelo corredor central, exceto dentro da mesma sala
@@ -539,9 +539,9 @@ function rotaWaypoints(fx, fy, tx, ty) {
         ];
     }
     const L = 35,
-        R = 62.5,
-        B = 90;
-    const banda = (x) => (x < 36 ? 'L' : x <= 61.5 ? 'M' : 'R');
+        R = 67.7,
+        B = 94;
+    const banda = (x) => (x < 36 ? 'L' : x <= 66.5 ? 'M' : 'R');
     const bF = banda(fx),
         bT = banda(tx);
     if (bF === bT) {
@@ -827,8 +827,8 @@ function renderizarPainelMapa() {
         html += `<div class="ed-acao-rapida"><strong>Acção rápida</strong>${candidatosAcao.map((p) => `<button class="btn-success" onclick="moverProfissionalParaSector(${p.id}, '${sectorId}')">${p.assignedSector ? 'Mover' : 'Colocar'} ${p.name} (${NOME_ROLE[p.role]})</button>`).join('')}</div>`;
     }
     if (elegiveis.length) {
-        html += `<label class="ed-painel-campo">Adicionar ${sec.papelReq}<select onchange="adicionarAlocacao('${sectorId}', this.value)"><option value="">Escolher…</option>${elegiveis.map((p) => `<option value="${p.id}">${p.name} · exp ${p.exp}% · fadiga ${Math.round(p.fatigue)}%</option>`).join('')}</select></label>`;
-    } else html += `<p class="ed-painel-vazio">Sem ${sec.papelReq}s livres (contrata no Mercado).</p>`;
+        html += `<label class="ed-painel-campo">Adicionar ${NOME_ROLE[sec.papelReq].toLowerCase()}<select onchange="adicionarAlocacao('${sectorId}', this.value)"><option value="">Escolher…</option>${elegiveis.map((p) => `<option value="${p.id}">${p.name} · exp ${p.exp}% · fadiga ${Math.round(p.fatigue)}%</option>`).join('')}</select></label>`;
+    } else html += `<p class="ed-painel-vazio">Ninguém livre com este perfil. Contrata entre turnos.</p>`;
     html += equipDoSector(sectorId)
         .map(
             (e) =>

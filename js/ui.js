@@ -115,16 +115,57 @@ function mostrarToast(msg, acao = null) {
     setTimeout(() => toast.remove(), acao ? 8000 : 4000);
 }
 
+const MAX_LINHAS_REGISTO = 300; // sem limite, a página ficava mais lenta a cada turno
 function logConsole(msg, tipo = '') {
     const box = document.getElementById('console-log');
-    const hora = new Date().toLocaleTimeString('pt-PT');
     const div = document.createElement('div');
     if (tipo) div.className = `log-${tipo}`;
-    div.innerHTML = `[${hora}] ${msg}`;
+    // Hora do jogo, não a do computador: é a que o jogador vê no relógio do turno
+    div.innerHTML = `<span class="log-hora">${horaRelogio()}</span> ${msg}`;
     box.appendChild(div);
+    while (box.childElementCount > MAX_LINHAS_REGISTO) box.firstElementChild.remove();
     const ultimo = document.getElementById('registo-ultimo');
     if (ultimo) ultimo.textContent = msg.trim(); // última linha, visível com o registo recolhido
     box.scrollTop = box.scrollHeight;
+}
+
+// --- REAÇÃO DOS INDICADORES: mostra quanto mudou o saldo, a reputação e o lugar na Liga ---
+let indicadoresVistos = null;
+
+// Ao trocar de jogo não há "ganho" nem "perda" para mostrar (js/main.js e js/persistencia.js)
+function esquecerIndicadores() {
+    indicadoresVistos = null;
+}
+
+function reagirIndicadores() {
+    if (janelaAberta()) return; // tapado por uma janela, ninguém via: mostra-se ao fechá-la
+    const agora = {
+        'b-val': Math.round(state.budget),
+        'rep-val': Math.round(state.reputation),
+        'ranking-pos-val': -posicaoJogador(), // subir na tabela é um número mais baixo
+    };
+    if (indicadoresVistos) {
+        for (const [id, valor] of Object.entries(agora)) {
+            const delta = valor - indicadoresVistos[id];
+            if (delta) mostrarVariacao(id, delta);
+        }
+    }
+    indicadoresVistos = agora;
+}
+
+function mostrarVariacao(id, delta) {
+    const kpi = document.getElementById(id)?.closest('.kpi');
+    if (!kpi) return;
+    const n = Math.abs(delta).toLocaleString('pt-PT');
+    const texto = { 'b-val': `€${n}`, 'rep-val': `${n}%`, 'ranking-pos-val': n }[id];
+    const sinal = id === 'ranking-pos-val' ? (delta > 0 ? '▲ ' : '▼ ') : delta > 0 ? '+' : '−';
+    kpi.querySelector('.kpi-variacao')?.remove();
+    const el = document.createElement('span');
+    el.className = `kpi-variacao ${delta > 0 ? 'kpi-sobe' : 'kpi-desce'}`;
+    el.setAttribute('aria-hidden', 'true'); // o valor novo já está no indicador
+    el.textContent = sinal + texto;
+    kpi.appendChild(el);
+    setTimeout(() => el.remove(), 2400);
 }
 
 // --- ATUALIZAÇÃO DA INTERFACE (UI) ---
@@ -163,13 +204,11 @@ function atualizarUI() {
         renderizarEscala();
     }
 
-    const horas = Math.floor(state.shiftMinutes / 60)
-        .toString()
-        .padStart(2, '0');
-    const mins = (state.shiftMinutes % 60).toString().padStart(2, '0');
     const relogio = horaRelogio();
     document.getElementById('t-val').innerText = relogio;
-    setTxt('turno-tipo', horaInicioTurno() === AFLUENCIA.inicioTurnoDia ? 'dia' : 'noite');
+    const turnoDeDia = horaInicioTurno() === AFLUENCIA.inicioTurnoDia;
+    setTxt('turno-tipo', turnoDeDia ? 'dia' : 'noite');
+    setTxt('turno-icone', turnoDeDia ? '☀️' : '🌙');
     const progresso = document.getElementById('shift-progress-fill');
     if (progresso) progresso.style.width = `${Math.min(100, (state.shiftMinutes / state.shiftDuration) * 100)}%`;
     setTxt('kpi-altas', state.turno.altas);
@@ -179,21 +218,12 @@ function atualizarUI() {
     );
     // Posição na liga no cabeçalho (antes só mudava ao abrir o separador Liga)
     setTxt('ranking-pos-val', `${posicaoJogador()}º`);
+    reagirIndicadores();
     atualizarPrevisao();
     if (document.getElementById('tab-ranking')?.classList.contains('active')) {
         renderizarRanking();
         renderizarIndicadores();
     }
-
-    // Relógio + progresso do turno no separador Fluxo Tático
-    const emProrrogacao = state.shiftRunning && state.shiftMinutes >= state.shiftDuration;
-    const clk = document.getElementById('ed-clock');
-    if (clk) {
-        clk.textContent = emProrrogacao ? `⏱️ 12:00 / 12:00 · ⏳ PRORROGAÇÃO` : `⏱️ ${horas}:${mins} / 12:00`;
-        clk.classList.toggle('running', state.shiftRunning);
-    }
-    const pf = document.getElementById('ed-progress-fill');
-    if (pf) pf.style.width = Math.min(100, (state.shiftMinutes / state.shiftDuration) * 100) + '%';
 
     // Atualização do Heatmap
     SALAS.forEach((r) => {
@@ -223,33 +253,7 @@ function atualizarUI() {
         else card.classList.remove('overload');
     });
 
-    // Equipa de serviço (cartões compactos)
-    const activeStaffDiv = document.getElementById('active-staff');
-    activeStaffDiv.innerHTML = '';
-    state.staff.forEach((s) => {
-        const fadiga = Math.round(s.fatigue);
-        const corFadiga = s.fatigue > 70 ? 'var(--heat-critical)' : s.fatigue > 40 ? 'var(--heat-mid)' : 'var(--heat-low)';
-        const div = document.createElement('div');
-        div.className = 'staff-mini';
-        if (!s.tarefeiro) {
-            // Clicar abre a ficha (atributos, evolução, formação: js/ficha.js)
-            div.classList.add('clicavel');
-            div.tabIndex = 0;
-            div.onclick = () => abrirFicha(s.id);
-            div.onkeydown = (e) => {
-                if (e.key === 'Enter') abrirFicha(s.id);
-            };
-        }
-        div.innerHTML = `
-            <div class="pixel-avatar">${gerarPixelAvatarSVG(s.avatarIdx, s.role)}</div>
-            <div class="staff-mini-info">
-                <div class="staff-mini-name" title="${s.name} · ${s.spec} · exp ${s.exp}%${temAfinidade(s, s.assignedSector) ? ' · especialidade certa para o sector' : ''}${(s.perks || []).map((id) => (PERKS[id] ? ` · ${PERKS[id].emoji} ${PERKS[id].nome}` : '')).join('')}">${s.name}${s.tarefeiro ? '' : ` <span class="nota-mini ${classeNota(notaGlobal(s))}" title="Nota média dos atributos">${notaGlobal(s)}</span>${s.pedido ? ' <span title="Tem um pedido para o diretor">💬</span>' : ''}`}</div>
-                <div class="staff-mini-sub">${s.escala === 'baixa' ? 'Baixa' : s.assignedSector ? `${NOME_SECTOR_CURTO[s.assignedSector]}${deServico(s) ? '' : ' · fora de turno'}` : 'Sem sector'} · fadiga ${fadiga}%${temAfinidade(s, s.assignedSector) ? ' · ★' : ''}</div>
-                <div class="fatigue-bar"><div class="fatigue-fill" style="width:${fadiga}%; background:${corFadiga};"></div></div>
-            </div>
-        `;
-        activeStaffDiv.appendChild(div);
-    });
+    renderizarEquipaServico();
 
     // Fluxo do doente (separador Urgência ao vivo)
     setTxt('ops-admissao', state.flow.admissao);
@@ -277,15 +281,6 @@ function atualizarUI() {
     setTxt('flow-urgencia', state.rooms.reanima.current + state.rooms.laranja.current + state.rooms.amarelo.current);
     setTxt('flow-altas', state.flow.altas);
     setTxt('flow-internados', state.flow.internados);
-    // Fluxo horizontal junto ao mapa: contagens sincronizadas com o motor.
-    setTxt('flow-stage-admissao', state.flow.admissao);
-    setTxt('flow-stage-triagem', state.flow.triagem);
-    setTxt('flow-stage-reanima', state.rooms.reanima.current);
-    setTxt('flow-stage-laranja', state.rooms.laranja.current);
-    setTxt('flow-stage-amarelo', state.rooms.amarelo.current);
-    setTxt('flow-stage-verde', state.rooms.verde.current);
-    setTxt('flow-stage-altas', state.flow.altas);
-    setTxt('flow-stage-camas', state.flow.internados);
     setTxt('sub-triagem', `${pessoalDoSector('triagem').length} enfermeiro(s) de triagem`);
     setTxt(
         'flow-ecg',
@@ -317,6 +312,39 @@ function atualizarUI() {
 
     // Mapa tático animado (constrói a planta se ainda não existir)
     if (typeof sincronizarMapa === 'function') sincronizarMapa();
+}
+
+// Equipa de serviço. Cada cartão fica no seu lugar e só muda por dentro quando algo muda:
+// refeitos a cada passo, os cartões perdiam o clique, o foco do teclado e a dica do rato.
+function renderizarEquipaServico() {
+    const lista = document.getElementById('active-staff');
+    while (lista.childElementCount > state.staff.length) lista.lastElementChild.remove();
+    state.staff.forEach((s, i) => {
+        const cartao = lista.children[i] || lista.appendChild(document.createElement('div'));
+        const html = htmlCartaoEquipa(s);
+        if (cartao.dataset.staff === String(s.id) && cartao._html === html) return;
+        cartao._html = html;
+        cartao.dataset.staff = s.id;
+        cartao.className = `staff-mini${s.tarefeiro ? '' : ' clicavel'}${deServico(s) ? '' : ' staff-fora'}`;
+        // Clicar abre a ficha (atributos, evolução, formação: js/ficha.js)
+        cartao.tabIndex = s.tarefeiro ? -1 : 0;
+        cartao.onclick = s.tarefeiro ? null : () => abrirFicha(s.id);
+        cartao.onkeydown = s.tarefeiro ? null : (e) => e.key === 'Enter' && abrirFicha(s.id);
+        cartao.innerHTML = html;
+    });
+}
+
+function htmlCartaoEquipa(s) {
+    const fadiga = Math.round(s.fatigue);
+    const corFadiga = s.fatigue > 70 ? 'var(--heat-critical)' : s.fatigue > 40 ? 'var(--heat-mid)' : 'var(--heat-low)';
+    return `
+            <div class="pixel-avatar">${gerarPixelAvatarSVG(s.avatarIdx, s.role)}</div>
+            <div class="staff-mini-info">
+                <div class="staff-mini-name" title="${s.name} · ${s.spec} · exp ${s.exp}%${temAfinidade(s, s.assignedSector) ? ' · especialidade certa para o sector' : ''}${(s.perks || []).map((id) => (PERKS[id] ? ` · ${PERKS[id].emoji} ${PERKS[id].nome}` : '')).join('')}">${s.name}${s.tarefeiro ? '' : ` <span class="nota-mini ${classeNota(notaGlobal(s))}" title="Nota média dos atributos">${notaGlobal(s)}</span>${s.pedido ? ' <span title="Tem um pedido para o diretor">💬</span>' : ''}`}</div>
+                <div class="staff-mini-sub">${s.escala === 'baixa' ? 'Baixa' : s.assignedSector ? `${NOME_SECTOR_CURTO[s.assignedSector]}${deServico(s) ? '' : ' · fora de turno'}` : 'Sem sector'} · fadiga ${fadiga}%${temAfinidade(s, s.assignedSector) ? ' · ★' : ''}</div>
+                <div class="fatigue-bar"><div class="fatigue-fill" style="width:${fadiga}%; background:${corFadiga};"></div></div>
+            </div>
+        `;
 }
 
 // Hora do relógio (HH:MM) no momento atual do turno

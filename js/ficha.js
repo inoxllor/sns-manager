@@ -113,6 +113,7 @@ function abrirFicha(id) {
 function fecharFicha() {
     fichaAbertaId = null;
     document.getElementById('ficha-overlay').hidden = true;
+    reagirIndicadores();
     retomarDaJanela();
     devolverFoco();
 }

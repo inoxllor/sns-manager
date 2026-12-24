@@ -47,7 +47,7 @@ const PERFIS = {
     principiante: [
         [PC, TELEMOVEL],
         async (page) => {
-            await page.getByRole('button', { name: 'Iniciar Novo Jogo' }).click();
+            await page.getByRole('button', { name: 'Começar novo jogo' }).click();
             verificar(await page.locator('#primeiros-passos').isVisible(), 'faltam os primeiros passos.');
             verificar(
                 await page.locator('#btn-turno').evaluate((b) => b.getBoundingClientRect().bottom <= innerHeight),
@@ -143,7 +143,7 @@ const PERFIS = {
         [PC, TELEMOVEL],
         async (page) => {
             await page.locator('#select-modo').selectOption('acidente');
-            await page.getByRole('button', { name: 'Iniciar Novo Jogo' }).click();
+            await page.getByRole('button', { name: 'Começar novo jogo' }).click();
             await page.locator('#btn-turno').click();
             await avancar(page, 14);
             await page.evaluate(() => {
@@ -273,7 +273,7 @@ const PERFIS = {
             await page.locator('.avatar-option[tabindex="0"]').focus();
             await page.keyboard.press('ArrowRight');
             assert.equal(await page.evaluate(() => state.selectedAvatar), 1, 'as setas não mudam o avatar.');
-            await page.getByRole('button', { name: 'Iniciar Novo Jogo' }).focus();
+            await page.getByRole('button', { name: 'Começar novo jogo' }).focus();
             await page.keyboard.press('Enter');
             await jogar(page, 2);
             // Relatório: o Tab dá a volta dentro da janela e o Escape devolve o foco à página
@@ -319,7 +319,7 @@ const PERFIS = {
 
 // Da abertura à gravação, com o que um turno tem: triagem, salas, exames, altas, gargalo, pausa, relatório e gestão
 async function jornadaCompleta(page) {
-    await page.getByRole('button', { name: 'Iniciar Novo Jogo' }).tap();
+    await page.getByRole('button', { name: 'Começar novo jogo' }).tap();
     await page.locator('#btn-turno').tap();
     await avancar(page, 16);
     const turno = await page.evaluate(() => ({
