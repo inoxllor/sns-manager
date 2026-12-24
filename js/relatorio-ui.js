@@ -37,6 +37,12 @@ function mostrarRelatorioTurno(r) {
     };
     ultimoRelatorio = r;
     // Fim de cenário: entra nos recordes do browser e o relatório abre sempre
+    if (r.cenario?.id === 'dia' && !r.desafioDia) {
+        const resultado = resultadoDoDia(r);
+        r.desafioDia = { resultado, registo: registarDesafioDoDia(state.cenario.data, resultado) };
+        abrirRelatorio();
+        return;
+    }
     if (r.cenario?.terminado && r.cenario.posicao === undefined) {
         r.cenario.posicao = registarRecorde(r.cenario.id, {
             pontos: r.cenario.pontuacao.total,
@@ -67,6 +73,10 @@ function abrirRelatorio() {
 
 function fecharRelatorio() {
     document.getElementById('relatorio-overlay').hidden = true;
+    if (desafioDiaAberto() && state.cenario.terminado) {
+        sairDoDesafioDoDia();
+        return;
+    }
     reagirIndicadores();
     retomarDaJanela();
     devolverFoco();
@@ -347,7 +357,7 @@ function htmlRelatorio(r) {
     const foraDaMeta = a.sectores.filter((s) => s.tempo !== null && s.tempo > s.meta).length;
     const turnoTipo = r.horaInicio === AFLUENCIA.inicioTurnoDia ? 'dia' : 'noite';
     return `
-        ${r.tutela?.fimDeEpoca ? htmlEpocaRelatorio(r.tutela.fimDeEpoca) : ''}${r.cenario ? htmlCenarioRelatorio(r.cenario) : ''}
+        ${r.tutela?.fimDeEpoca ? htmlEpocaRelatorio(r.tutela.fimDeEpoca) : ''}${r.desafioDia ? htmlDesafioRelatorio(r) : r.cenario ? htmlCenarioRelatorio(r.cenario) : ''}
         <p class="rel-sub">Turno ${ind.turno} (${turnoTipo}) · ${ind.chegadas} chegadas · ${ind.altas} altas · ${ind.internados} internamentos</p>
         ${htmlResumoExecutivo(r, hab)}
         ${avisos.length ? `<ul class="rel-avisos">${avisos.map((x) => `<li>${x}</li>`).join('')}</ul>` : ''}
@@ -368,19 +378,22 @@ const NOME_PARCELA = {
     baixas: 'Baixas por exaustão',
     atraso: 'Atrasos nos Laranjas',
 };
-function htmlCenarioRelatorio(c) {
-    if (!c.terminado) return `<p class="rel-cenario">${c.emoji} Cenário ${c.nome}: turno ${c.jogados} de ${c.turnos}</p>`;
-    const parcelas = Object.entries(c.pontuacao.parcelas)
+function htmlParcelas(parcelas) {
+    return Object.entries(parcelas)
         .filter(([, v]) => v !== 0)
         .map(
             ([k, v]) =>
                 `<tr><td>${NOME_PARCELA[k] || k}</td><td class="rel-num ${v >= 0 ? 'rel-bom' : 'rel-mau'}">${v > 0 ? '+' : ''}${v}</td></tr>`,
         )
         .join('');
+}
+
+function htmlCenarioRelatorio(c) {
+    if (!c.terminado) return `<p class="rel-cenario">${c.emoji} Cenário ${c.nome}: turno ${c.jogados} de ${c.turnos}</p>`;
     const lugar = c.posicao ? `${c.posicao}º lugar nos recordes deste browser` : 'fora dos 5 melhores deste browser';
     return `<div class="rel-cenario-fim">
         <h2>${c.emoji} Cenário ${c.nome} concluído: ${c.pontuacao.total} pontos</h2>
         <p>${lugar}. O jogo continua em carreira livre.</p>
-        <table class="rel-tabela">${parcelas}</table>
+        <table class="rel-tabela">${htmlParcelas(c.pontuacao.parcelas)}</table>
     </div>`;
 }

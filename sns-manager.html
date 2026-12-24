@@ -22,6 +22,7 @@
             <p>Dirige a urgência de um hospital português. Cada turno conta.</p>
         </header>
         <div class="menu-campos">
+            <section id="desafio-dia" class="desafio-dia" aria-labelledby="desafio-dia-titulo"></section>
             <section id="menu-gravacoes" class="menu-gravacoes" aria-labelledby="gravacoes-titulo" hidden>
                 <h2 id="gravacoes-titulo" class="menu-rotulo">Jogos gravados</h2>
                 <p id="gravacoes-aviso" class="gravacoes-aviso" role="status"></p>
@@ -155,6 +156,8 @@
 
                 <h3>📖 Doentes com história</h3>
                 <p>A partir do segundo turno, alguns doentes têm nome e pedem uma decisão tua. O jogo para e mostra o que já sabes de cada opção; o resto só se descobre depois. Muitas histórias continuam turnos mais tarde, conforme o que escolheste. Podes fechar a janela e decidir até ao fim do turno; sem decisão, aplica-se a opção marcada. O Gabinete guarda as histórias passadas. Nos cenários não há histórias.</p>
+                <h3>📅 Desafio do dia</h3>
+                <p>No menu há todos os dias um turno novo, igual para toda a gente: o mesmo hospital, a mesma equipa e os mesmos doentes. Conta a primeira tentativa; as outras são treino. No fim recebes pontos e cinco metas em quadrados, que podes partilhar sem revelar o que fizeste. O teu jogo gravado fica como estava, e o desafio não se grava: joga-se de uma vez.</p>
                 <h3>🚨 Crises em cadeia</h3>
                 <p>Depois da primeira semana pode rebentar uma crise que atinge o hospital inteiro: um ataque informático, uma falha de energia, uma rotura de água. São raras, mas cada escolha abre a seguinte, muitas vezes no mesmo turno, e o caminho que fizeste fica à vista na janela. O que ficou por tratar no Gabinete também conta: um gerador por reparar falha mais.</p>
 
@@ -781,6 +784,7 @@ var(--border-highlight); border-radius:10px; padding:15px; display:flex; flex-di
 <script src="data/eventos.js"></script>
 <script src="data/assuntos.js"></script>
 <script src="data/cenarios.js"></script>
+<script src="data/desafio-dia.js"></script>
 <script src="data/tutela.js"></script>
 <script src="data/desafios.js"></script>
 <script src="data/imprensa.js"></script>
@@ -802,6 +806,7 @@ var(--border-highlight); border-radius:10px; padding:15px; display:flex; flex-di
 <script src="js/liga.js"></script>
 <script src="js/indicadores.js"></script>
 <script src="js/cenarios.js"></script>
+<script src="js/desafio-dia.js"></script>
 <script src="js/tutela.js"></script>
 <script src="js/imprensa.js"></script>
 <script src="js/historias.js"></script>
@@ -825,6 +830,7 @@ var(--border-highlight); border-radius:10px; padding:15px; display:flex; flex-di
 <script src="js/tutela-ui.js"></script>
 <script src="js/desafios-ui.js"></script>
 <script src="js/historias-ui.js"></script>
+<script src="js/desafio-dia-ui.js"></script>
 <script src="js/obras-ui.js"></script>
 <script src="js/carreira-ui.js"></script>
 <script src="js/turno.js"></script>

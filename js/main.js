@@ -58,28 +58,36 @@ function renderizarModoJogo() {
 }
 
 // --- MENU & SALVAGUARDA DE JOGO ---
+// Recomeça do zero, mas guarda as escolhas do menu (avatar, tema) e as preferências
+function recomecarDoZero() {
+    pararTemporizador();
+    const manter = {
+        selectedAvatar: state.selectedAvatar,
+        theme: state.theme,
+        autoAbrirFluxo: state.autoAbrirFluxo,
+        speed: state.speed,
+    };
+    Object.assign(state, JSON.parse(ESTADO_INICIAL), manter);
+    recalcularCapacidades();
+    definirSemente(null);
+    motivoPausa = null;
+}
+
 function iniciarNovoJogo(espaco = pedirEspacoParaNovoJogo()) {
     if (espaco === null) return; // os três ocupados: o menu pergunta qual se substitui
     espacoAtivo = espaco;
     aEscolherEspaco = false;
-    if (state.turnCount > 0 || state.shiftRunning) {
-        // Recomeça do zero, mas guarda as escolhas do menu (avatar, tema) e as preferências
-        pararTemporizador();
-        const manter = {
-            selectedAvatar: state.selectedAvatar,
-            theme: state.theme,
-            autoAbrirFluxo: state.autoAbrirFluxo,
-            speed: state.speed,
-        };
-        Object.assign(state, JSON.parse(ESTADO_INICIAL), manter);
-        definirSemente(null);
-        motivoPausa = null;
-    }
+    if (state.turnCount > 0 || state.shiftRunning || desafioDiaAberto()) recomecarDoZero();
     state.directorName = document.getElementById('input-director-name').value || 'Dr. Sousa Martins';
     escolherHospital(document.getElementById('select-hospital').value);
     const modo = document.getElementById('select-modo').value;
     state.historias = historiasVazio(Math.floor(aleatorio() * 2 ** 31)); // histórias diferentes em cada jogo
     if (CENARIOS[modo]) iniciarCenario(modo);
+    mostrarJogoNovo(`🏥 Bem-vindo ao ${state.hospitalName}. Quando estiveres pronto, inicia o turno.`);
+}
+
+// Fecha o menu e mostra a urgência do jogo que acabou de começar
+function mostrarJogoNovo(boasVindas) {
     document.getElementById('main-menu-overlay').style.display = 'none';
     esquecerIndicadores();
     atualizarUI();
@@ -87,7 +95,7 @@ function iniciarNovoJogo(espaco = pedirEspacoParaNovoJogo()) {
     switchTab('simulacao'); // desenha também a alocação, que só se atualiza ao abrir o separador
     reiniciarMapa();
     window.scrollTo({ top: 0 });
-    mostrarToast(`🏥 Bem-vindo ao ${state.hospitalName}. Quando estiveres pronto, inicia o turno.`);
+    mostrarToast(boasVindas);
     logConsole('🏥 Hospital assumido sob nova Direção Clínica.', 'success');
 }
 
@@ -228,8 +236,8 @@ function importarSnapshot(input) {
         .then((texto) => {
             const s = lerSnapshot(texto);
             const vazio = ESPACOS_GRAVACAO.find((n) => !lerEspaco(n));
-            if (!vazio && !confirm(`Os três espaços estão ocupados. Importar substitui o espaço ${espacoAtivo}. Continuar?`)) return;
-            const espaco = vazio || espacoAtivo;
+            if (!vazio && !confirm(`Os três espaços estão ocupados. Importar substitui o espaço ${espacoAtivo ?? 1}. Continuar?`)) return;
+            const espaco = vazio || espacoAtivo || 1;
             localStorage.setItem(chaveEspaco(espaco), JSON.stringify({ ...s, gravadoEm: Date.now() }));
             carregarJogoSalvo(espaco);
         })

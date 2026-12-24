@@ -7,19 +7,24 @@ function totaisCenarioVazios() {
     return { altas: 0, internados: 0, mortes: 0, erros: 0, baixas: 0, saldo: 0, atrasoLaranja: 0 };
 }
 
+// O desafio do dia (js/desafio-dia.js) é um cenário feito a partir da data
+function definicaoCenario(id, data) {
+    return id === 'dia' ? desafioDoDia(data) : CENARIOS[id];
+}
+
 // Começa um cenário: semente fixa e modificadores durante todo o cenário. Devolve false se não existir.
-function iniciarCenario(id) {
-    const c = CENARIOS[id];
+function iniciarCenario(id, data = null) {
+    const c = definicaoCenario(id, data);
     if (!c) return false;
     definirSemente(c.semente);
-    state.cenario = { id, jogados: 0, terminado: false, totais: totaisCenarioVazios(), pontuacao: null };
+    state.cenario = { id, data, jogados: 0, terminado: false, totais: totaisCenarioVazios(), pontuacao: null };
     for (const m of c.modificadores) state.modificadores.push({ ...m, turnos: c.turnos, origem: 'cenario' });
     logConsole(`${c.emoji} Cenário "${c.nome}": ${c.desc} Dura ${c.turnos} turnos.`, 'warn');
     return true;
 }
 
 function cenarioAtivo() {
-    return state.cenario && !state.cenario.terminado ? CENARIOS[state.cenario.id] : null;
+    return state.cenario && !state.cenario.terminado ? definicaoCenario(state.cenario.id, state.cenario.data) : null;
 }
 
 // Em cada passo: surtos marcados para este turno e minuto do cenário

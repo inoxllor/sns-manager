@@ -573,6 +573,11 @@ function alternarEscalaAuto(ligada) {
 }
 
 function alternarTarefeirosAuto(ligada) {
+    if (ligada && desafioDiaAberto()) {
+        mostrarToast('🧳 No desafio do dia os tarefeiros não entram sozinhos: contrata os que precisares.');
+        renderizarEscala();
+        return;
+    }
     state.tarefeirosAuto = ligada;
     mostrarToast(ligada ? '🧳 Tarefeiros automáticos ligados' : '🧳 Tarefeiros automáticos desligados: horas sem ninguém ficam vazias');
     renderizarEscala();
