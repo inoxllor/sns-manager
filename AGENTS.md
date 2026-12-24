@@ -19,6 +19,7 @@ Este ficheiro é a regra comum para Claude, Copilot, OpenCode, Codex, Jules e An
 | `data/calendario.js` | `EPOCAS_ANO` (datas, efeitos por zona), `ZONAS_HOSPITAIS`, `MESES` |
 | `data/obras.js` | `OBRAS_GRANDES` (sala, custo, turnos, efeito durante e depois), `ATRASOS_OBRA` |
 | `data/rede.js` | `PEDIDOS_REDE` dos hospitais vizinhos e `GESTOS_REDE` |
+| `data/conquistas.js` | `CONQUISTAS`: medalhas com condição `ganha(r, s)` e textos |
 | `data/hospitais.js` | `HOSPITAIS_SNS` (39 ULS + hospitais em PPP: menu e Liga SNS), diretores rivais |
 | `js/config.js` | `SECTORS`, `SALAS`, `ROOM_BASE`, `ECONOMIA` (números de equilíbrio) |
 | `js/estado.js` | objeto `state` (todo o estado do jogo, é o que se grava) |
@@ -33,6 +34,7 @@ Este ficheiro é a regra comum para Claude, Copilot, OpenCode, Codex, Jules e An
 | `js/calendario.js` | calendário português: `epocasDoTurno`, `fatorCalendario`, `limitesTriagem`, `proximasEpocas` |
 | `js/obras.js` | obras por fases (`OBRAS_HOSPITAL` em config): `iniciarObra`, `avancarObra`, `fatorObras`, `lugaresObras`; ecrã em `js/obras-ui.js` |
 | `js/rede.js` | rede regional (`REDE` em config): relação e carga de três vizinhos, `desviarAmbulancias`, `transferirDoentes`, `responderPedidoRede`; ecrã em `js/rede-ui.js` |
+| `js/conquistas.js` | medalhas do jogador, guardadas no browser: `registarConquistas(r)`; galeria em `js/conquistas-ui.js` |
 | `js/carreira.js` | carreira do diretor (`CARREIRA` em config, prémios em `data/tutela.js`): prestígio, propostas, mudar de hospital; ecrã em `js/carreira-ui.js` |
 | `js/gabinete.js` | gabinete do diretor: `gerarAssuntos`, `decidirAssunto`, `modificador` (assuntos em `data/assuntos.js`) |
 | `js/cenarios.js` | cenários: `iniciarCenario`, `processarCenario`, `avancarCenario`, `pontuacaoCenario` |
@@ -46,6 +48,7 @@ Este ficheiro é a regra comum para Claude, Copilot, OpenCode, Codex, Jules e An
 | `js/desafios.js` | objetivos de turno, desafios e reconhecimento do hospital (`DESAFIOS` em config, textos em `data/desafios.js`); ecrã em `js/desafios-ui.js` |
 | `js/avatares.js` | avatares em pixel art (traços por hash do índice, roupa por papel) |
 | `js/capa.js` | cena em pixel art do menu inicial (só decoração) |
+| `js/som.js` | som em Web Audio, sem ficheiros: ambiente do turno, `tocarSom`, `tocarAlarme`; usa `Math.random()` só para o ruído |
 | `js/gravacoes-ui.js` | menu: os três espaços de gravação (carregar, guardar aqui, apagar, substituir); dados em `js/persistencia.js` |
 | `js/ui.js` | `atualizarUI`, `switchTab`, `logConsole`, `mostrarToast`, reação dos indicadores, equipa de serviço, ranking |
 | `js/ficha.js` | ficha do profissional (janela): atributos, evolução, formação, moral e pedidos; cartões do mercado (observar, negociar) |
@@ -73,7 +76,7 @@ Este ficheiro é a regra comum para Claude, Copilot, OpenCode, Codex, Jules e An
   `aplicarCompatibilidade()` (`js/persistencia.js`), senão os jogos gravados partem. Há um teste.
 - O motor (`regras.js`, `simulacao.js`) não toca no DOM. Fala com a interface só por
   `logConsole()` e `mostrarToast()`. Lógica nova vai para o motor; o ecrã fica em `ui.js`/`gestao.js`.
-- Aleatoriedade do jogo sempre com `aleatorio()`, nunca `Math.random()` (exceto em `mapa.js`).
+- Aleatoriedade do jogo sempre com `aleatorio()`, nunca `Math.random()` (exceto em `mapa.js` e `som.js`).
 - Conteúdo (nomes, textos, eventos, equipamentos) vai para `data/`, não para o código.
 - Números de equilíbrio vão para `js/config.js` ou `data/`, com comentário.
 

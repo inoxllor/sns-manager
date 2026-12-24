@@ -76,6 +76,7 @@ function renderizarAlertas(alertas) {
 function notificarAlertasNovos(alertas, jaAvisado = null) {
     alertasPorNotificar(alertas).forEach((a) => {
         if (a.gravidade === 'aviso' || a.id === `sector:${jaAvisado}`) return;
+        if (a.gravidade === 'critico') tocarAlarme(); // js/som.js
         logConsole(`${a.gravidade === 'critico' ? '🚨' : '⚠️'} ${a.titulo}. ${a.detalhe}`, a.gravidade === 'critico' ? 'alert' : 'warn');
         if (a.gravidade === 'critico') mostrarToast(`🚨 ${a.titulo}`, a.acoes[0]);
     });

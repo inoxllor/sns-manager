@@ -2390,3 +2390,15 @@ body.preferencia-movimento-reduzido .capa-ambulancia { animation: none; transfor
 .rede-desvio { font-size: 0.85rem; font-weight: 700; margin: 0 0 10px; }
 .rede-memoria { margin: 0; padding-left: 18px; font-size: 0.82rem; }
 .rede-memoria small { color: var(--text-muted); }
+
+/* --- MEDALHAS E SOM (js/conquistas-ui.js, js/som.js) --- */
+.medalhas { list-style: none; margin: 0 0 12px; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr)); gap: 10px; }
+.medalha { display: flex; gap: 12px; align-items: flex-start; padding: 12px; border: 1px dashed var(--border-color); border-radius: 8px; color: var(--text-muted); font-size: 0.85rem; text-align: left; }
+.medalha.ganha { border: 1px solid var(--warn); background: var(--bg-color); color: var(--text-main); }
+.medalha-emoji { font-size: 1.8rem; line-height: 1.1; }
+.medalha strong, .medalha small { display: block; }
+.medalha p { margin: 2px 0 4px; }
+.medalha small { color: var(--text-muted); }
+.medalhas-novas { display: grid; gap: 8px; margin: 12px 0; }
+.som-volume { display: flex; align-items: center; gap: 12px; margin-top: 10px; }
+.som-volume input { flex: 1; min-height: 32px; accent-color: var(--accent-cyan); }

@@ -40,6 +40,14 @@ function mostrarRelatorioTurno(r) {
     if (r.cenario?.id === 'dia' && !r.desafioDia) {
         const resultado = resultadoDoDia(r);
         r.desafioDia = { resultado, registo: registarDesafioDoDia(state.cenario.data, resultado) };
+    }
+    // Medalhas (js/conquistas.js): depois do desafio do dia, que também conta para elas
+    if (!r.conquistas) {
+        r.conquistas = registarConquistas(r);
+        if (r.conquistas.length) tocarSom('medalha');
+        for (const c of r.conquistas) logConsole(`🏅 Medalha nova: ${c.nome}. ${c.frase}`, 'success');
+    }
+    if (r.desafioDia) {
         abrirRelatorio();
         return;
     }
@@ -57,6 +65,7 @@ function mostrarRelatorioTurno(r) {
     if (btn) btn.hidden = false;
     // Fim de época (objetivos da tutela): o relatório abre sempre
     if (relatorioAuto() || r.tutela?.fimDeEpoca) abrirRelatorio();
+    else for (const c of r.conquistas) mostrarToast(`🏅 ${c.nome}: ${c.frase}`);
 }
 
 function abrirRelatorio() {
@@ -358,6 +367,7 @@ function htmlRelatorio(r) {
     const turnoTipo = r.horaInicio === AFLUENCIA.inicioTurnoDia ? 'dia' : 'noite';
     return `
         ${r.tutela?.fimDeEpoca ? htmlEpocaRelatorio(r.tutela.fimDeEpoca) : ''}${r.desafioDia ? htmlDesafioRelatorio(r) : r.cenario ? htmlCenarioRelatorio(r.cenario) : ''}
+        ${htmlConquistasNovas(r.conquistas)}
         <p class="rel-sub">Turno ${ind.turno} (${turnoTipo}) · ${ind.chegadas} chegadas · ${ind.altas} altas · ${ind.internados} internamentos</p>
         ${htmlResumoExecutivo(r, hab)}
         ${avisos.length ? `<ul class="rel-avisos">${avisos.map((x) => `<li>${x}</li>`).join('')}</ul>` : ''}
