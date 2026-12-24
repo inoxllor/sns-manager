@@ -268,3 +268,10 @@ Lista curta para não voltar a discutir. Acrescentar uma linha por decisão nova
   excecional: falhar não quebra sequências nem tira pontos. Medido em 8 sementes × 56 turnos: sem gestão cumprem-se 38% a
   70% dos objetivos e chega-se ao nível 2; com a farmácia sempre reabastecida, 41% a 84% e o nível 3. Simulação e
   auditoria de épocas iguais antes e depois. Mudar de hospital recomeça o reconhecimento (é do hospital).
+
+- 2026-12-24: Experiência, fase 7 (validação). Doze perfis simulados em `tools/browser/perfis.js` passam a correr na CI, com
+  medições de contraste, nomes e foco (`tools/browser/acessibilidade.js`). São guiões automáticos, não pessoas: o que
+  provam e o que não provam está em `docs/validacao-experiencia.md`. Todas as janelas prendem o Tab e fecham com Escape
+  (`gerirTecladoJanela()`), o foco volta à página ao fechar, e o avatar escolhe-se com as setas. No máximo três
+  notificações ao mesmo tempo. A auditoria visual do Gemini passa a escrever o relatório também no registo do job e a
+  ver o relatório do turno e os objetivos.

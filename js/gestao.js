@@ -114,7 +114,7 @@ function renderizarEquipamentos() {
                 <strong style="font-size:0.8rem;">${eq.emoji} ${eq.nome}</strong>
                 <div style="font-size:0.7rem; color:var(--text-muted);">${eq.desc} · possui ${nOwned}</div>
             </div>
-            <button class="btn-secondary" style="padding:6px 10px; font-size:0.72rem;" onclick="comprarEquipamento('${tipo}')">€${eq.custo.toLocaleString()}</button>
+            <button class="btn-secondary" style="padding:6px 10px; font-size:0.72rem;" onclick="comprarEquipamento('${tipo}')">€${eq.custo.toLocaleString('pt-PT')}</button>
         `;
         shop.appendChild(row);
     });
@@ -134,7 +134,7 @@ function renderizarEquipamentos() {
             'background:var(--bg-color); padding:8px 10px; border-radius:8px; border:1px solid var(--border-color); display:flex; justify-content:space-between; align-items:center; gap:8px;';
         row.innerHTML = `
             <span style="font-size:0.78rem;">${eq.emoji} ${eq.nome}</span>
-            <select style="width:auto; padding:4px 8px; font-size:0.72rem;" onchange="alocarEquipamento(${e.id}, this.value)">
+            <select aria-label="Sector de ${eq.nome}" style="width:auto; padding:4px 8px; font-size:0.72rem;" onchange="alocarEquipamento(${e.id}, this.value)">
                 <option value="">— Por alocar —</option>
                 ${opts}
             </select>
@@ -153,7 +153,7 @@ function comprarEquipamento(tipo) {
     state.budget -= eq.custo;
     state.equipment.push({ id: state.equipSeq++, tipo, sector: null });
     mostrarToast(`🛒 ${eq.nome} adquirido. Aloque-o a um sector.`);
-    logConsole(`🛠️ Equipamento adquirido: ${eq.nome} (€${eq.custo.toLocaleString()}).`, 'success');
+    logConsole(`🛠️ Equipamento adquirido: ${eq.nome} (€${eq.custo.toLocaleString('pt-PT')}).`, 'success');
     renderizarFormularioAlocacao();
     atualizarUI();
 }

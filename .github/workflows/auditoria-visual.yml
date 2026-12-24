@@ -87,7 +87,7 @@ jobs:
           for file in capturas/*.jpg; do
             [ -f "$file" ] || continue
             nome="$(basename "$file")"
-            case "$nome" in 01-inicio.jpg|02-mapa-turno-1.jpg|04-retro.jpg|05-hospital.jpg|07-mobile.jpg) ;; *) continue ;; esac
+            case "$nome" in 01-inicio.jpg|02-mapa-turno-1.jpg|04-retro.jpg|05-hospital.jpg|07-mobile.jpg|relatorio-320px.jpg|objetivos-1440px.jpg) ;; *) continue ;; esac
             count=$((count + 1))
             imagem_b64="$RUNNER_TEMP/captura-$count.b64"
             base64 -w 0 "$file" > "$imagem_b64"
@@ -116,6 +116,8 @@ jobs:
               falhas=$((falhas + 1))
               continue
             fi
+            # Também no registo do job: o resumo não se consegue ler pela API
+            printf '## %s (%s)\n%s\n' "$nome" "$model" "$report"
             echo "$report" >> "$GITHUB_STEP_SUMMARY"
             sucessos=$((sucessos + 1))
           done

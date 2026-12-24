@@ -92,6 +92,7 @@ function atualizarDisponibilidadeGestao() {
 }
 
 // acao (opcional): botão da notificação, no formato das ações dos alertas (js/alertas-ui.js)
+const MAX_TOASTS = 3;
 function mostrarToast(msg, acao = null) {
     const container = document.getElementById('toast-container');
     const toast = document.createElement('div');
@@ -109,6 +110,8 @@ function mostrarToast(msg, acao = null) {
         toast.appendChild(b);
     }
     container.appendChild(toast);
+    // Muitas notificações juntas tapavam os botões: ficam só as mais recentes
+    while (container.childElementCount > MAX_TOASTS) container.firstElementChild.remove();
     setTimeout(() => toast.remove(), acao ? 8000 : 4000);
 }
 
@@ -132,7 +135,7 @@ function atualizarUI() {
     document.getElementById('hospital-name-display').innerText = state.hospitalName;
     document.getElementById('director-avatar-display').innerHTML = gerarPixelAvatarSVG(state.selectedAvatar);
 
-    document.getElementById('b-val').innerText = `€${state.budget.toLocaleString()}`;
+    document.getElementById('b-val').innerText = `€${state.budget.toLocaleString('pt-PT')}`;
     setTxt('director-overview-budget', `€${state.budget.toLocaleString('pt-PT')}`);
     setTxt('director-overview-reputation', `${Math.round(state.reputation)}%`);
     setTxt('director-overview-ranking', `${posicaoJogador()}º`);
