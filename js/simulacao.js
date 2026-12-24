@@ -6,6 +6,7 @@
 // Reinicia os contadores no início de um turno (usado pelo browser e pelos testes)
 function prepararTurno() {
     iniciarEscalaDoTurno(); // antes de o turno arrancar: a escala só muda entre turnos
+    marcarHistoriaDoTurno(); // js/historias.js
     objetivosDoTurno(); // js/desafios.js: as propostas fecham antes de o turno arrancar
     state.shiftRunning = true;
     const previsaoMax = preverAfluencia().max;
@@ -80,6 +81,7 @@ function passoSimulacao() {
         state.shiftMinutes += 15; // Avança de 15 em 15 minutos simulados
         processarEntradaDoentes();
         processarCenario();
+        processarHistorias();
         eventosAleatorios();
     }
     processarMCDT();
@@ -533,8 +535,12 @@ function fecharTurno() {
         saidas: [...moral.saidas, ...contratos.saidas],
     });
 
+    // --- HISTÓRIAS (js/historias.js): o caso que ficou sem decisão resolve-se sozinho ---
+    const historias = fecharHistoriasDoTurno();
+
     const relatorio = {
         horaInicio,
+        historias,
         tempos,
         liga,
         tutela,

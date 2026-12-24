@@ -2328,3 +2328,25 @@ body.preferencia-movimento-reduzido .capa-ambulancia { animation: none; transfor
 .equip-contra {
     color: var(--text-main);
 }
+
+/* --- HISTÓRIAS (js/historias-ui.js) --- */
+.historia-janela { max-width: 620px; }
+.historia-topo { display: flex; align-items: center; gap: 14px; margin-bottom: 12px; }
+.historia-topo h1 { text-align: left; font-size: 1.35rem; margin: 0; }
+.historia-topo small { color: var(--text-muted); }
+.historia-emoji { font-size: 2.8rem; line-height: 1; }
+.menu-card .historia-texto { text-align: left; font-size: 1rem; line-height: 1.55; color: var(--text-main); margin: 0 0 16px; }
+.historia-opcoes { margin-bottom: 14px; }
+.historia-opcoes button { text-align: left; }
+.menu-card .historia-efeitos { text-align: left; font-weight: 700; color: var(--text-main); }
+.menu-card .historia-continua { text-align: left; font-style: italic; }
+.menu-card .historia-efeitos, .menu-card .historia-continua { margin: 0 0 12px; }
+.historia-card { border-color: var(--warn); }
+.historia-resumo { margin: 0 0 8px; }
+.historias-lista { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; font-size: 0.85rem; }
+.historias-lista li { display: flex; gap: 10px; align-items: flex-start; }
+.historias-lista small { color: var(--text-muted); }
+.historia-emoji-mini { font-size: 1.4rem; line-height: 1.2; }
+.historias-antigas { margin-top: 10px; }
+.historias-antigas summary { cursor: pointer; font-size: 0.85rem; margin-bottom: 8px; }
+.rel-historias { margin: 12px 0; text-align: left; }

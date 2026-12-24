@@ -309,3 +309,12 @@ Lista curta para não voltar a discutir. Acrescentar uma linha por decisão nova
   baratas não dá: a redução de erros e de fadiga conta só o melhor equipamento do sector, e a manutenção paga-se todos os
   turnos, mesmo com o equipamento guardado. Uma avaria para o equipamento no turno seguinte e só acontece ao que está num
   sector; uma cama ocupada não avaria. Sem equipamento comprado, a simulação é igual à de antes.
+
+- 2026-12-24: Doentes com história (pedido do RG, primeira de sete ideias para dar história e surpresa). Doze casos com nome em
+  `data/doentes.js`, cada um com cenas ligadas entre si. Uma cena no máximo por turno, a partir do segundo turno do jogo, com
+  uma história nova em cada dois a três turnos (`HISTORIAS`). A janela para o turno, mostra o custo conhecido de cada opção e
+  esconde o desfecho, que é sorteado; fechar a janela adia a decisão até ao fim do turno, e sem decisão aplica-se a opção por
+  omissão. O doente é só narrativa: não ocupa maca nem conta nas altas, os efeitos são reputação, dinheiro, moral, confiança
+  da tutela e modificadores temporários. Os sorteios têm semente própria, gravada no jogo, e não gastam `aleatorio()`. Os
+  cenários não têm histórias, para todos jogarem o mesmo. Equilíbrio (10 sementes × 56 turnos): sem gestão −€1 625 → −€1 464
+  por turno e 1,06 → 0,99 mortes; a contratar até 28 pessoas +€2 072 → +€2 205 e 0,22 mortes nos dois.

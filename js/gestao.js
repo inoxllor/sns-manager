@@ -313,6 +313,8 @@ function renderizarGabinete() {
         state.imprensa.conferencia,
         state.carreira.prestigio,
         state.carreira.propostas.length,
+        state.historias.diario.length,
+        state.historias.diario[0]?.turno,
     ]);
     if (chave === chaveGabinete) return;
     chaveGabinete = chave;
@@ -320,6 +322,7 @@ function renderizarGabinete() {
     renderizarTutela(); // objetivos da época (js/tutela-ui.js)
     renderizarCarreira(); // carreira do diretor (js/carreira-ui.js)
     renderizarImprensa();
+    renderizarHistorias(); // js/historias-ui.js
     // Pedidos da equipa (moral, js/moral.js): resposta direta ao profissional
     document.getElementById('gabinete-pedidos').innerHTML = pedidos.map((p) => htmlPedido(p, true)).join('');
     caixa.innerHTML = '';
@@ -346,15 +349,7 @@ function renderizarGabinete() {
     efeitos.innerHTML = state.modificadores.length
         ? state.modificadores
               .map((m) => {
-                  const def = definicaoAssunto(m.origem);
-                  const titulo =
-                      m.origem === 'liga'
-                          ? 'Resultado do mês na Liga SNS'
-                          : m.origem === 'imprensa'
-                            ? 'Notícia na imprensa'
-                            : m.origem === 'cenario'
-                              ? `Cenário: ${CENARIOS[state.cenario?.id]?.nome || ''}`
-                              : def?.titulo;
+                  const titulo = nomeOrigem(m.origem);
                   return `<li>${descreverEfeitos({ modificadores: [m] })}${titulo ? ` · ${titulo}` : ''}</li>`;
               })
               .join('')

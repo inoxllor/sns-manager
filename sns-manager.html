@@ -147,6 +147,9 @@
                 <h3>💶 Economia</h3>
                 <p>No fecho de cada turno entram financiamento base, receitas por altas e internamentos e eventuais bónus de reputação. São pagos salários e custos operacionais; a reputação baixa e os eventos adversos podem trazer penalizações. Gere a tesouraria para manter o hospital sustentável.</p>
 
+                <h3>📖 Doentes com história</h3>
+                <p>A partir do segundo turno, alguns doentes têm nome e pedem uma decisão tua. O jogo para e mostra o que já sabes de cada opção; o resto só se descobre depois. Muitas histórias continuam turnos mais tarde, conforme o que escolheste. Podes fechar a janela e decidir até ao fim do turno; sem decisão, aplica-se a opção marcada. O Gabinete guarda as histórias passadas. Nos cenários não há histórias.</p>
+
                 <h3>🏁 Cenários</h3>
                 <p>O menu inicial disponibiliza cenários com duração e condições próprias, como gripe sazonal, acidente rodoviário, auditoria ou greve. Os resultados contribuem para os recordes guardados neste browser.</p>
 
@@ -189,6 +192,13 @@
             <button class="btn-secondary btn-mini ficha-fechar" onclick="fecharFicha()">✕ Fechar</button>
         </div>
         <div id="ficha-conteudo"></div>
+    </div>
+</div>
+
+<!-- DOENTE COM HISTÓRIA (js/historias-ui.js): o caso, as opções e o desfecho -->
+<div id="historia-overlay" class="relatorio-overlay" role="dialog" aria-modal="true" aria-labelledby="historia-titulo" aria-describedby="historia-texto" tabindex="-1" hidden>
+    <div class="menu-card relatorio-card historia-janela">
+        <div id="historia-conteudo"></div>
     </div>
 </div>
 
@@ -472,6 +482,10 @@ var(--border-highlight); border-radius:10px; padding:15px; display:flex; flex-di
                         <li><strong>Iniciar turno</strong> no topo do ecrã (ou barra de espaço): o mesmo botão pausa e retoma. Segue a barra <em>Gargalo</em> no topo e, no fim, lê o relatório do turno.</li>
                     </ol>
                 </section>
+                <section id="historia-card" class="card historia-card" aria-labelledby="historia-card-titulo" hidden>
+                    <div class="card-header"><span id="historia-card-titulo">Caso à espera de decisão</span></div>
+                    <div id="historia-pendente"></div>
+                </section>
                 <section class="card objetivo-card">
                     <div class="card-header"><span>🎯 Objetivo do turno</span></div>
                     <div id="objetivo-turno"></div>
@@ -534,6 +548,10 @@ var(--border-highlight); border-radius:10px; padding:15px; display:flex; flex-di
                 <div class="card">
                     <div class="card-header"><span>📰 Imprensa</span></div>
                     <div id="gabinete-imprensa"></div>
+                </div>
+                <div class="card">
+                    <div class="card-header"><span>📖 Histórias da urgência</span></div>
+                    <div id="gabinete-historias"></div>
                 </div>
                 <div class="card">
                     <div class="card-header"><span>🎯 Objetivos e desafios</span></div>
@@ -751,6 +769,7 @@ var(--border-highlight); border-radius:10px; padding:15px; display:flex; flex-di
 <script src="data/tutela.js"></script>
 <script src="data/desafios.js"></script>
 <script src="data/imprensa.js"></script>
+<script src="data/doentes.js"></script>
 <script src="js/config.js"></script>
 <script src="js/estado.js"></script>
 <script src="js/rng.js"></script>
@@ -767,6 +786,7 @@ var(--border-highlight); border-radius:10px; padding:15px; display:flex; flex-di
 <script src="js/cenarios.js"></script>
 <script src="js/tutela.js"></script>
 <script src="js/imprensa.js"></script>
+<script src="js/historias.js"></script>
 <script src="js/carreira.js"></script>
 <script src="js/alertas.js"></script>
 <script src="js/relatorio.js"></script>
@@ -784,6 +804,7 @@ var(--border-highlight); border-radius:10px; padding:15px; display:flex; flex-di
 <script src="js/ficha.js"></script>
 <script src="js/tutela-ui.js"></script>
 <script src="js/desafios-ui.js"></script>
+<script src="js/historias-ui.js"></script>
 <script src="js/carreira-ui.js"></script>
 <script src="js/turno.js"></script>
 <script src="js/mapa.js"></script>

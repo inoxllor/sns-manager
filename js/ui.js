@@ -315,6 +315,7 @@ function atualizarUI() {
     setTxt('sub-lab', equipMcdt.length ? 'Equip.: ' + equipMcdt.map((e) => EQUIP_CATALOG[e.tipo].emoji).join(' ') : 'Equipamento: Padrão');
 
     renderizarObjetivoTurno(); // js/desafios-ui.js
+    renderizarHistoriaPendente(); // js/historias-ui.js
     atualizarStatusCockpit();
 
     // Conselho Clínico da Direção

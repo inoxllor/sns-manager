@@ -18,6 +18,7 @@ const FICHEIROS_MOTOR = [
     'data/tutela.js',
     'data/desafios.js',
     'data/imprensa.js',
+    'data/doentes.js',
     'js/config.js',
     'js/estado.js',
     'js/rng.js',
@@ -34,6 +35,7 @@ const FICHEIROS_MOTOR = [
     'js/cenarios.js',
     'js/tutela.js',
     'js/imprensa.js',
+    'js/historias.js',
     'js/carreira.js',
     'js/alertas.js',
     'js/relatorio.js',
@@ -68,6 +70,7 @@ function carregarJogo(opcoes = {}) {
     }
     const correr = (codigo) => vm.runInContext(codigo, contexto);
     correr(`definirSemente(${Number(opcoes.semente ?? 1)})`);
+    correr(`state.historias.semente = ${Number(opcoes.semente ?? 1)}`);
     // `state` e as constantes são declarações léxicas: só acessíveis via correr()
     return new Proxy(
         {
