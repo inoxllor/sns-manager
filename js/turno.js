@@ -127,7 +127,8 @@ function concluirTurno() {
         `   ⏱️ Tempos médios: entrada ${fmt(r.tempos.triagem)} · 🔴 ${fmt(r.tempos.reanima)} · 🟠 ${fmt(r.tempos.laranja)} · 🟡 ${fmt(r.tempos.amarelo)} · 🟢 ${fmt(r.tempos.verde)}`,
         '',
     );
-    if (r.eventosAdversos) logConsole(`   ⚠️ ${r.eventosAdversos} evento(s) adverso(s) · custo €${r.custoEventos.toLocaleString('pt-PT')}`, 'warn');
+    if (r.eventosAdversos)
+        logConsole(`   ⚠️ ${r.eventosAdversos} evento(s) adverso(s) · custo €${r.custoEventos.toLocaleString('pt-PT')}`, 'warn');
     logConsole('   😴 A equipa descansou entre turnos.', 'success');
     logConsole(
         `   🗓️ Escala: ${r.deServico} de serviço${r.horasExtra ? ` · horas extra €${r.horasExtra.toLocaleString('pt-PT')}` : ''}${r.custoTarefeiros ? ` · tarefeiros €${r.custoTarefeiros.toLocaleString('pt-PT')}` : ''} · funcionamento €${r.custoFuncionamento.toLocaleString('pt-PT')}${r.baixasNovas ? ` · ${r.baixasNovas} baixa(s) nova(s)` : ''}`,
