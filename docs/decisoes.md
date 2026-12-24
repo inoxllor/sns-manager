@@ -248,3 +248,12 @@ Lista curta para não voltar a discutir. Acrescentar uma linha por decisão nova
   (`state.turno.alertasVistos`). A farmácia volta a poder ser reabastecida durante o turno, a partir do alerta: a mudança
   de separadores do PR 104 tinha-a fechado na Contratação, que não abre em turno. Ficha e relatório param o turno enquanto
   estão abertos. Números em `ALERTAS` (`js/config.js`). Simulação igual antes e depois.
+
+- 2026-12-24: Experiência, fase 5 (relatórios). O relatório do turno passa a ter quatro camadas: resumo sempre à vista
+  (resultado, segurança dos doentes, gargalo, contas, eficiência, metas) e, a pedido, desempenho clínico, gestão e análise
+  detalhada (`js/relatorio-ui.js`). `medirTurno()` (`js/relatorio.js`, motor sem DOM) conta em cada passo a ocupação, a
+  equipa, a fadiga e as esperas por cama e por exame, e atribui altas, internamentos, mortes e eventos ao sector; não
+  sorteia nem altera nada (simulação igual). As causas do gargalo só aparecem quando os dados as mostram e dizem se são
+  medidas ou prováveis; os tempos médios são uma estimativa (lei de Little). A comparação com o turno anterior saiu, porque
+  punha o dia contra a noite: compara-se com a média dos últimos 2 a 4 turnos à mesma hora e no mesmo cenário, com 5 saídas
+  ou mais por fila. As tendências usam 6 turnos contra os 6 anteriores. Números em `RELATORIO` (`js/config.js`).

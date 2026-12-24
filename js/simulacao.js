@@ -8,6 +8,7 @@ function prepararTurno() {
     iniciarEscalaDoTurno(); // antes de o turno arrancar: a escala só muda entre turnos
     state.shiftRunning = true;
     state.turno = turnoVazio();
+    state.turno.medidas.exames.concluidosInicio = state.mcdt.concluidos;
     state.avisouProrrogacao = false;
     recalcularCapacidades();
 }
@@ -34,6 +35,7 @@ function turnoVazio() {
         alertasVistos: {},
         espera,
         entradas,
+        medidas: medidasVazias(), // js/relatorio.js
     };
 }
 
@@ -80,6 +82,7 @@ function passoSimulacao() {
     processarRiscoClinico();
     processarInternamento();
     acumularEspera();
+    medirTurno(); // só observa, para o relatório (js/relatorio.js)
     processarFadiga(!tempoEsgotado); // na prorrogação a fadiga conta, mas as horas pagas são as da escala
     avisarRiscoBaixa();
 }
@@ -236,6 +239,7 @@ function processarAtendimento() {
                 }
                 state.flow.internados++;
                 state.turno.internados++;
+                contarDesfecho(sala, 'internados');
                 // Fica na maca à espera de cama (exceto Reanimação, que segue para a UCI)
                 if (INTERNAMENTO.salas.includes(sala)) {
                     room.current++;
@@ -250,6 +254,7 @@ function processarAtendimento() {
     // Risco clínico: reanimação com doentes mas sem médico atribuído
     if (pessoalDoSector('reanima').length === 0 && state.rooms.reanima.current > 0 && aleatorio() < 0.25) {
         state.turno.criticosPerdidos++;
+        contarDesfecho('reanima', 'mortes');
         state.turno.reanimaPerdidos = (state.turno.reanimaPerdidos || 0) + 1;
         state.reputation = Math.max(0, state.reputation - 1.5);
         state.rooms.reanima.current--;
@@ -280,6 +285,7 @@ function processarRiscoClinico() {
         room.current -= mortes;
         state.turno.espera[sala].saidas += mortes;
         registarMortes(mortes, `em ${NOME_SALA[sala]} (espera prevista ${Math.round(espera)} min)`);
+        contarDesfecho(sala, 'mortes', mortes);
     });
 
     // Triagem: só quem ainda não foi triado (quem já foi triado espera sala e conta na sala-alvo quando entra)
@@ -294,6 +300,7 @@ function processarRiscoClinico() {
     state.flow.admissao -= mortes;
     state.turno.espera.triagem.saidas += mortes;
     registarMortes(mortes, `à espera de triagem (espera prevista ${Math.round(espera)} min)`);
+    contarDesfecho('triagem', 'mortes', mortes);
 }
 function registarMortes(n, onde) {
     state.turno.criticosPerdidos += n;
@@ -316,6 +323,7 @@ function registarAlta(sala) {
     );
     state.flow.altas++;
     state.turno.altas++;
+    contarDesfecho(sala, 'altas');
     state.reputation = Math.min(100, state.reputation + 0.04);
 }
 
@@ -324,6 +332,7 @@ const NOME_SALA = { reanima: 'Reanimação', laranja: 'Laranjas', amarelo: 'Amar
 // Erro clínico: custa reputação e dinheiro no fecho do turno
 function registarEventoAdverso(sala) {
     state.turno.eventosAdversos++;
+    contarDesfecho(sala, 'erros');
     state.reputation = Math.max(0, state.reputation - ERROS.reputacao);
     logConsole(`⚠️ Evento adverso em ${NOME_SALA[sala]}: erro clínico (equipa cansada ou inexperiente erra mais).`, 'warn');
 }
@@ -548,6 +557,7 @@ function fecharTurno() {
         saldoTurno,
         aguardamCama: totalAguardamCama(),
     };
+    relatorio.analise = analisarTurno(relatorio);
     relatorio.indicadores = registarIndicadores(relatorio, liga);
     relatorio.cenario = avancarCenario(relatorio);
     return relatorio;

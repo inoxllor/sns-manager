@@ -88,6 +88,7 @@ function renderizarIndicadores() {
     if (!h.length) {
         resumo.innerHTML = '<p class="gabinete-vazio">Os indicadores aparecem depois do primeiro turno.</p>';
         graficos.innerHTML = '';
+        document.getElementById('indicadores-tendencias').innerHTML = '';
         setTxt('indicadores-sub', '');
         return;
     }
@@ -103,6 +104,8 @@ function renderizarIndicadores() {
         kpi('Erros por turno', med.erros.toLocaleString('pt-PT')),
         kpi('Fadiga no fim', `${med.fadiga}%`),
     ].join('');
+
+    document.getElementById('indicadores-tendencias').innerHTML = htmlTendencias();
 
     const turnos = h.map((r) => r.turno);
     const cor = (v) => `var(${v})`;

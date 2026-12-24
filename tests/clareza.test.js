@@ -54,25 +54,6 @@ test('o turno conta os doentes colocados em cada sala', () => {
     assert.ok(total <= r.indicadores.chegadas);
 });
 
-test('compararComTurnoAnterior dá as variações entre os dois últimos turnos', () => {
-    const j = carregarJogo();
-    assert.equal(j.correr('compararComTurnoAnterior()'), null);
-    j.simularTurnoCompleto();
-    const um = j.correr('compararComTurnoAnterior()');
-    assert.equal(um.anterior, null);
-    assert.equal(um.delta, null);
-    j.simularTurnoCompleto();
-    const c = j.correr('compararComTurnoAnterior()');
-    assert.equal(c.delta.saldo, c.atual.saldo - c.anterior.saldo);
-    assert.equal(c.delta.altas, c.atual.altas - c.anterior.altas);
-    assert.equal(c.delta.posicao, c.atual.posicao - c.anterior.posicao);
-    for (const k of Object.keys(c.atual.tempos)) {
-        const a = c.atual.tempos[k];
-        const b = c.anterior.tempos[k];
-        assert.equal(c.delta.tempos[k], a === null || b === null ? null : a - b);
-    }
-});
-
 test('snapshot do jogo exporta o estado e volta a ler-se', () => {
     const j = carregarJogo();
     const r = j.simularTurnoCompleto();
