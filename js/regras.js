@@ -60,6 +60,87 @@ function equipDoSector(sectorId) {
 function equipPorAlocar() {
     return state.equipment.filter((e) => !e.sector);
 }
+// Só o equipamento a funcionar tem efeito (o avariado fica parado um turno)
+function equipAtivoDoSector(sectorId) {
+    return equipDoSector(sectorId).filter((e) => !e.avariado);
+}
+// --- MARCAS DE EQUIPAMENTO (MARCAS_EQUIP em data/equipamentos.js) ---
+function marcaDe(e) {
+    return MARCAS_EQUIP[e.marca] || MARCAS_EQUIP.padrao;
+}
+function nomeEquipamento(e) {
+    return `${EQUIP_CATALOG[e.tipo].nome} ${marcaDe(e).nome}`;
+}
+function precoEquipamento(tipo, marcaId) {
+    return Math.round((EQUIP_CATALOG[tipo].custo * MARCAS_EQUIP[marcaId].preco) / 100) * 100;
+}
+// efeito: 'throughput', 'capacidade' (lugares inteiros) ou 'mcdt'
+function efeitoEquipamento(e, efeito) {
+    const valor = (EQUIP_CATALOG[e.tipo][efeito] || 0) * marcaDe(e).efeito;
+    return efeito === 'capacidade' ? Math.round(valor) : valor;
+}
+function manutencaoEquipamento(e) {
+    return Math.round(EQUIP_CATALOG[e.tipo].custo * marcaDe(e).manutencao);
+}
+function custoReparacao(tipo) {
+    return Math.round(EQUIP_CATALOG[tipo].custo * EQUIPAMENTO.reparacao);
+}
+// Redução de 'fadiga' ou 'erros' no sector: conta só o melhor equipamento, para não se somarem dezenas
+function reducaoMarca(sectorId, efeito) {
+    return equipAtivoDoSector(sectorId).reduce((max, e) => Math.max(max, marcaDe(e)[efeito]), 0);
+}
+// Efeitos, vantagens e desvantagens de uma marca num tipo de equipamento, em texto (loja)
+function perfilMarca(tipo, marcaId) {
+    const marca = MARCAS_EQUIP[marcaId];
+    const e = { tipo, marca: marcaId };
+    const num = (v) => v.toLocaleString('pt-PT', { maximumFractionDigits: 2 });
+    const pct = (v) => `${Math.round(v * 100)}%`;
+    const efeitos = [];
+    if (efeitoEquipamento(e, 'throughput')) efeitos.push(`Ritmo +${num(efeitoEquipamento(e, 'throughput'))}`);
+    if (efeitoEquipamento(e, 'capacidade')) efeitos.push(`Lugares +${efeitoEquipamento(e, 'capacidade')}`);
+    if (efeitoEquipamento(e, 'mcdt')) efeitos.push(`Diagnóstico +${pct(efeitoEquipamento(e, 'mcdt'))}`);
+    const vantagens = [];
+    const desvantagens = [];
+    if (marca.preco < 1) vantagens.push(`Custa menos ${pct(1 - marca.preco)}`);
+    if (marca.efeito > 1) vantagens.push(`Rende mais ${pct(marca.efeito - 1)}`);
+    if (marca.erros) vantagens.push(`Menos ${pct(marca.erros)} de erros clínicos no sector`);
+    if (marca.fadiga) vantagens.push(`Equipa do sector cansa-se menos ${pct(marca.fadiga)}`);
+    if (!marca.avaria && !marca.manutencao) vantagens.push('Sem avarias nem manutenção');
+    if (marca.preco > 1) desvantagens.push(`Custa mais ${pct(marca.preco - 1)}`);
+    if (marca.efeito < 1) desvantagens.push(`Rende menos ${pct(1 - marca.efeito)}`);
+    if (marca.avaria)
+        desvantagens.push(
+            `Avaria em ${pct(marca.avaria)} dos turnos: para um turno e custa €${custoReparacao(tipo).toLocaleString('pt-PT')}`,
+        );
+    if (marca.manutencao) desvantagens.push(`Manutenção €${manutencaoEquipamento(e).toLocaleString('pt-PT')} por turno`);
+    return { efeitos, vantagens, desvantagens };
+}
+// Fim do turno: cobra a manutenção, repara o que esteve parado e sorteia avarias para o turno seguinte
+function processarEquipamento() {
+    let manutencao = 0;
+    let reparacoes = 0;
+    const avarias = [];
+    state.equipment.forEach((e) => {
+        manutencao += manutencaoEquipamento(e);
+        if (e.avariado) {
+            e.avariado = false;
+            return;
+        }
+        const risco = marcaDe(e).avaria;
+        if (!e.sector || !risco || aleatorio() >= risco) return;
+        // Uma cama ocupada não avaria: tirava da sala um doente que lá está
+        const sala = state.rooms[e.sector];
+        const lugares = efeitoEquipamento(e, 'capacidade');
+        if (lugares && sala && sala.current > sala.max - lugares) return;
+        e.avariado = true;
+        reparacoes += custoReparacao(e.tipo);
+        avarias.push(nomeEquipamento(e));
+        recalcularCapacidades(); // a cama seguinte já conta com menos estes lugares
+        logConsole(`🔧 Avaria: ${nomeEquipamento(e)} (${SECTORS[e.sector].nome}) fica parado no próximo turno.`, 'warn');
+    });
+    recalcularCapacidades();
+    return { manutencao, reparacoes, avarias, custo: manutencao + reparacoes };
+}
 // --- DESEMPENHO DE CADA PROFISSIONAL ---
 // Estratégia de escala que se aplica a um profissional (só médicos e enfermeiros têm escolha)
 function estrategiaDe(p) {
@@ -111,8 +192,8 @@ function ritmoAtendimento(sectorId) {
         ritmo += rendimentoProfissional(p, sectorId);
     });
     ritmo *= fatorEquipaSector(equipa); // trabalho em equipa (js/profissionais.js)
-    equipDoSector(sectorId).forEach((e) => {
-        ritmo += EQUIP_CATALOG[e.tipo].throughput || 0;
+    equipAtivoDoSector(sectorId).forEach((e) => {
+        ritmo += efeitoEquipamento(e, 'throughput');
     });
     if (state.chiefDoctorId && SECTORS[sectorId] && SECTORS[sectorId].papelReq === 'medico') ritmo *= 1.15;
     return ritmo * modificador('ritmo', sectorId); // decisões do gabinete (contingência, greve, avarias)
@@ -132,8 +213,8 @@ function fatorMCDT() {
     pessoalDoSector('mcdt').forEach((p) => {
         f += (0.1 + bonusPerkDe(p, 'mcdt', 'mcdt')) * rendimentoProfissional(p, 'mcdt');
     });
-    equipDoSector('mcdt').forEach((e) => {
-        f += EQUIP_CATALOG[e.tipo].mcdt || 0;
+    equipAtivoDoSector('mcdt').forEach((e) => {
+        f += efeitoEquipamento(e, 'mcdt');
     });
     // Obras feitas no MCDT (laboratório rápido, radiologia digital)
     Object.keys(OBRAS).forEach((id) => {
@@ -153,7 +234,7 @@ function horaDoDia() {
 function probabilidadeErro(sala) {
     const q = qualidadeSector(sala);
     if (q <= 0) return 0;
-    let p = ERROS.base[sala] / (q * q);
+    let p = (ERROS.base[sala] / (q * q)) * (1 - reducaoMarca(sala, 'erros'));
     if (state.upgrades.pharmaStock <= 0) p *= FARMACIA.erroSemStock;
     return Math.min(0.5, p);
 }
@@ -163,8 +244,8 @@ function recalcularCapacidades() {
     SALAS.forEach((sala) => {
         const sectorId = sala;
         let extra = 0;
-        equipDoSector(sectorId).forEach((e) => {
-            extra += EQUIP_CATALOG[e.tipo].capacidade || 0;
+        equipAtivoDoSector(sectorId).forEach((e) => {
+            extra += efeitoEquipamento(e, 'capacidade');
         });
         state.rooms[sala].max = ROOM_BASE[sala] + extra;
         if (state.rooms[sala].current > state.rooms[sala].max) state.rooms[sala].current = state.rooms[sala].max;

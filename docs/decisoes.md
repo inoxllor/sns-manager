@@ -301,3 +301,11 @@ Lista curta para não voltar a discutir. Acrescentar uma linha por decisão nova
 - 2026-12-24: Hospital inicial (pedido do RG). Um jogo novo abre com o Hospital de Vila Franca de Xira já escolhido, em vez de
   Santarém; continua a poder escolher-se outro no menu. Os jogos gravados mantêm o hospital que tinham, e os muito antigos, que
   não o guardavam, continuam em Santarém (`HOSPITAL_JOGOS_ANTIGOS`).
+
+- 2026-12-24: Marcas de equipamento (pedido do RG). Cada tipo vende-se em três ou quatro marcas, com nomes de paródia
+  (`MARCAS_EQUIP`): Mindrei (barata, rende menos e avaria), Fílipes (referência), Dragão Medical (menos erros), Getingue (menos
+  fadiga) e Simãos Healthy (rende mais, com manutenção). A Fílipes é o equipamento que já existia, com o mesmo preço e efeito, e
+  é a marca dos jogos gravados. Como não há limite de equipamentos por sala, as marcas caras dão o que comprar mais unidades
+  baratas não dá: a redução de erros e de fadiga conta só o melhor equipamento do sector, e a manutenção paga-se todos os
+  turnos, mesmo com o equipamento guardado. Uma avaria para o equipamento no turno seguinte e só acontece ao que está num
+  sector; uma cama ocupada não avaria. Sem equipamento comprado, a simulação é igual à de antes.

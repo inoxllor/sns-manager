@@ -2278,3 +2278,53 @@ body.preferencia-movimento-reduzido .capa-ambulancia { animation: none; transfor
 .menu-acoes button[hidden] { display: none; }
 .menu-inicial > *, .menu-campos > * { flex: none; } /* com a lista de gravações, o menu desloca-se em vez de espremer os avatares */
 .menu-inicial .avatar-option { aspect-ratio: auto; height: 38px; }
+
+/* --- Loja de equipamentos: uma caixa por tipo, um cartão por marca --- */
+.equip-tipo {
+    background: var(--bg-color);
+    padding: var(--space-3);
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-md);
+    font-size: 0.8rem;
+}
+.equip-tipo summary {
+    min-height: 32px;
+    cursor: pointer;
+}
+.equip-desc {
+    font-size: 0.72rem;
+    color: var(--text-muted);
+}
+.equip-marcas {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: var(--space-2);
+    margin-top: var(--space-2);
+}
+.equip-marca {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-1);
+    padding: var(--space-3);
+    background: var(--card-bg);
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-md);
+}
+.equip-marca-nome,
+.equip-efeito {
+    font-weight: 700;
+}
+.equip-marca ul {
+    flex: 1;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    font-size: 0.74rem;
+    line-height: 1.45;
+}
+.equip-pro {
+    color: var(--ok);
+}
+.equip-contra {
+    color: var(--text-main);
+}

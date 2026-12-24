@@ -31,7 +31,7 @@ function renderizarFormularioAlocacao() {
         }
 
         const equips = equipDoSector(secId);
-        const equipTxt = equips.length ? equips.map((e) => EQUIP_CATALOG[e.tipo].emoji).join(' ') : '—';
+        const equipTxt = equips.length ? equips.map((e) => EQUIP_CATALOG[e.tipo].emoji + (e.avariado ? ' (avariado)' : '')).join(' ') : '—';
 
         let addBox;
         if (elegiveis.length) {
@@ -96,25 +96,31 @@ function removerAlocacao(staffId) {
 }
 
 // --- EQUIPAMENTOS: LOJA, INVENTÁRIO E ALOCAÇÃO A SECTORES ---
+// Tipos abertos na loja: no computador todos; em ecrãs estreitos só o primeiro, para a lista não ficar enorme
+let tiposAbertosLoja = null;
 function renderizarEquipamentos() {
     const shop = document.getElementById('equip-shop');
     const inv = document.getElementById('equip-inventory');
     if (!shop || !inv) return;
     shop.innerHTML = '';
+    if (!tiposAbertosLoja) {
+        const tipos = Object.keys(EQUIP_CATALOG);
+        tiposAbertosLoja = new Set(window.innerWidth > 820 ? tipos : tipos.slice(0, 1));
+    }
     inv.innerHTML = '';
 
     Object.keys(EQUIP_CATALOG).forEach((tipo) => {
         const eq = EQUIP_CATALOG[tipo];
+        const desde = Math.min(...eq.marcas.map((marcaId) => precoEquipamento(tipo, marcaId)));
         const nOwned = state.equipment.filter((e) => e.tipo === tipo).length;
-        const row = document.createElement('div');
-        row.style.cssText =
-            'background:var(--bg-color); padding:10px; border-radius:8px; border:1px solid var(--border-color); display:flex; justify-content:space-between; align-items:center; gap:8px;';
+        const row = document.createElement('details');
+        row.className = 'equip-tipo';
+        row.open = tiposAbertosLoja.has(tipo);
+        row.addEventListener('toggle', () => tiposAbertosLoja[row.open ? 'add' : 'delete'](tipo));
         row.innerHTML = `
-            <div>
-                <strong style="font-size:0.8rem;">${eq.emoji} ${eq.nome}</strong>
-                <div style="font-size:0.7rem; color:var(--text-muted);">${eq.desc} · possui ${nOwned}</div>
-            </div>
-            <button class="btn-secondary" style="padding:6px 10px; font-size:0.72rem;" onclick="comprarEquipamento('${tipo}')">€${eq.custo.toLocaleString('pt-PT')}</button>
+            <summary><strong>${eq.emoji} ${eq.nome}</strong>
+                <span class="equip-desc">${eq.desc} · possui ${nOwned} · ${eq.marcas.length} marcas desde €${desde.toLocaleString('pt-PT')}</span></summary>
+            <div class="equip-marcas">${eq.marcas.map((marcaId) => cartaoMarca(tipo, marcaId)).join('')}</div>
         `;
         shop.appendChild(row);
     });
@@ -133,8 +139,8 @@ function renderizarEquipamentos() {
         row.style.cssText =
             'background:var(--bg-color); padding:8px 10px; border-radius:8px; border:1px solid var(--border-color); display:flex; justify-content:space-between; align-items:center; gap:8px;';
         row.innerHTML = `
-            <span style="font-size:0.78rem;">${eq.emoji} ${eq.nome}</span>
-            <select aria-label="Sector de ${eq.nome}" style="width:auto; padding:4px 8px; font-size:0.72rem;" onchange="alocarEquipamento(${e.id}, this.value)">
+            <span style="font-size:0.78rem;">${eq.emoji} ${nomeEquipamento(e)}${e.avariado ? ' · 🔧 avariado, parado um turno' : ''}</span>
+            <select aria-label="Sector de ${nomeEquipamento(e)}" style="width:auto; padding:4px 8px; font-size:0.72rem;" onchange="alocarEquipamento(${e.id}, this.value)">
                 <option value="">— Por alocar —</option>
                 ${opts}
             </select>
@@ -143,17 +149,32 @@ function renderizarEquipamentos() {
     });
 }
 
-function comprarEquipamento(tipo) {
-    const eq = EQUIP_CATALOG[tipo];
-    if (!eq) return;
-    if (state.budget < eq.custo) {
+// Uma marca à venda: efeito, vantagens (+), desvantagens (−) e botão de compra com o preço
+function cartaoMarca(tipo, marcaId) {
+    const marca = MARCAS_EQUIP[marcaId];
+    const preco = precoEquipamento(tipo, marcaId);
+    const { efeitos, vantagens, desvantagens } = perfilMarca(tipo, marcaId);
+    return `<div class="equip-marca">
+        <div class="equip-marca-nome">${marca.emoji} ${marca.nome}</div>
+        <div class="equip-desc">“${marca.lema}”</div>
+        <div class="equip-efeito">${efeitos.join(' · ')}</div>
+        <ul>${vantagens.map((t) => `<li class="equip-pro">+ ${t}</li>`).join('')}${desvantagens.map((t) => `<li class="equip-contra">− ${t}</li>`).join('')}</ul>
+        <button class="btn-secondary" aria-label="Comprar ${EQUIP_CATALOG[tipo].nome} ${marca.nome} por ${preco} euros" onclick="comprarEquipamento('${tipo}', '${marcaId}')">Comprar €${preco.toLocaleString('pt-PT')}</button>
+    </div>`;
+}
+
+function comprarEquipamento(tipo, marcaId = 'padrao') {
+    if (!EQUIP_CATALOG[tipo]?.marcas.includes(marcaId)) return;
+    const custo = precoEquipamento(tipo, marcaId);
+    if (state.budget < custo) {
         mostrarToast('⚠️ Saldo insuficiente!');
         return;
     }
-    state.budget -= eq.custo;
-    state.equipment.push({ id: state.equipSeq++, tipo, sector: null });
-    mostrarToast(`🛒 ${eq.nome} adquirido. Aloque-o a um sector.`);
-    logConsole(`🛠️ Equipamento adquirido: ${eq.nome} (€${eq.custo.toLocaleString('pt-PT')}).`, 'success');
+    state.budget -= custo;
+    const novo = { id: state.equipSeq++, tipo, marca: marcaId, sector: null, avariado: false };
+    state.equipment.push(novo);
+    mostrarToast(`🛒 ${nomeEquipamento(novo)} adquirido. Aloque-o a um sector.`);
+    logConsole(`🛠️ Equipamento adquirido: ${nomeEquipamento(novo)} (€${custo.toLocaleString('pt-PT')}).`, 'success');
     renderizarFormularioAlocacao();
     atualizarUI();
 }
@@ -169,7 +190,7 @@ function alocarEquipamento(equipId, sectorId) {
     }
     e.sector = sectorId || null;
     recalcularCapacidades();
-    mostrarToast(sectorId ? `🔧 ${eq.nome} → ${SECTORS[sectorId].nome}` : `📦 ${eq.nome} devolvido ao inventário`);
+    mostrarToast(sectorId ? `🔧 ${nomeEquipamento(e)} → ${SECTORS[sectorId].nome}` : `📦 ${nomeEquipamento(e)} devolvido ao inventário`);
     renderizarFormularioAlocacao();
     atualizarUI();
 }

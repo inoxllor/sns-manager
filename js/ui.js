@@ -305,13 +305,13 @@ function atualizarUI() {
     setTxt('sub-triagem', `${pessoalDoSector('triagem').length} enfermeiro(s) de triagem`);
     setTxt(
         'flow-ecg',
-        equipDoSector('reanima')
-            .concat(equipDoSector('laranja'))
+        equipAtivoDoSector('reanima')
+            .concat(equipAtivoDoSector('laranja'))
             .filter((e) => e.tipo === 'ecg' || e.tipo === 'monitor').length,
     );
-    setTxt('flow-img', state.equipment.filter((e) => e.tipo === 'imagiologia' && e.sector === 'mcdt').length);
+    setTxt('flow-img', state.equipment.filter((e) => e.tipo === 'imagiologia' && e.sector === 'mcdt' && !e.avariado).length);
     setTxt('flow-lab', pessoalDoSector('mcdt').length);
-    const equipMcdt = equipDoSector('mcdt');
+    const equipMcdt = equipAtivoDoSector('mcdt');
     setTxt('sub-lab', equipMcdt.length ? 'Equip.: ' + equipMcdt.map((e) => EQUIP_CATALOG[e.tipo].emoji).join(' ') : 'Equipamento: Padrão');
 
     renderizarObjetivoTurno(); // js/desafios-ui.js

@@ -239,6 +239,11 @@ function htmlGestaoRelatorio(r, hab) {
         linhaPL(`Multas por mortes (${ind.criticosPerdidos})`, r.multas),
         linhaPL(`Eventos adversos (${r.eventosAdversos})`, r.custoEventos),
         linhaPL('Doentes à espera de cama', r.custoEsperaCama, 'cuidados na urgência por hora de espera'),
+        linhaPL(
+            'Equipamento',
+            r.equipamento?.custo || 0,
+            r.equipamento?.avarias.length ? `manutenção e reparação: ${r.equipamento.avarias.join(', ')}` : 'manutenção',
+        ),
         total(r.custosTotal),
     ].join('');
     const equipas = r.analise.sectores

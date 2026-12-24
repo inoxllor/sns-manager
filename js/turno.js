@@ -114,7 +114,7 @@ function concluirTurno() {
         'success',
     );
     logConsole(
-        `   💸 Custos: €${r.custosTotal.toLocaleString('pt-PT')} (salários €${r.totalSalarios.toLocaleString('pt-PT')} + funcionamento €${r.custoFuncionamento.toLocaleString('pt-PT')}${r.penalRep ? ' + penal. reputação €' + r.penalRep.toLocaleString('pt-PT') : ''}${r.multas ? ' + multas €' + r.multas.toLocaleString('pt-PT') : ''}${r.custoEventos ? ` + eventos adversos €${r.custoEventos.toLocaleString('pt-PT')}` : ''}${r.custoEsperaCama ? ` + espera por cama €${r.custoEsperaCama.toLocaleString('pt-PT')}` : ''})`,
+        `   💸 Custos: €${r.custosTotal.toLocaleString('pt-PT')} (salários €${r.totalSalarios.toLocaleString('pt-PT')} + funcionamento €${r.custoFuncionamento.toLocaleString('pt-PT')}${r.penalRep ? ' + penal. reputação €' + r.penalRep.toLocaleString('pt-PT') : ''}${r.multas ? ' + multas €' + r.multas.toLocaleString('pt-PT') : ''}${r.custoEventos ? ` + eventos adversos €${r.custoEventos.toLocaleString('pt-PT')}` : ''}${r.custoEsperaCama ? ` + espera por cama €${r.custoEsperaCama.toLocaleString('pt-PT')}` : ''}${r.equipamento.custo ? ` + equipamento €${r.equipamento.custo.toLocaleString('pt-PT')}` : ''})`,
         'alert',
     );
     logConsole(
