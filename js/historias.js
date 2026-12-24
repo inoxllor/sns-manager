@@ -12,6 +12,7 @@ function historiasVazio(semente = 1) {
         agenda: [], // cenas para turnos futuros: { id, cena, turno }
         vistas: {}, // turno em que cada história começou
         ultimaNova: -99, // turno da última história nova
+        ultimaCrise: -99, // turno em que começou a última crise (data/crises.js)
         diario: [], // decisões tomadas, a mais recente primeiro
     };
 }
@@ -26,7 +27,17 @@ function sorteioHistoria() {
 }
 
 function definicaoHistoria(id) {
-    return HISTORIAS_DOENTES.find((x) => x.id === id);
+    return HISTORIAS_DOENTES.find((x) => x.id === id) || CRISES.find((x) => x.id === id);
+}
+
+function ehCrise(id) {
+    return CRISES.some((x) => x.id === id);
+}
+
+// Decisões já tomadas na crise em curso, da primeira para a última
+function passosDaCrise(id) {
+    const inicio = state.historias.vistas[id] ?? -99;
+    return state.historias.diario.filter((e) => e.id === id && e.turno > inicio).reverse();
 }
 
 function cenaDaHistoria(ref) {
@@ -39,8 +50,7 @@ function historiasAtivas() {
 }
 
 // Minuto do turno, em passos de 15, dentro da janela de HISTORIAS.janela
-function sortearMinuto() {
-    const [min, max] = HISTORIAS.janela;
+function sortearMinuto([min, max] = HISTORIAS.janela) {
     return min + Math.floor(sorteioHistoria() * ((max - min) / 15 + 1)) * 15;
 }
 
@@ -51,26 +61,43 @@ function historiaNovaPossivel(def) {
     return !def.condicao || def.condicao(state);
 }
 
+function comecarHistoria(lista, janela) {
+    const possiveis = lista.filter(historiaNovaPossivel);
+    if (!possiveis.length) return false;
+    const def = possiveis[Math.floor(sorteioHistoria() * possiveis.length)];
+    state.historias.vistas[def.id] = state.turnCount;
+    state.historias.marcada = { id: def.id, cena: 'inicio', minuto: sortearMinuto(janela) };
+    return true;
+}
+
+// Uma crise de cada vez e raras: só depois da primeira semana e com intervalo entre elas
+function comecarCrise() {
+    const h = state.historias;
+    if (state.turnCount < CRISE.primeiroTurno || state.turnCount - h.ultimaCrise < CRISE.intervalo) return false;
+    if (sorteioHistoria() >= CRISE.probabilidade || !comecarHistoria(CRISES, CRISE.janela)) return false;
+    h.ultimaCrise = state.turnCount;
+    return true;
+}
+
 // Início do turno: continua uma história já começada ou, de vez em quando, começa outra. Uma cena por turno.
 function marcarHistoriaDoTurno() {
     const h = state.historias;
     h.marcada = null;
     if (!historiasAtivas()) return;
     h.agenda = h.agenda.filter(cenaDaHistoria); // histórias retiradas de data/ depois de gravadas
-    const i = h.agenda.findIndex((a) => a.turno <= state.turnCount);
+    // As continuações de uma crise passam à frente das outras
+    const chegou = (a) => a.turno <= state.turnCount;
+    const crise = h.agenda.findIndex((a) => chegou(a) && ehCrise(a.id));
+    const i = crise >= 0 ? crise : h.agenda.findIndex(chegou);
     if (i >= 0) {
         const [a] = h.agenda.splice(i, 1);
-        h.marcada = { id: a.id, cena: a.cena, minuto: sortearMinuto() };
+        h.marcada = { id: a.id, cena: a.cena, minuto: sortearMinuto(crise >= 0 ? CRISE.janela : HISTORIAS.janela) };
         return;
     }
+    if (comecarCrise()) return;
     if (state.turnCount < HISTORIAS.primeiroTurno || state.turnCount - h.ultimaNova < HISTORIAS.intervalo) return;
     if (sorteioHistoria() >= HISTORIAS.probabilidade) return;
-    const possiveis = HISTORIAS_DOENTES.filter(historiaNovaPossivel);
-    if (!possiveis.length) return;
-    const def = possiveis[Math.floor(sorteioHistoria() * possiveis.length)];
-    h.vistas[def.id] = state.turnCount;
-    h.ultimaNova = state.turnCount;
-    h.marcada = { id: def.id, cena: 'inicio', minuto: sortearMinuto() };
+    if (comecarHistoria(HISTORIAS_DOENTES, HISTORIAS.janela)) h.ultimaNova = state.turnCount;
 }
 
 // Em cada passo: à hora marcada, a cena fica à espera de decisão
@@ -84,7 +111,8 @@ function processarHistorias() {
         return;
     }
     const def = definicaoHistoria(h.ativa.id);
-    logConsole(`${def.emoji} ${def.nome}: há um caso à tua espera.`, 'warn');
+    if (ehCrise(def.id)) logConsole(`🚨 ${def.nome}: é preciso decidir.`, 'alert');
+    else logConsole(`${def.emoji} ${def.nome}: há um caso à tua espera.`, 'warn');
 }
 
 const pesoDesfecho = (d) => (typeof d.peso === 'function' ? d.peso(state) : (d.peso ?? 1));
@@ -112,7 +140,7 @@ function decidirHistoria(indice, automatico = false) {
     aplicarEfeitos(opcao.efeitos, origem);
     aplicarEfeitos(desfecho.efeitos, origem);
     h.ativa = null;
-    if (desfecho.segue) agendarCena(id, desfecho.segue);
+    if (desfecho.segue) agendarCena(id, desfecho.segue, automatico);
     const efeitos = [opcao.efeitos, desfecho.efeitos].filter(Boolean).map(descreverEfeitos);
     const entrada = {
         id,
@@ -132,13 +160,14 @@ function decidirHistoria(indice, automatico = false) {
     return entrada;
 }
 
-function agendarCena(id, segue) {
+// No fecho (automatico) turnCount já é o do turno seguinte
+function agendarCena(id, segue, automatico = false) {
     const h = state.historias;
-    if (segue.minutos && state.shiftMinutes + segue.minutos < state.shiftDuration) {
+    if (!automatico && segue.minutos && state.shiftMinutes + segue.minutos < state.shiftDuration) {
         h.marcada = { id, cena: segue.cena, minuto: state.shiftMinutes + segue.minutos };
         return;
     }
-    h.agenda.push({ id, cena: segue.cena, turno: state.turnCount + (segue.turnos || 1) });
+    h.agenda.push({ id, cena: segue.cena, turno: state.turnCount + (segue.turnos || 1) - (automatico ? 1 : 0) });
 }
 
 // Fecho do turno (depois do gabinete, para os efeitos temporários durarem os turnos anunciados).

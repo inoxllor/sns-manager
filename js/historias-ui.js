@@ -4,6 +4,20 @@
 // A janela abre sozinha uma vez por cena; depois de fechada sem decisão, abre-se pelo cartão
 let historiaMostrada = false;
 
+// Numa crise, o caminho das decisões já tomadas; num doente, a sala onde está
+function htmlTopoHistoria(def, detalhe) {
+    return `<div class="historia-topo"><span class="historia-emoji" aria-hidden="true">${def.emoji}</span>
+            <div>${ehCrise(def.id) ? '<strong class="crise-etiqueta">Crise</strong>' : ''}<h1 id="historia-titulo">${def.nome}</h1><small>${detalhe}</small></div></div>`;
+}
+
+function htmlPassosCrise(id) {
+    const passos = ehCrise(id) ? passosDaCrise(id) : [];
+    if (!passos.length) return '';
+    return `<ol class="crise-passos" aria-label="Decisões até agora">${passos.map((e) => `<li>${e.opcao}</li>`).join('')}</ol>`;
+}
+
+const localHistoria = (def) => NOME_SECTOR_CURTO[def.sector] || 'Hospital inteiro';
+
 function htmlEfeitosOpcao(o) {
     const sabe = o.efeitos ? descreverEfeitos(o.efeitos) : '';
     const resto = o.omissao ? 'é o que acontece se não decidires' : '';
@@ -17,8 +31,8 @@ function abrirHistoria() {
     historiaMostrada = true;
     pausarPorJanela();
     document.getElementById('historia-conteudo').innerHTML = `
-        <div class="historia-topo"><span class="historia-emoji" aria-hidden="true">${def.emoji}</span>
-            <div><h1 id="historia-titulo">${def.nome}</h1><small>${NOME_SECTOR_CURTO[def.sector]} · ${horaRelogio()}</small></div></div>
+        ${htmlTopoHistoria(def, `${localHistoria(def)} · ${horaRelogio()}`)}
+        ${htmlPassosCrise(def.id)}
         <p id="historia-texto" class="historia-texto">${cena.texto}</p>
         <div class="gabinete-opcoes historia-opcoes">${cena.opcoes
             .map(
@@ -38,11 +52,10 @@ function decidirHistoriaUI(indice) {
     if (!e) return;
     historiaMostrada = false;
     document.getElementById('historia-conteudo').innerHTML = `
-        <div class="historia-topo"><span class="historia-emoji" aria-hidden="true">${e.emoji}</span>
-            <div><h1 id="historia-titulo">${e.nome}</h1><small>${e.opcao}</small></div></div>
+        ${htmlTopoHistoria(e, e.opcao)}
         <p id="historia-texto" class="historia-texto">${e.texto}</p>
         <p class="historia-efeitos">${e.efeitos}</p>
-        ${e.continua ? '<p class="historia-continua">Esta história ainda não acabou.</p>' : ''}
+        ${e.continua ? `<p class="historia-continua">${ehCrise(e.id) ? 'A crise ainda não acabou.' : 'Esta história ainda não acabou.'}</p>` : ''}
         <button type="button" class="btn-success" onclick="fecharHistoria()">Voltar à urgência</button>`;
     document.querySelector('#historia-conteudo .btn-success').focus();
     atualizarUI();
@@ -63,10 +76,14 @@ function renderizarHistoriaPendente() {
     cartao.hidden = !cena;
     if (!cena) return;
     const def = definicaoHistoria(state.historias.ativa.id);
+    cartao.classList.toggle('crise', ehCrise(def.id));
+    document.getElementById('historia-card-titulo').textContent = ehCrise(def.id)
+        ? 'Crise à espera de decisão'
+        : 'Caso à espera de decisão';
     desenharSeMudou(
         'historia-pendente',
-        `<p class="historia-resumo"><span aria-hidden="true">${def.emoji}</span> <strong>${def.nome}</strong> · ${NOME_SECTOR_CURTO[def.sector]}</p>
-        <button type="button" class="btn-success" onclick="abrirHistoria()">Ver o caso e decidir</button>
+        `<p class="historia-resumo"><span aria-hidden="true">${def.emoji}</span> <strong>${def.nome}</strong> · ${localHistoria(def)}</p>
+        <button type="button" class="btn-success" onclick="abrirHistoria()">${ehCrise(def.id) ? 'Ver a crise e decidir' : 'Ver o caso e decidir'}</button>
         <p class="ficha-legenda">Sem decisão até ao fim do turno: ${(cena.opcoes.find((o) => o.omissao) || cena.opcoes.at(-1)).rotulo}.</p>`,
     );
 }
