@@ -38,30 +38,20 @@ const abrirSala = (sectorId, rotulo = 'Abrir a sala') => ({ tipo: 'sala', alvo: 
 
 // Um só alerta por sector, com a causa principal no título e as outras no detalhe
 function alertaDoSector(sectorId) {
+    if (!state.shiftRunning) return null; // entre turnos: alertaEscala()
     const op = estadoOperacional(sectorId);
     const sec = SECTORS[sectorId];
     const nome = NOME_SECTOR_CURTO[sectorId];
-    const emTurno = state.shiftRunning;
     if (!op.equipa.length) {
-        const papel = PAPEL_POR_EXTENSO[sec.papelReq];
-        const acoes = [];
-        if (emTurno || sugestaoReforco(sectorId)) acoes.push(abrirSala(sectorId, 'Escolher quem reforça'));
-        if (!emTurno) {
-            // Entre turnos resolve-se na escala ou, se não houver ninguém com esse papel, no mercado
-            const existe = state.staff.some((p) => p.role === sec.papelReq && !p.tarefeiro && p.escala !== 'baixa');
-            acoes.push(existe ? { tipo: 'escala', rotulo: 'Abrir a escala' } : { tipo: 'mercado', rotulo: `Contratar ${papel}` });
-        }
         return {
             id: `sector:${sectorId}`,
             tipo: 'equipa',
-            gravidade: emTurno && sectorId === 'reanima' ? 'critico' : 'grave',
-            titulo: `${nome}: sem ${papel}`,
+            gravidade: sectorId === 'reanima' ? 'critico' : 'grave',
+            titulo: `${nome}: sem ${PAPEL_POR_EXTENSO[sec.papelReq]}`,
             detalhe: `${op.atual ? `${op.atual} doente(s) à espera. ` : ''}${textoReforco(sectorId)}`,
-            acoes,
+            acoes: [abrirSala(sectorId, 'Escolher quem reforça')],
         };
     }
-    if (!emTurno) return null;
-
     if (sectorId === 'triagem') {
         const limiar = limiarFilaTriagem();
         if (op.atual < limiar * ALERTAS.triagemAviso) return null;
@@ -90,6 +80,36 @@ function alertaDoSector(sectorId) {
         titulo: `${nome}: ${causas[0]}`,
         detalhe: `${causas[1] ? `Também ${causas[1]}. ` : ''}${op.esperaCama ? `${op.esperaCama} maca(s) ocupada(s) por quem espera cama. ` : ''}${textoReforco(sectorId)}`,
         acoes: [abrirSala(sectorId)],
+    };
+}
+
+// Entre turnos: um só alerta com todos os sectores que têm horas sem ninguém no próximo turno. Com os
+// tarefeiros automáticos o turno fica coberto e o problema é o custo; sem eles as salas ficam vazias.
+function alertaEscala() {
+    if (state.shiftRunning) return null;
+    const buracos = Object.entries(buracosDoTurno());
+    if (!buracos.length) return null;
+    const auto = state.tarefeirosAuto;
+    const totalHoras = buracos.reduce((t, [, horas]) => t + horas.length, 0);
+    if (auto && totalHoras < ALERTAS.horasTarefeiroAviso) return null; // coberto e barato: não vale um alerta
+    const lista = buracos.map(([id, horas]) => `${NOME_SECTOR_CURTO[id]} (${horas.length} h)`).join(', ');
+    const semNinguem = [...new Set(buracos.map(([id]) => SECTORS[id].papelReq))].filter(
+        (papel) => !state.staff.some((p) => p.role === papel && !p.tarefeiro && p.escala !== 'baixa'),
+    );
+    // Se falta alguém com esse papel, a escala não chega: contrata-se
+    const acoes = semNinguem.map((papel) => ({ tipo: 'mercado', rotulo: `Contratar ${PAPEL_POR_EXTENSO[papel]}` }));
+    if (buracos.some(([id]) => !semNinguem.includes(SECTORS[id].papelReq))) acoes.unshift({ tipo: 'escala', rotulo: 'Abrir a escala' });
+    return {
+        id: 'escala',
+        tipo: 'equipa',
+        gravidade: auto ? 'aviso' : 'grave',
+        titulo: `Próximo turno: ${buracos.length === 1 ? '1 sector' : `${buracos.length} sectores`} com horas sem equipa`,
+        detalhe: `${lista}. ${
+            auto
+                ? `Os tarefeiros cobrem estas horas por cerca de €${custoTarefeirosPrevisto().toLocaleString('pt-PT')}.`
+                : 'Os tarefeiros automáticos estão desligados: ninguém cobre estas horas.'
+        }`,
+        acoes: acoes.slice(0, ALERTAS.maxAcoes),
     };
 }
 
@@ -171,6 +191,7 @@ function alertaFarmacia() {
 function alertasOperacionais() {
     return [
         ...Object.keys(SECTORS).map(alertaDoSector),
+        alertaEscala(),
         alertaCamas(),
         alertaMCDT(),
         alertaFadiga(),

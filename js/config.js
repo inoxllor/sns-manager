@@ -460,6 +460,7 @@ const ALERTAS = {
     mcdtGraveMin: 120, // exame à espera há 2 h ou mais: grave
     camasGrave: 0.5, // metade das macas da sala com doentes à espera de cama: grave
     farmaciaAviso: 40, // % de stock
+    horasTarefeiroAviso: 6, // horas do próximo turno pagas a tarefeiros a partir das quais se avisa
     cargaParaCeder: 0.5, // um sector com metade da lotação ou menos pode ceder o seu único profissional
     maxAcoes: 3, // botões por alerta
 };

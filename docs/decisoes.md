@@ -275,3 +275,8 @@ Lista curta para não voltar a discutir. Acrescentar uma linha por decisão nova
   (`gerirTecladoJanela()`), o foco volta à página ao fechar, e o avatar escolhe-se com as setas. No máximo três
   notificações ao mesmo tempo. A auditoria visual do Gemini passa a escrever o relatório também no registo do job e a
   ver o relatório do turno e os objetivos.
+
+- 2026-12-24: Alertas entre turnos. Em vez de um alerta "Grave: sem médico" por sala, há um só alerta sobre o próximo turno
+  (`alertaEscala()`), com os sectores, as horas sem ninguém e o custo dos tarefeiros. É aviso com os tarefeiros automáticos
+  ligados, porque o turno fica coberto, e grave com eles desligados. Passa a contar também os buracos a meio do turno, que
+  antes não se viam; menos de 6 h cobertas por tarefeiros não geram alerta. Durante o turno nada muda. Simulação igual antes e depois.

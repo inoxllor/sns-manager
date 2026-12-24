@@ -54,24 +54,68 @@ test('a fila da triagem sobe de aviso a grave e a crítico e abre a triagem', ()
     assert.equal(alerta(j, 'sector:triagem').acoes[0].alvo, 'triagem');
 });
 
-test('sector sem equipa: em turno escolhe-se o reforço; entre turnos abre-se a escala ou o mercado', () => {
+test('sector sem equipa em turno: escolhe-se o reforço', () => {
     const j = emTurno();
     j.correr("pessoalDoSector('reanima').forEach((p) => { p.assignedSector = null; })");
-    let a = alerta(j, 'sector:reanima');
+    const a = alerta(j, 'sector:reanima');
     assert.deepEqual([a.tipo, a.gravidade], ['equipa', 'critico']);
     assert.deepEqual(
         a.acoes.map((x) => x.tipo),
         ['sala'],
     );
     assert.match(a.detalhe, /pode reforçar \(está sem sector\)/);
-    j.correr('state.shiftRunning = false');
-    assert.ok(alerta(j, 'sector:reanima').acoes.some((x) => x.tipo === 'escala'));
-    j.correr("state.staff = state.staff.filter((p) => p.role !== 'tecnico')");
-    a = alerta(j, 'sector:mcdt');
+});
+
+test('entre turnos há um só alerta de escala, com os sectores, as horas e o custo dos tarefeiros', () => {
+    const j = carregarJogo();
+    j.correr("garantirEscala(); state.staff.forEach((p) => { if (['laranja', 'amarelo'].includes(p.assignedSector)) p.semana.fill(''); })");
+    const daEscala = () => alertas(j).filter((a) => a.tipo === 'equipa');
+    assert.equal(daEscala().length, 1);
+    let a = daEscala()[0];
+    assert.equal(a.gravidade, 'aviso'); // os tarefeiros automáticos cobrem
+    assert.match(a.detalhe, /Laranjas \(12 h\), Amarelos \(12 h\)/);
+    assert.match(a.detalhe, /tarefeiros cobrem estas horas por cerca de €/);
     assert.deepEqual(
         a.acoes.map((x) => x.tipo),
-        ['mercado'],
+        ['escala'],
     );
+    j.correr('state.tarefeirosAuto = false');
+    a = daEscala()[0];
+    assert.equal(a.gravidade, 'grave');
+    assert.match(a.detalhe, /ninguém cobre/);
+    // Sem ninguém com o papel, a escala não chega: contrata-se
+    j.correr("state.staff = state.staff.filter((p) => p.role !== 'tecnico')");
+    assert.deepEqual(
+        daEscala()[0].acoes.map((x) => x.rotulo),
+        ['Abrir a escala', 'Contratar técnico'],
+    );
+    // Em turno volta a falar cada sala
+    j.correr('prepararTurno()');
+    assert.equal(alerta(j, 'escala'), undefined);
+    assert.ok(alerta(j, 'sector:mcdt'));
+});
+
+test('poucas horas cobertas por tarefeiros não são alerta, mas são se ninguém as cobrir', () => {
+    const j = carregarJogo();
+    j.correr('garantirEscala()');
+    assert.equal(j.correr('Object.values(buracosDoTurno()).flat().length'), 4); // hospital novo: 4 h nos Verdes
+    assert.equal(alerta(j, 'escala'), undefined);
+    j.correr('state.tarefeirosAuto = false');
+    assert.equal(alerta(j, 'escala').gravidade, 'grave');
+});
+
+test('o custo anunciado é o que os tarefeiros automáticos custam no turno', () => {
+    const j = carregarJogo();
+    j.correr(
+        "garantirEscala(); state.escalaAuto = false; state.staff.forEach((p) => { if (p.assignedSector === 'mcdt') p.semana.fill(''); })",
+    );
+    const previsto = j.correr('custoTarefeirosPrevisto()');
+    assert.ok(previsto > 0);
+    j.correr('prepararTurno()');
+    const real = j.correr(
+        "Math.round(state.staff.filter((p) => p.tarefeiro).reduce((t, p) => t + (p.salary / 12) * p.horas.length, 0) * modificador('salarios'))",
+    );
+    assert.equal(real, previsto);
 });
 
 test('a sugestão de reforço nunca deixa a Reanimação sem médico nem desfalca uma sala cheia', () => {

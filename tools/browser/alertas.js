@@ -150,10 +150,16 @@ module.exports = async function percursoAlertas({ browser, url, erros, captura }
             state.staff = state.staff.filter((p) => p.role !== 'tecnico');
             atualizarUI();
         });
-        await premir(`${alerta('sector:laranja')} button:has-text("escala")`);
+        assert.equal(
+            await page.locator('#ops-alertas li[data-id^="sector:"]').count(),
+            0,
+            `${nome}: entre turnos devia haver um só alerta.`,
+        );
+        await captura(movel ? '10-alerta-escala-mobile' : '10-alerta-escala', page);
+        await premir(`${alerta('escala')} button:has-text("escala")`);
         verificar(await page.locator('#tab-lideranca').isVisible(), `${nome}: não abriu a escala.`);
         await page.evaluate(() => switchTab('simulacao'));
-        await premir(`${alerta('sector:mcdt')} button`);
+        await premir(`${alerta('escala')} button:has-text("Contratar")`);
         verificar(await page.locator('#tab-mercado').isVisible(), `${nome}: não abriu a contratação.`);
         await page.context().close();
     }

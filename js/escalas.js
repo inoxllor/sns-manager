@@ -487,12 +487,15 @@ function custoPrevistoTurno() {
         const h = horasNoTurnoDeJogo(p);
         return t + (h + horasExtraDe(p, h) * (ESCALA.fatorHorasExtra - 1)) * (p.salary / 12) * fSal;
     }, 0);
-    if (state.tarefeirosAuto && !state.shiftRunning) {
-        Object.entries(buracosDoTurno()).forEach(([id, horas]) => {
-            total += horas.length * (TAREFEIRO.custo[SECTORS[id].papelReq] / 12) * fSal;
-        });
-    }
+    if (state.tarefeirosAuto && !state.shiftRunning) total += custoTarefeirosPrevisto();
     return Math.round(total);
+}
+// Custo de cobrir com tarefeiros as horas do próximo turno sem ninguém
+function custoTarefeirosPrevisto() {
+    const horas = Object.entries(buracosDoTurno());
+    return Math.round(
+        horas.reduce((t, [id, h]) => t + h.length * (TAREFEIRO.custo[SECTORS[id].papelReq] / 12), 0) * modificador('salarios'),
+    );
 }
 
 // --- RISCO DE BAIXA PREVISTO ---
