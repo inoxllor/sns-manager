@@ -156,7 +156,7 @@
     </div>
 </div>
 
-<!-- RELATÓRIO DE FECHO DE TURNO (concluirTurno em js/turno.js; conteúdo em js/ui.js) -->
+<!-- RELATÓRIO DE FECHO DE TURNO (concluirTurno em js/turno.js; conteúdo em js/relatorio-ui.js) -->
 <div id="relatorio-overlay" class="relatorio-overlay" role="dialog" aria-modal="true" aria-labelledby="relatorio-titulo" hidden>
     <div class="menu-card relatorio-card">
         <div class="relatorio-topo">
@@ -687,6 +687,7 @@ var(--border-highlight); border-radius:10px; padding:15px; display:flex; flex-di
                 <button id="btn-ultimo-relatorio" class="btn-secondary btn-mini" onclick="abrirRelatorio()" hidden>📋 Relatório do último turno</button>
             </div>
             <div id="indicadores-resumo" class="indicadores-resumo"></div>
+            <div id="indicadores-tendencias" class="indicadores-tendencias"></div>
             <div id="indicadores-graficos" class="indicadores-graficos"></div>
         </div>
     </div><div id="tab-mercado" class="tab-content"><div class="section-head"><h2>Contratação e aquisição</h2><span>Mercados de pessoal, equipamentos e produtos farmacêuticos</span></div><div class="card">
@@ -765,11 +766,13 @@ var(--border-highlight); border-radius:10px; padding:15px; display:flex; flex-di
 <script src="js/imprensa.js"></script>
 <script src="js/carreira.js"></script>
 <script src="js/alertas.js"></script>
+<script src="js/relatorio.js"></script>
 <script src="js/simulacao.js"></script>
 <script src="js/persistencia.js"></script>
 <script src="js/avatares.js"></script>
 <script src="js/ui.js"></script>
 <script src="js/alertas-ui.js"></script>
+<script src="js/relatorio-ui.js"></script>
 <script src="js/graficos.js"></script>
 <script src="js/gestao.js"></script>
 <script src="js/ficha.js"></script>

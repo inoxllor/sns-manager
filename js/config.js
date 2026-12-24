@@ -224,6 +224,27 @@ const CARREIRA = {
     orcamento: { medio: 500000, grande: 700000, central: 900000 }, // tesouraria ao chegar a um hospital novo
     confiancaPorPrestigio: 0.2, // confiança inicial da tutela no hospital novo: base + prestígio × 0,2
 };
+// --- RELATÓRIO DO TURNO (js/relatorio.js): só leitura dos dados, sem efeito na simulação ---
+const RELATORIO = {
+    amostraMinima: 5, // saídas mínimas para um tempo médio servir de comparação
+    comparaveisMinimo: 2, // turnos da mesma hora necessários para falar em "habitual"
+    comparaveisMaximo: 4,
+    janelaTendencia: 6, // últimos 6 turnos (3 dias e 3 noites) contra os 6 anteriores
+    // Pressão de um sector = atraso face à meta (até 3×) + parte do turno cheio × 2 + mortes
+    pesos: { atraso: 1, atrasoMax: 3, cheia: 2, morte: 1 },
+    gargaloMinimo: 0.5, // abaixo disto o turno não teve gargalo
+    gargaloGrave: 1.5,
+    limiares: { semEquipa: 10, cama: 20, exame: 20, semFarmacia: 10, triados: 50, porAtender: 5 }, // %; porAtender em doentes
+    // margem: variação da média abaixo da qual o indicador se considera estável
+    tendencias: [
+        { id: 'laranja', tempo: true, nome: 'Tempo nos Laranjas', melhor: 'menos', margem: 5, unidade: 'min' },
+        { id: 'amarelo', tempo: true, nome: 'Tempo nos Amarelos', melhor: 'menos', margem: 10, unidade: 'min' },
+        { id: 'criticosPerdidos', nome: 'Mortes por turno', melhor: 'menos', margem: 0.3, unidade: '' },
+        { id: 'erros', nome: 'Eventos adversos por turno', melhor: 'menos', margem: 1, unidade: '' },
+        { id: 'saldo', nome: 'Saldo por turno', melhor: 'mais', margem: 1000, unidade: '€' },
+        { id: 'fadiga', nome: 'Fadiga no fim do turno', melhor: 'menos', margem: 3, unidade: '%' },
+    ],
+};
 const INDICADORES = {
     maxHistorico: 60, // turnos guardados em state.historico (30 dias)
 };

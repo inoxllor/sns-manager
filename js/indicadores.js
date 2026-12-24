@@ -12,6 +12,9 @@ function registarIndicadores(r, liga) {
         criticosPerdidos: state.turno.criticosPerdidos,
         erros: state.turno.eventosAdversos,
         tempos: r.tempos,
+        saidas: Object.fromEntries(Object.entries(state.turno.espera).map(([k, e]) => [k, e.saidas])),
+        gargalo: r.analise.gargalo?.id ?? null,
+        cenario: cenarioAtivo() ? state.cenario.id : null,
         receita: r.receitaTotal,
         custos: r.custosTotal,
         saldo: r.saldoTurno,
@@ -68,35 +71,4 @@ function mediaIndicadores(n = 14) {
         tLaranja: media((r) => r.tempos?.laranja ?? 0),
         tAmarelo: media((r) => r.tempos?.amarelo ?? 0),
     };
-}
-
-// Comparação do último turno com o anterior (relatório de fecho de turno).
-// Devolve { atual, anterior, delta } com delta = atual − anterior para cada indicador numérico;
-// sem turno anterior, anterior e delta ficam null. Tempos sem saídas (null) dão delta null.
-function compararComTurnoAnterior() {
-    const h = state.historico;
-    if (!h.length) return null;
-    const atual = h[h.length - 1];
-    const anterior = h.length > 1 ? h[h.length - 2] : null;
-    if (!anterior) return { atual, anterior: null, delta: null };
-    const dif = (a, b) => (typeof a === 'number' && typeof b === 'number' ? a - b : null);
-    const delta = {};
-    for (const k of [
-        'chegadas',
-        'altas',
-        'internados',
-        'criticosPerdidos',
-        'erros',
-        'receita',
-        'custos',
-        'saldo',
-        'reputacao',
-        'fadiga',
-        'posicao',
-    ]) {
-        delta[k] = dif(atual[k], anterior[k]);
-    }
-    delta.tempos = {};
-    for (const k of Object.keys(atual.tempos || {})) delta.tempos[k] = dif(atual.tempos[k], anterior.tempos?.[k]);
-    return { atual, anterior, delta };
 }

@@ -35,6 +35,7 @@ const FICHEIROS_MOTOR = [
     'js/imprensa.js',
     'js/carreira.js',
     'js/alertas.js',
+    'js/relatorio.js',
     'js/simulacao.js',
     'js/persistencia.js',
 ];
