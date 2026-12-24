@@ -362,3 +362,7 @@ Lista curta para não voltar a discutir. Acrescentar uma linha por decisão nova
   de silêncio no menu lateral e volume nas Preferências; só toca com o turno a correr e a página à vista, e nada existe só em
   som. As 29 medalhas são do jogador e não do jogo gravado: ficam no browser, sem prémios, para não mexerem no
   equilíbrio. Dez são secretas, quase todas de azar ou de asneiras.
+
+- 2026-12-24: Liderança e escalas dentro do Gabinete (pedido do RG). Deixa de haver entrada própria no menu lateral. O Gabinete
+  tem duas vistas no topo, "Decisões e objetivos" e "Liderança e escalas", porque numa só página a escala ficava por baixo de
+  todos os cartões. Os alertas e o mapa continuam a abrir a escala diretamente.

@@ -178,9 +178,14 @@ async function main() {
     await page.emulateMedia({ media: 'screen' });
     await captura('05-hospital');
 
-    // Liderança e escalas são uma secção do Gabinete, não uma vista autónoma.
+    // Liderança e escalas são uma vista dentro do Gabinete, sem entrada própria no menu lateral.
     await page.evaluate(() => switchTab('gabinete'));
     verificar(await ativo('gabinete'), 'O Gabinete do Diretor não abriu.');
+    verificar((await page.locator('.sidebar').getByText('Liderança').count()) === 0, 'Liderança e escalas ainda aparecem à parte no menu.');
+    verificar(!(await page.locator('#tab-lideranca').isVisible()), 'O Gabinete devia abrir nas decisões.');
+    await page.locator('.vistas-gabinete').getByRole('button', { name: 'Liderança e escalas' }).click();
+    verificar(await ativo('gabinete'), 'Abrir a escala saiu do Gabinete.');
+    verificar(!(await page.locator('#gabinete-caixa').isVisible()), 'As decisões continuam à vista na escala.');
     verificar(await page.locator('#tab-lideranca').isVisible(), 'Liderança e escalas não estão integradas no Gabinete.');
     verificar(await page.locator('#select-chefe-medico').isVisible(), 'A gestão de chefias não está disponível no Gabinete.');
 
