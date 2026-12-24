@@ -227,9 +227,16 @@ const PERFIS = {
                 salas.every((s) => /\p{L}{3}/u.test(s)),
                 'há salas só identificadas pela cor.',
             );
+            // Um alerta de cada gravidade, provocado: num turno calmo a lista pode estar vazia
+            await page.evaluate(() => {
+                state.upgrades.pharmaStock = 30;
+                state.rooms.verde.current = state.rooms.verde.max;
+                state.rooms.reanima.current = state.rooms.reanima.max;
+                atualizarUI();
+            });
             const niveis = await page.locator('#ops-alertas .alerta-nivel').allInnerTexts();
             verificar(
-                niveis.length > 0 && niveis.every((n) => /Aviso|Grave|Crítico/i.test(n)),
+                niveis.length >= 3 && niveis.every((n) => /Aviso|Grave|Crítico/i.test(n)),
                 'a gravidade dos alertas só se vê pela cor.',
             );
             await acabarTurno(page);
