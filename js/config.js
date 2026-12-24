@@ -240,6 +240,13 @@ const HISTORIAS = {
     janela: [60, 480], // minutos do turno em que a cena aparece
     maxDiario: 40, // decisões guardadas
 };
+// --- CRISES EM CADEIA (js/historias.js; textos em data/crises.js): raras, cada escolha abre a seguinte ---
+const CRISE = {
+    primeiroTurno: 8, // a primeira semana é para montar a equipa
+    probabilidade: 0.15, // por turno, quando já passou o intervalo
+    intervalo: 12, // turnos mínimos entre o início de duas crises
+    janela: [60, 240], // começa cedo, para caberem várias decisões no mesmo turno
+};
 // --- CARREIRA DO DIRETOR (js/carreira.js; prémios em data/tutela.js) ---
 // Prestígio 0–100: sobe com objetivos da tutela cumpridos e prémios. Uma boa época traz propostas de hospitais
 // maiores; um despedimento traz propostas de hospitais da mesma dimensão ou menores.

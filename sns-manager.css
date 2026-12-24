@@ -2343,6 +2343,9 @@ body.preferencia-movimento-reduzido .capa-ambulancia { animation: none; transfor
 .menu-card .historia-continua { text-align: left; font-style: italic; }
 .menu-card .historia-efeitos, .menu-card .historia-continua { margin: 0 0 12px; }
 .historia-card { border-color: var(--warn); }
+.historia-card.crise { border-color: var(--crit); }
+.crise-etiqueta { color: var(--crit); font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.06em; }
+.crise-passos { margin: 0 0 12px; padding-left: 22px; text-align: left; font-size: 0.85rem; color: var(--text-muted); }
 .historia-resumo { margin: 0 0 8px; }
 .historias-lista { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; font-size: 0.85rem; }
 .historias-lista li { display: flex; gap: 10px; align-items: flex-start; }

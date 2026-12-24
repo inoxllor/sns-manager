@@ -19,6 +19,7 @@ const FICHEIROS_MOTOR = [
     'data/desafios.js',
     'data/imprensa.js',
     'data/doentes.js',
+    'data/crises.js',
     'data/calendario.js',
     'data/obras.js',
     'js/config.js',

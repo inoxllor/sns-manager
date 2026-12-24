@@ -333,3 +333,10 @@ Lista curta para não voltar a discutir. Acrescentar uma linha por decisão nova
   imediatas que já existiam (Lab Fast-Track, RX digital, UICD) ficam como estavam. Os atrasos usam `sorteioHistoria()`. Sem obras, a
   simulação é igual à de antes. Uma obra de lugares só compensa com equipa para os usar; a da triagem é a que mais rende e
   por isso é cara. Ao mudar de hospital as obras ficam para trás.
+
+- 2026-12-24: Crises em cadeia (ideia 4). Cinco crises em `data/crises.js` usam o motor das histórias: ataque informático, falha de
+  energia, rotura de água, bactéria resistente e mala abandonada. São raras (a partir do 9.º turno, com 12 de intervalo) e
+  começam cedo no turno, para cada escolha abrir a seguinte ainda no mesmo turno; a janela mostra o caminho já feito. Adiar a
+  reparação do gerador no Gabinete faz o gerador falhar na crise de energia. Não há crises nos cenários. Equilíbrio, sempre com a
+  opção por omissão (32 sementes × 56 turnos): sem gestão −€1 709 → −€1 942 por turno; a contratar +€1 896 → +€1 675; mortes
+  1,03 e 0,27 → 0,31. Decidir bem custa menos.

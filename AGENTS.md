@@ -14,6 +14,7 @@ Este ficheiro é a regra comum para Claude, Copilot, OpenCode, Codex, Jules e An
 | `data/cenarios.js` | `CENARIOS` oficiais (turnos, semente, modificadores, surtos) |
 | `data/imprensa.js` | `NOTICIAS` (títulos, perguntas e respostas da conferência de imprensa) |
 | `data/doentes.js` | `HISTORIAS_DOENTES`: doentes com nome, cenas, opções e desfechos |
+| `data/crises.js` | `CRISES` em cadeia, no formato das histórias (motor em `js/historias.js`, números em `CRISE`) |
 | `data/calendario.js` | `EPOCAS_ANO` (datas, efeitos por zona), `ZONAS_HOSPITAIS`, `MESES` |
 | `data/obras.js` | `OBRAS_GRANDES` (sala, custo, turnos, efeito durante e depois), `ATRASOS_OBRA` |
 | `data/hospitais.js` | `HOSPITAIS_SNS` (39 ULS + hospitais em PPP: menu e Liga SNS), diretores rivais |

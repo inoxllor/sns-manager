@@ -9,10 +9,10 @@ test('todas as histórias têm textos, opção por omissão e cenas que existem'
     const j = carregarJogo();
     const sectores = j.correr('Object.keys(SECTORS)');
     const nomes = j.correr('Object.keys(NOME_MODIFICADOR)');
-    const historias = j.correr('HISTORIAS_DOENTES');
+    const historias = j.correr('[...HISTORIAS_DOENTES, ...CRISES]');
     assert.equal(new Set(historias.map((x) => x.id)).size, historias.length);
     for (const h of historias) {
-        assert.ok(h.nome && h.emoji && sectores.includes(h.sector), h.id);
+        assert.ok(h.nome && h.emoji && (sectores.includes(h.sector) || j.correr(`ehCrise('${h.id}')`)), h.id);
         assert.ok(h.cenas.inicio, `${h.id}: falta a cena inicial`);
         const alcancadas = new Set(['inicio']);
         for (const [nome, cena] of Object.entries(h.cenas)) {
