@@ -15,8 +15,29 @@ const TEMAS = [
     'theme-papel',
 ];
 
-function mudarTema(tema) {
-    if (tema === 'theme-comando' || !TEMAS.includes(tema)) tema = 'theme-noite';
+const TEMA_INICIAL = 'theme-hospital'; // claro, para quem ainda não escolheu (RG, 2026-12-24)
+
+// Ao abrir a página: o tema escolhido neste browser; antes de haver essa preferência, o do último jogo gravado
+function aplicarTemaInicial() {
+    let tema = null;
+    try {
+        tema = localStorage.getItem('sns_tema');
+    } catch (e) {}
+    if (!tema) {
+        const recente = espacoMaisRecente();
+        if (recente !== null) tema = lerEspaco(recente).theme || 'theme-noite'; // era o tema de então
+    }
+    mudarTema(tema || TEMA_INICIAL, false);
+}
+
+function mudarTema(tema, lembrar = true) {
+    if (tema === 'theme-comando') tema = 'theme-noite';
+    if (!TEMAS.includes(tema)) tema = TEMA_INICIAL;
+    if (lembrar) {
+        try {
+            localStorage.setItem('sns_tema', tema);
+        } catch (e) {}
+    }
     document.body.className = tema;
     // Trocar a classe do tema não pode apagar as preferências de acessibilidade (js/preferencias.js)
     if (typeof aplicarPreferenciasVisuais === 'function') aplicarPreferenciasVisuais();

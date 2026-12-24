@@ -2262,3 +2262,19 @@ body.theme-retro .room-card button.room-abrir:not(.tab-btn, .ed-room, .gargalo-b
 }
 body.preferencia-movimento-reduzido .capa-ambulancia { animation: none; transform: translateX(94px); }
 @media print { .ed-painel.com-sala { position: static; } }
+
+/* --- MENU: três espaços de gravação (js/gravacoes-ui.js) --- */
+.menu-gravacoes { display: flex; flex-direction: column; gap: 6px; }
+.menu-gravacoes[hidden] { display: none; }
+.menu-gravacoes h2 { margin: 0; }
+.menu-gravacoes ul { list-style: none; display: flex; flex-direction: column; gap: 6px; }
+.menu-card .gravacoes-aviso { text-align: left; color: var(--crit); font-weight: 700; }
+.gravacoes-aviso:empty { display: none; }
+.gravacao { display: flex; align-items: center; gap: 6px 10px; flex-wrap: wrap; padding: 8px 10px; background: var(--bg-color); border: 1px solid var(--border-color); border-radius: var(--radius-md); }
+.gravacao > div:first-child { flex: 1 1 150px; min-width: 0; display: flex; flex-direction: column; overflow-wrap: anywhere; font-size: 0.84rem; }
+.gravacao small { color: var(--text-muted); font-size: 0.74rem; }
+.gravacao-botoes { display: flex; gap: 6px; flex-wrap: wrap; }
+.menu-inicial .avatar-grid { max-height: 140px; }
+.menu-acoes button[hidden] { display: none; }
+.menu-inicial > *, .menu-campos > * { flex: none; } /* com a lista de gravações, o menu desloca-se em vez de espremer os avatares */
+.menu-inicial .avatar-option { aspect-ratio: auto; height: 38px; }
