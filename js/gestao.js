@@ -290,10 +290,13 @@ function renderizarGabinete() {
         pedidos.map((p) => p.id),
         state.imprensa.noticias.length,
         state.imprensa.conferencia,
+        state.carreira.prestigio,
+        state.carreira.propostas.length,
     ]);
     if (chave === chaveGabinete) return;
     chaveGabinete = chave;
     renderizarTutela(); // objetivos da época (js/tutela-ui.js)
+    renderizarCarreira(); // carreira do diretor (js/carreira-ui.js)
     renderizarImprensa();
     // Pedidos da equipa (moral, js/moral.js): resposta direta ao profissional
     document.getElementById('gabinete-pedidos').innerHTML = pedidos.map((p) => htmlPedido(p, true)).join('');

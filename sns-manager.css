@@ -1959,3 +1959,8 @@ body.theme-retro .ed-room .ed-room-label::before {
     opacity: .45;
     cursor: not-allowed;
 }
+
+/* --- CARREIRA DO DIRETOR (js/carreira-ui.js) --- */
+.carreira-titulo { font-size: 0.85rem; margin: 10px 0 4px; color: var(--text-muted); }
+.carreira-hospitais li { grid-template-columns: 1fr auto; }
+.carreira-propostas { margin: 8px 0; }
