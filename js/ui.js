@@ -90,6 +90,7 @@ function switchTab(pedido) {
     if (tabId === 'ranking') {
         renderizarRanking();
         renderizarIndicadores();
+        renderizarConquistas(); // js/conquistas-ui.js
     }
     if (tabId === 'gabinete') {
         renderizarGabinete();
@@ -245,6 +246,7 @@ function atualizarUI() {
     if (document.getElementById('tab-ranking')?.classList.contains('active')) {
         renderizarRanking();
         renderizarIndicadores();
+        renderizarConquistas();
     }
 
     // Atualização do Heatmap

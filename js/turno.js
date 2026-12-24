@@ -19,6 +19,7 @@ function iniciarTurno() {
     atualizarDisponibilidadeGestao();
     const tabAtiva = document.querySelector('.tab-content.active')?.id.replace('tab-', '');
     if (tabBloqueadaDuranteTurno(tabAtiva)) switchTab('simulacao');
+    tocarSom('inicio'); // js/som.js
     logConsole('▶️ Turno de 12 horas iniciado. Entrada de urgências ativa.', 'success');
     arrancarTemporizador();
     if (state.autoAbrirFluxo) switchTab('tactical');
@@ -71,10 +72,14 @@ function sincronizarControlosTurno() {
         b.classList.toggle('active', ativa);
         b.setAttribute('aria-pressed', String(ativa));
     });
+    sincronizarAmbiente(); // js/som.js
 }
 
 function tickSimulacao() {
+    const externos = state.turno.externos;
     passoSimulacao();
+    if (state.turno.externos > externos) tocarAlarme('ambulancia'); // acidente ou surto: js/som.js
+    somDoPasso();
     const diagnostico = !state.turno.pausaInteligenteDisparada ? diagnosticoPausaInteligente() : null;
     if (diagnostico && !state.pausado) {
         state.turno.pausaInteligenteDisparada = true;
@@ -107,6 +112,7 @@ function alterarVelocidade(val) {
 function concluirTurno() {
     pararTemporizador();
     const r = fecharTurno();
+    tocarSom('fim');
 
     // --- RELATÓRIO FINANCEIRO NA CONSOLA ---
     logConsole(`🏁 Turno ${state.turnCount} concluído. ${state.turno.altas} altas · ${state.turno.internados} internamentos.`, 'warn');

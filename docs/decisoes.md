@@ -356,3 +356,9 @@ Lista curta para não voltar a discutir. Acrescentar uma linha por decisão nova
   menos do que recusar, para quem ignora a rede não ser castigado. Nos cenários há as ações, mas não os pedidos. Equilíbrio sem
   usar a rede (32 sementes × 56 turnos): sem gestão −€1 942 → −€1 719 por turno; a contratar +€1 675 → +€1 828; mortes iguais
   (as diferenças são de outra sequência de histórias).
+
+- 2026-12-24: Som e medalhas (ideia 7). O som é feito em Web Audio, sem ficheiros nem dependências: murmúrio da sala conforme
+  os doentes, monitor quando há alguém na Reanimação, alarmes, sirene e altifalante. Vem ligado, a volume moderado, com botão
+  de silêncio no menu lateral e volume nas Preferências; só toca com o turno a correr e a página à vista, e nada existe só em
+  som. As 29 medalhas são do jogador e não do jogo gravado: ficam no browser, sem prémios, para não mexerem no
+  equilíbrio. Dez são secretas, quase todas de azar ou de asneiras.

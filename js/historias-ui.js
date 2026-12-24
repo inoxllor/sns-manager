@@ -28,6 +28,7 @@ function abrirHistoria() {
     const def = definicaoHistoria(state.historias.ativa?.id);
     const cena = cenaDaHistoria(state.historias.ativa);
     if (!cena) return;
+    if (!historiaMostrada) tocarSom(ehCrise(def.id) ? 'crise' : 'caso'); // js/som.js
     historiaMostrada = true;
     pausarPorJanela();
     document.getElementById('historia-conteudo').innerHTML = `

@@ -84,6 +84,7 @@ function reporPreferencias() {
         localStorage.removeItem('sns_preferencias_visuais');
         localStorage.removeItem('sns_tamanho_letra');
     } catch (e) {}
+    mudarSom(SOM_BASE); // js/som.js
 
     aplicarPreferenciasVisuais();
     definirTamanhoLetra(100);
