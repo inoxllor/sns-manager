@@ -34,7 +34,8 @@ Este ficheiro é a regra comum para Claude, Copilot, OpenCode, Codex, Jules e An
 | `js/relatorio.js` | análise do turno: `medirTurno` (por passo), `analisarTurno`, gargalo e causas, `habitualDoTurno`, tendências (`RELATORIO` em config); ecrã em `js/relatorio-ui.js` (quatro camadas) |
 | `js/desafios.js` | objetivos de turno, desafios e reconhecimento do hospital (`DESAFIOS` em config, textos em `data/desafios.js`); ecrã em `js/desafios-ui.js` |
 | `js/avatares.js` | avatares em pixel art (traços por hash do índice, roupa por papel) |
-| `js/ui.js` | `atualizarUI`, `switchTab`, `logConsole`, `mostrarToast`, ranking |
+| `js/capa.js` | cena em pixel art do menu inicial (só decoração) |
+| `js/ui.js` | `atualizarUI`, `switchTab`, `logConsole`, `mostrarToast`, reação dos indicadores, equipa de serviço, ranking |
 | `js/ficha.js` | ficha do profissional (janela): atributos, evolução, formação, moral e pedidos; cartões do mercado (observar, negociar) |
 | `js/gestao.js` | ações do jogador: alocação, equipamentos, liderança, mercado, farmácia |
 | `js/mapa.js` | mapa tático animado com planta: salas com alertas, painel de gestão, arrastar profissionais (700 linhas: evitar ler se a tarefa não é o mapa) |

@@ -77,18 +77,41 @@ function iniciarNovoJogo() {
     const modo = document.getElementById('select-modo').value;
     if (CENARIOS[modo]) iniciarCenario(modo);
     document.getElementById('main-menu-overlay').style.display = 'none';
+    esquecerIndicadores();
     atualizarUI();
     sincronizarControlosTurno();
     switchTab('simulacao'); // desenha também a alocação, que só se atualiza ao abrir o separador
     reiniciarMapa();
-    mostrarToast('🚀 Novo Jogo Iniciado com Sucesso!');
+    window.scrollTo({ top: 0 });
+    mostrarToast(`🏥 Bem-vindo ao ${state.hospitalName}. Quando estiveres pronto, inicia o turno.`);
     logConsole('🏥 Hospital assumido sob nova Direção Clínica.', 'success');
+}
+
+// Com um jogo gravado, o botão diz qual é; ao abrir o jogo é essa a ação principal do menu
+function atualizarBotaoCarregar() {
+    let gravado = null;
+    try {
+        gravado = JSON.parse(localStorage.getItem('sns_manager_save'));
+    } catch (e) {} // gravação danificada: carregarJogoSalvo() explica ao carregar
+    const aMeio = !document.getElementById('btn-voltar-jogo').hidden;
+    const carregar = document.getElementById('btn-load-game');
+    const turno = (gravado?.turnCount || 0) + 1;
+    carregar.textContent = gravado?.hospitalName
+        ? `${aMeio ? 'Carregar' : 'Continuar'}: ${gravado.hospitalName}, turno ${turno}`
+        : 'Carregar jogo gravado';
+    const principal = gravado && !aMeio;
+    carregar.className = principal ? 'btn-success' : 'btn-secondary';
+    const novo = document.getElementById('btn-novo-jogo');
+    novo.className = principal || aMeio ? 'btn-secondary' : 'btn-success';
+    if (principal) novo.before(carregar);
+    else carregar.before(novo);
 }
 
 // Aberto a meio de um jogo, o menu para o turno e deixa voltar sem perder nada.
 function abrirMenuInicial() {
     pausarPorJanela();
     document.getElementById('btn-voltar-jogo').hidden = false;
+    atualizarBotaoCarregar();
     document.getElementById('main-menu-overlay').style.display = 'flex';
     document.getElementById('btn-voltar-jogo').focus();
 }
@@ -255,6 +278,8 @@ function alternarFerramentasTeste() {
 // Inicialização imediata ao carregar a página
 window.onload = () => {
     prepararBotoesCafe();
+    desenharCapa();
+    atualizarBotaoCarregar();
     inicializarPickerAvatares();
     preencherSelecaoHospital();
     preencherModosJogo();

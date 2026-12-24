@@ -56,6 +56,7 @@ function mostrarRelatorioTurno(r) {
 function abrirRelatorio() {
     if (!ultimoRelatorio) return;
     pausarPorJanela();
+    document.getElementById('toast-container').replaceChildren(); // os avisos do turno tapavam os botões do relatório
     document.getElementById('relatorio-conteudo').innerHTML = htmlRelatorio(ultimoRelatorio);
     document.getElementById('chk-relatorio-auto').checked = relatorioAuto();
     const ov = document.getElementById('relatorio-overlay');
@@ -66,6 +67,7 @@ function abrirRelatorio() {
 
 function fecharRelatorio() {
     document.getElementById('relatorio-overlay').hidden = true;
+    reagirIndicadores();
     retomarDaJanela();
     devolverFoco();
 }

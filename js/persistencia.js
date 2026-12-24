@@ -164,6 +164,7 @@ function carregarJogoSalvo() {
         recalcularCapacidades();
         mudarTema(state.theme || 'theme-noite');
         document.getElementById('main-menu-overlay').style.display = 'none';
+        esquecerIndicadores();
         atualizarUI();
         // Redesenha o separador aberto; com um turno em curso, as áreas de gestão dão lugar à urgência
         const aberto = document.querySelector('.tab-content.active')?.id.replace('tab-', '') || 'simulacao';

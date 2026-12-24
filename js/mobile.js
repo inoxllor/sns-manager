@@ -43,7 +43,7 @@ function alternarMais(abrir) {
 document.addEventListener('keydown', (e) => {
     if (e.key !== 'Escape' || janelaAberta()) return;
     alternarMais(false);
-    if (ecraPequeno() && zonaSelecionada) fecharPainelMapa();
+    if (zonaSelecionada) fecharPainelMapa();
 });
 document.addEventListener('click', (e) => {
     // Tocar fora da folha fecha-a, e as ações dela também (exceto mudar o tema ou o tamanho do texto)

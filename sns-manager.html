@@ -15,21 +15,29 @@
 
 <!-- MENU INICIAL OVERLAY -->
 <div id="main-menu-overlay">
-    <div class="menu-card">
-        <h1>🏥 SNS Manager</h1>
-        <p>Centro Tático de Gestão de Urgências Hospitalares</p>
+    <div class="menu-card menu-inicial">
+        <header class="menu-capa">
+            <div id="menu-cena" class="menu-cena"></div>
+            <h1>SNS Manager</h1>
+            <p>Dirige a urgência de um hospital português. Cada turno conta.</p>
+        </header>
+        <div class="menu-campos">
+            <label for="input-director-name">O teu nome</label>
+            <input type="text" id="input-director-name" placeholder="Ex.: Dr. Fernando Araújo" value="Dr. Henrique Vasconcelos">
 
-        <div style="display:flex; flex-direction:column; gap:12px;">
-            <label style="font-size:0.8rem; font-weight:700; color:var(--text-muted);" for="input-director-name">NOME DO DIRECTOR HOSPITALAR:</label>
-            <input type="text" id="input-director-name" placeholder="Ex: Dr. Fernando Araújo" value="Dr. Henrique Vasconcelos">
-
-            <label style="font-size:0.8rem; font-weight:700; color:var(--text-muted);" id="avatar-label">ESCOLHA O SEU AVATAR EM PIXELART:</label>
+            <span class="menu-rotulo" id="avatar-label">O teu avatar</span>
             <div class="avatar-grid" id="avatar-picker" role="radiogroup" aria-labelledby="avatar-label"></div>
 
-            <label style="font-size:0.8rem; font-weight:700; color:var(--text-muted);" for="select-hospital">SELECIONAR UNIDADE HOSPITALAR:</label>
+            <label for="select-hospital">Hospital</label>
             <select id="select-hospital"></select>
 
-            <label style="font-size:0.8rem; font-weight:700; color:var(--text-muted);" for="select-theme">TEMA VISUAL INICIAL:</label>
+            <label for="select-modo">Modo de jogo</label>
+            <select id="select-modo" onchange="renderizarModoJogo()">
+                <option value="carreira">Carreira livre (sem fim)</option>
+            </select>
+            <div id="modo-desc" class="modo-desc"></div>
+
+            <label for="select-theme">Aspeto do jogo</label>
             <select id="select-theme" onchange="mudarTema(this.value)">
                 <optgroup label="Escuros">
                     <option value="theme-noite">Noite (recomendado)</option>
@@ -45,15 +53,11 @@
                     <option value="theme-papel">Papel</option>
                 </optgroup>
             </select>
-
-            <label style="font-size:0.8rem; font-weight:700; color:var(--text-muted);" for="select-modo">MODO DE JOGO:</label>
-            <select id="select-modo" onchange="renderizarModoJogo()">
-                <option value="carreira">Carreira livre (sem fim)</option>
-            </select>
-            <div id="modo-desc" class="modo-desc"></div>
-            <button class="btn-success" id="btn-voltar-jogo" type="button" onclick="fecharMenuInicial()" hidden>↩️ Voltar ao jogo</button>
-            <button class="btn-success" onclick="iniciarNovoJogo()">▶️ Iniciar Novo Jogo</button>
-            <button class="btn-secondary" id="btn-load-game" onclick="carregarJogoSalvo()">📂 Carregar Jogo Salvo</button>
+        </div>
+        <div class="menu-acoes">
+            <button class="btn-success" id="btn-voltar-jogo" type="button" onclick="fecharMenuInicial()" hidden>Voltar ao jogo</button>
+            <button class="btn-secondary" id="btn-load-game" type="button" onclick="carregarJogoSalvo()">Carregar jogo gravado</button>
+            <button class="btn-success" id="btn-novo-jogo" type="button" onclick="iniciarNovoJogo()">Começar novo jogo</button>
             <a class="btn-cafe" target="_blank" rel="noopener noreferrer">☕ Buy Me a Coffee</a>
         </div>
     </div>
@@ -216,7 +220,7 @@
 
         <div class="nav-secondary" aria-label="Vistas do Gabinete do Diretor">
             <div class="nav-secondary-group"><span class="nav-secondary-label">Gabinete do Diretor</span>
-                <button class="tab-btn nav-secondary-btn" type="button" onclick="switchTab('gabinete')" aria-label="Abrir o Gabinete do Diretor, incluindo Liderança e escalas">🗓️ Liderança e escalas</button>
+                <button class="tab-btn nav-secondary-btn" type="button" onclick="switchTab('lideranca')" aria-label="Ir para Liderança e escalas, no Gabinete do Diretor">🗓️ Liderança e escalas</button>
             </div>
         </div>
 
@@ -263,7 +267,7 @@
             <div class="clock-block">
                 <div class="clock-row">
                     <span id="t-val" class="clock-time">00:00 / 12:00</span>
-                    <span class="clock-label">Turno de <span id="turno-tipo">dia</span></span>
+                    <span class="clock-label"><span id="turno-icone" aria-hidden="true">☀️</span> Turno de <span id="turno-tipo">dia</span></span>
                 </div>
                 <span id="turno-estado" class="turno-estado" role="status" data-fase="parado">Turno parado</span>
                 <div id="cenario-badge" class="cenario-badge" hidden></div>
@@ -289,7 +293,7 @@
         </button>
 
         <details id="turno-registo" class="card log-card turno-registo-sticky" data-recolher-mobile open>
-            <summary class="card-header"><span>Registo do turno</span><span id="registo-ultimo" class="registo-ultimo" aria-hidden="true"></span><span class="registo-hint">Recolher / expandir</span></summary>
+            <summary class="card-header"><span>Registo do turno</span> <span id="registo-ultimo" class="registo-ultimo" aria-hidden="true"></span><span class="registo-hint">Recolher / expandir</span></summary>
             <div class="console-box" id="console-log" role="log" aria-live="polite" aria-relevant="additions"></div>
         </details>
 
@@ -302,119 +306,55 @@
             <button type="button" data-vista="equipa" aria-pressed="false" onclick="abrirVistaUrgencia('equipa')">Equipa</button>
             <button type="button" data-vista="recursos" aria-pressed="false" onclick="abrirVistaUrgencia('recursos')">Recursos</button>
         </div>
+        <div class="section-head salas-titulo">
+            <h2>Salas por prioridade (Manchester)</h2>
+            <span><a href="#tab-alocacao" onclick="switchTab('alocacao'); return false;">Gerir recursos humanos e logísticos</a></span>
+        </div>
+        <div class="heatmap-grid">
+            <div class="room-card" id="room-reanima">
+                <div class="room-title"><span><i class="tri-dot tri-reanima"></i><button type="button" class="room-abrir" onclick="selecionarZona('reanima')" title="Ver e gerir esta sala">Reanimação</button></span><span id="cap-reanima" class="room-cap">0/2</span></div>
+                <div class="heat-indicator"><div class="heat-fill tri-reanima" id="heat-reanima"></div></div>
+                <div class="room-stats">
+                    <div>Ocupação<b id="pct-reanima">0%</b></div>
+                    <div title="Emergente: tempo médio desde a triagem até sair da sala, neste turno">Tempo médio<b id="tempo-reanima">—</b></div>
+                    <div>Equipa<b id="equipa-reanima">0</b></div>
+                </div>
+            </div>
+            <div class="room-card" id="room-laranja">
+                <div class="room-title"><span><i class="tri-dot tri-laranja"></i><button type="button" class="room-abrir" onclick="selecionarZona('laranja')" title="Ver e gerir esta sala">Laranjas</button></span><span id="cap-laranja" class="room-cap">0/6</span></div>
+                <div class="heat-indicator"><div class="heat-fill tri-laranja" id="heat-laranja"></div></div>
+                <div class="room-stats">
+                    <div>Ocupação<b id="pct-laranja">0%</b></div>
+                    <div title="Muito urgente: tempo médio desde a triagem até sair da sala, neste turno">Tempo médio<b id="tempo-laranja">—</b></div>
+                    <div>Equipa<b id="equipa-laranja">0</b></div>
+                </div>
+                <div id="cama-laranja" class="room-cama" title="Doentes com decisão de internamento à espera de cama: ocupam macas desta sala" hidden></div>
+            </div>
+            <div class="room-card" id="room-amarelo">
+                <div class="room-title"><span><i class="tri-dot tri-amarelo"></i><button type="button" class="room-abrir" onclick="selecionarZona('amarelo')" title="Ver e gerir esta sala">Amarelos</button></span><span id="cap-amarelo" class="room-cap">0/12</span></div>
+                <div class="heat-indicator"><div class="heat-fill tri-amarelo" id="heat-amarelo"></div></div>
+                <div class="room-stats">
+                    <div>Ocupação<b id="pct-amarelo">0%</b></div>
+                    <div title="Urgente: tempo médio desde a triagem até sair da sala, neste turno">Tempo médio<b id="tempo-amarelo">—</b></div>
+                    <div>Equipa<b id="equipa-amarelo">0</b></div>
+                </div>
+                <div id="cama-amarelo" class="room-cama" title="Doentes com decisão de internamento à espera de cama: ocupam macas desta sala" hidden></div>
+            </div>
+            <div class="room-card" id="room-verde">
+                <div class="room-title"><span><i class="tri-dot tri-verde"></i><button type="button" class="room-abrir" onclick="selecionarZona('verde')" title="Ver e gerir esta sala">Verdes</button></span><span id="cap-verde" class="room-cap">0/20</span></div>
+                <div class="heat-indicator"><div class="heat-fill tri-verde" id="heat-verde"></div></div>
+                <div class="room-stats">
+                    <div>Ocupação<b id="pct-verde">0%</b></div>
+                    <div title="Pouco urgente: tempo médio desde a triagem até sair da sala, neste turno">Tempo médio<b id="tempo-verde">—</b></div>
+                    <div>Equipa<b id="equipa-verde">0</b></div>
+                </div>
+                <div id="cama-verde" class="room-cama" title="Doentes com decisão de internamento à espera de cama: ocupam macas desta sala" hidden></div>
+            </div>
+        </div>
         <div class="ops-layout">
             <div class="ops-main">
-                <div class="section-head salas-titulo">
-                    <h2>Salas por prioridade (Manchester)</h2>
-                    <span><a href="#tab-alocacao" onclick="switchTab('alocacao'); return false;">Gerir recursos humanos e logísticos</a></span>
-                </div>
-                <div class="heatmap-grid">
-                    <div class="room-card" id="room-reanima">
-                        <div class="room-title"><span><i class="tri-dot tri-reanima"></i>Reanimação</span><span id="cap-reanima" class="room-cap">0/2</span></div>
-                        <div class="heat-indicator"><div class="heat-fill tri-reanima" id="heat-reanima"></div></div>
-                        <div class="room-stats">
-                            <div>Ocupação<b id="pct-reanima">0%</b></div>
-                            <div title="Emergente: tempo médio desde a triagem até sair da sala, neste turno">Tempo médio<b id="tempo-reanima">—</b></div>
-                            <div>Equipa<b id="equipa-reanima">0</b></div>
-                        </div>
-                    </div>
-                    <div class="room-card" id="room-laranja">
-                        <div class="room-title"><span><i class="tri-dot tri-laranja"></i>Laranjas</span><span id="cap-laranja" class="room-cap">0/6</span></div>
-                        <div class="heat-indicator"><div class="heat-fill tri-laranja" id="heat-laranja"></div></div>
-                        <div class="room-stats">
-                            <div>Ocupação<b id="pct-laranja">0%</b></div>
-                            <div title="Muito urgente: tempo médio desde a triagem até sair da sala, neste turno">Tempo médio<b id="tempo-laranja">—</b></div>
-                            <div>Equipa<b id="equipa-laranja">0</b></div>
-                        </div>
-                        <div id="cama-laranja" class="room-cama" title="Doentes com decisão de internamento à espera de cama: ocupam macas desta sala" hidden></div>
-                    </div>
-                    <div class="room-card" id="room-amarelo">
-                        <div class="room-title"><span><i class="tri-dot tri-amarelo"></i>Amarelos</span><span id="cap-amarelo" class="room-cap">0/12</span></div>
-                        <div class="heat-indicator"><div class="heat-fill tri-amarelo" id="heat-amarelo"></div></div>
-                        <div class="room-stats">
-                            <div>Ocupação<b id="pct-amarelo">0%</b></div>
-                            <div title="Urgente: tempo médio desde a triagem até sair da sala, neste turno">Tempo médio<b id="tempo-amarelo">—</b></div>
-                            <div>Equipa<b id="equipa-amarelo">0</b></div>
-                        </div>
-                        <div id="cama-amarelo" class="room-cama" title="Doentes com decisão de internamento à espera de cama: ocupam macas desta sala" hidden></div>
-                    </div>
-                    <div class="room-card" id="room-verde">
-                        <div class="room-title"><span><i class="tri-dot tri-verde"></i>Verdes</span><span id="cap-verde" class="room-cap">0/20</span></div>
-                        <div class="heat-indicator"><div class="heat-fill tri-verde" id="heat-verde"></div></div>
-                        <div class="room-stats">
-                            <div>Ocupação<b id="pct-verde">0%</b></div>
-                            <div title="Pouco urgente: tempo médio desde a triagem até sair da sala, neste turno">Tempo médio<b id="tempo-verde">—</b></div>
-                            <div>Equipa<b id="equipa-verde">0</b></div>
-                        </div>
-                        <div id="cama-verde" class="room-cama" title="Doentes com decisão de internamento à espera de cama: ocupam macas desta sala" hidden></div>
-                    </div>
-                </div>
-
-                <div class="card fluxo-card">
-                    <div class="card-header"><span>Fluxo do doente</span><button type="button" class="btn-secondary btn-mini map-context-link" onclick="switchTab('tactical')" aria-label="Abrir mapa tático do serviço">Abrir mapa tático →</button></div>
-                    <div class="flow-strip">
-                        <div class="flow-step"><span>Admissão</span><b id="ops-admissao">0</b></div>
-                        <div class="flow-step"><span>Triagem</span><b id="ops-triagem">0</b></div>
-                        <div class="flow-step" title="Tempo médio à espera de triagem e de vaga, neste turno"><span>Espera à entrada</span><b id="ops-espera-triagem">—</b></div>
-                        <div class="flow-step"><span>Em tratamento</span><b id="ops-urgencia">0</b></div>
-                        <div class="flow-step"><span>Altas no turno</span><b id="ops-altas" class="kpi-good">0</b></div>
-                        <div class="flow-step"><span>Internados</span><b id="ops-internados">0</b></div>
-                        <div class="flow-step" title="Doentes à espera de cama de internamento (ocupam macas)"><span>À espera de cama</span><b id="ops-cama">0</b></div>
-                        <div class="flow-step"><span title="Doentes que morreram por espera excessiva ou sem médico na Reanimação">Mortes</span><b id="ops-perdidos">0</b></div>
-                    </div>
-                </div>
-
-                <div class="card equipa-card">
-                    <div class="card-header"><span>Equipa de serviço</span><a href="#" onclick="switchTab('gabinete'); return false;">Ver escalas</a></div>
-                    <div id="active-staff" class="staff-grid"></div>
-                </div>
-            </div>
-
-            <aside class="ops-side">
-                <section id="primeiros-passos" class="card primeiros-passos" hidden>
-                    <div class="card-header"><span>Primeiros passos</span><button class="btn-secondary btn-mini" onclick="fecharPrimeirosPassos()">Fechar</button></div>
-                    <ol>
-                        <li><a href="#" onclick="switchTab('mercado'); return false;">Recrutamento</a>: a equipa inicial chega para o 1.º turno; aqui vês quem podes contratar.</li>
-                        <li><a href="#" onclick="switchTab('alocacao'); return false;">Alocação</a>: cada sala precisa do seu papel (médico na Reanimação, enfermeiros na triagem).</li>
-                        <li><strong>Iniciar turno</strong> no topo do ecrã (ou barra de espaço): o mesmo botão pausa e retoma. Segue a barra <em>Gargalo</em> no topo e, no fim, lê o relatório do turno.</li>
-                    </ol>
-                </section>
-                <section class="card objetivo-card">
-                    <div class="card-header"><span>🎯 Objetivo do turno</span></div>
-                    <div id="objetivo-turno"></div>
-                </section>
-                <section class="card turno-card">
-                    <div class="card-header"><span>Próximas horas</span></div>
-                    <p id="previsao-turno" class="previsao-turno"></p>
-                    <label class="check-label">
-                        <input type="checkbox" id="chk-auto-fluxo" onchange="setAutoFluxo(this.checked)">
-                        Abrir o mapa tático ao iniciar o turno
-                    </label>
-                </section>
-                <section class="card alertas-card">
-                    <div class="card-header"><span>Alertas</span><span id="ops-alertas-n" class="alert-count">0</span></div>
-                    <ul id="ops-alertas" class="alert-list"></ul>
-                </section>
-            </aside>
-        </div>
-    <section id="tab-tactical" class="ops-integrated-section" aria-labelledby="ops-map-title"><div class="section-head"><h2 id="ops-map-title">Mapa táctico e fluxo em tempo real</h2><span>Operação da urgência</span></div><div class="card">
-            <div class="card-header">
-                <span>🗺️ Mapa do Serviço de Urgência — Fluxo em Tempo Real</span>
-                <span id="ed-clock" class="ed-clock">⏱️ 00:00 / 12:00</span>
-            </div>
-            <div class="ed-progress"><div id="ed-progress-fill" class="ed-progress-fill"></div></div>
-            <div class="ed-flow-strip" aria-label="Fluxo de doentes em tempo real">
-                <div class="ed-flow-stage"><span class="ed-flow-label">Entrada</span><strong id="flow-stage-admissao">0</strong><small>admissão</small></div>
-                <span class="ed-flow-arrow" aria-hidden="true">→</span>
-                <button class="ed-flow-stage" type="button" onclick="selecionarZona('triagem')"><span class="ed-flow-label">Triagem</span><strong id="flow-stage-triagem">0</strong><small>em espera</small></button>
-                <span class="ed-flow-arrow" aria-hidden="true">→</span>
-                <button class="ed-flow-stage priority-reanima" type="button" onclick="selecionarZona('reanima')"><span class="ed-flow-label">🔴 Reanimação</span><strong id="flow-stage-reanima">0</strong><small>críticos</small></button>
-                <button class="ed-flow-stage priority-laranja" type="button" onclick="selecionarZona('laranja')"><span class="ed-flow-label">🟠 Laranja</span><strong id="flow-stage-laranja">0</strong><small>muito urgentes</small></button>
-                <button class="ed-flow-stage priority-amarelo" type="button" onclick="selecionarZona('amarelo')"><span class="ed-flow-label">🟡 Amarelo</span><strong id="flow-stage-amarelo">0</strong><small>urgentes</small></button>
-                <button class="ed-flow-stage priority-verde" type="button" onclick="selecionarZona('verde')"><span class="ed-flow-label">🟢 Verde</span><strong id="flow-stage-verde">0</strong><small>pouco urgentes</small></button>
-                <span class="ed-flow-arrow" aria-hidden="true">→</span>
-                <div class="ed-flow-stage ed-flow-outcome"><span class="ed-flow-label">Alta / Cama</span><strong><span id="flow-stage-altas">0</span> / <span id="flow-stage-camas">0</span></strong><small>altas / internados</small></div>
-            </div>
+    <section id="tab-tactical" class="ops-integrated-section" aria-labelledby="ops-map-title"><div class="card mapa-card">
+            <div class="card-header"><h2 id="ops-map-title">Mapa da urgência</h2><span class="mapa-dica">Clica numa sala para a gerir ou arrasta um profissional</span></div>
             <div class="ed-planta">
                 <div id="ed-map" class="ed-map"></div>
                 <aside id="ed-painel" class="ed-painel" tabindex="-1" aria-live="polite">
@@ -426,7 +366,7 @@
             <details class="seccao-recolhivel" data-recolher-mobile open><summary>Legenda do mapa</summary><div id="ed-legend" class="ed-legend"></div></details>
         </div>
 
-        <details class="card seccao-recolhivel" data-recolher-mobile open>
+        <details class="card seccao-recolhivel">
             <summary class="card-header"><span>📈 Análise do fluxo e recomendações</span></summary>
             <div class="pitch-container">
                 <div class="grid-3">
@@ -495,7 +435,56 @@ var(--border-highlight); border-radius:10px; padding:15px; display:flex; flex-di
                     </div>
                 </div>
             </div>
-        </details></section><section id="tab-alocacao" class="ops-integrated-section" aria-labelledby="ops-resources-title"><div class="section-head"><h2 id="ops-resources-title">Recursos humanos e logísticos</h2><span>Alocação operacional por sector</span></div><div class="grid-2"><div class="card">
+        </details></section>
+
+                <div class="card fluxo-card">
+                    <div class="card-header"><span>Fluxo do doente</span></div>
+                    <div class="flow-strip">
+                        <div class="flow-step"><span>Admissão</span><b id="ops-admissao">0</b></div>
+                        <div class="flow-step"><span>Triagem</span><b id="ops-triagem">0</b></div>
+                        <div class="flow-step" title="Tempo médio à espera de triagem e de vaga, neste turno"><span>Espera à entrada</span><b id="ops-espera-triagem">—</b></div>
+                        <div class="flow-step"><span>Em tratamento</span><b id="ops-urgencia">0</b></div>
+                        <div class="flow-step"><span>Altas no turno</span><b id="ops-altas" class="kpi-good">0</b></div>
+                        <div class="flow-step"><span>Internados</span><b id="ops-internados">0</b></div>
+                        <div class="flow-step" title="Doentes à espera de cama de internamento (ocupam macas)"><span>À espera de cama</span><b id="ops-cama">0</b></div>
+                        <div class="flow-step"><span title="Doentes que morreram por espera excessiva ou sem médico na Reanimação">Mortes</span><b id="ops-perdidos">0</b></div>
+                    </div>
+                </div>
+
+                <div class="card equipa-card">
+                    <div class="card-header"><span>Equipa de serviço</span><a href="#" onclick="switchTab('gabinete'); return false;">Ver escalas</a></div>
+                    <div id="active-staff" class="staff-grid"></div>
+                </div>
+            </div>
+
+            <aside class="ops-side">
+                <section id="primeiros-passos" class="card primeiros-passos" hidden>
+                    <div class="card-header"><span>Primeiros passos</span><button class="btn-secondary btn-mini" onclick="fecharPrimeirosPassos()">Fechar</button></div>
+                    <ol>
+                        <li><a href="#" onclick="switchTab('mercado'); return false;">Recrutamento</a>: a equipa inicial chega para o 1.º turno; aqui vês quem podes contratar.</li>
+                        <li><a href="#" onclick="switchTab('alocacao'); return false;">Alocação</a>: cada sala precisa do seu papel (médico na Reanimação, enfermeiros na triagem).</li>
+                        <li><strong>Iniciar turno</strong> no topo do ecrã (ou barra de espaço): o mesmo botão pausa e retoma. Segue a barra <em>Gargalo</em> no topo e, no fim, lê o relatório do turno.</li>
+                    </ol>
+                </section>
+                <section class="card objetivo-card">
+                    <div class="card-header"><span>🎯 Objetivo do turno</span></div>
+                    <div id="objetivo-turno"></div>
+                </section>
+                <section class="card turno-card">
+                    <div class="card-header"><span>Próximas horas</span></div>
+                    <p id="previsao-turno" class="previsao-turno"></p>
+                    <label class="check-label">
+                        <input type="checkbox" id="chk-auto-fluxo" onchange="setAutoFluxo(this.checked)">
+                        Abrir o mapa tático ao iniciar o turno
+                    </label>
+                </section>
+                <section class="card alertas-card">
+                    <div class="card-header"><span>Alertas</span><span id="ops-alertas-n" class="alert-count">0</span></div>
+                    <ul id="ops-alertas" class="alert-list"></ul>
+                </section>
+            </aside>
+        </div>
+    <section id="tab-alocacao" class="ops-integrated-section" aria-labelledby="ops-resources-title"><div class="section-head"><h2 id="ops-resources-title">Recursos humanos e logísticos</h2><span>Alocação operacional por sector</span></div><div class="grid-2"><div class="card">
                 <div class="card-header">
                     <span>👥 Alocação de Pessoal por Sector</span>
                     <span style="font-size:0.7rem; color:var(--accent-emerald);">Vários profissionais por sector · rácio e capacidade</span>
@@ -516,7 +505,7 @@ var(--border-highlight); border-radius:10px; padding:15px; display:flex; flex-di
             </div>
         </div></div></section></div><div id="tab-gabinete" class="tab-content">
         <section class="card director-overview" aria-labelledby="director-overview-title">
-            <div class="card-header"><span id="director-overview-title">Visão global do Diretor</span><span class="liga-regra">Resumo do estado actual</span></div>
+            <div class="card-header"><span id="director-overview-title">Visão global do Diretor</span></div>
             <div class="director-overview-grid">
                 <div class="director-overview-item"><span>Orçamento</span><strong id="director-overview-budget">—</strong></div>
                 <div class="director-overview-item"><span>Reputação</span><strong id="director-overview-reputation">—</strong></div>
@@ -525,7 +514,6 @@ var(--border-highlight); border-radius:10px; padding:15px; display:flex; flex-di
                 <div class="director-overview-item"><span>À espera de cama</span><strong id="director-overview-beds">—</strong></div>
                 <div class="director-overview-item"><span>Stock da farmácia</span><strong id="director-overview-pharmacy">—</strong></div>
             </div>
-            <p class="director-overview-note">Indicadores existentes no jogo; os valores são actualizados com a interface e não introduzem novas regras de avaliação.</p>
         </section>
         <div class="grid-2">
             <div class="card">
@@ -780,6 +768,7 @@ var(--border-highlight); border-radius:10px; padding:15px; display:flex; flex-di
 <script src="js/simulacao.js"></script>
 <script src="js/persistencia.js"></script>
 <script src="js/avatares.js"></script>
+<script src="js/capa.js"></script>
 <script src="js/ui.js"></script>
 <script src="js/alertas-ui.js"></script>
 <script src="js/relatorio-ui.js"></script>

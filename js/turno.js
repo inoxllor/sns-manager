@@ -162,8 +162,8 @@ function concluirTurno() {
     mostrarToast(`🏁 Turno finalizado · Saldo ${r.saldoTurno >= 0 ? '+' : ''}€${r.saldoTurno.toLocaleString('pt-PT')}`);
     motivoPausa = null;
     sincronizarControlosTurno();
+    mostrarRelatorioTurno(r); // antes do ecrã: o ganho ou a perda do turno só se mostra ao fechar o relatório
     atualizarUI();
-    mostrarRelatorioTurno(r);
 }
 
 // --- PAUSA ---
