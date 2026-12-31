@@ -4,3 +4,6 @@ Thumbs.db
 .vscode/
 .idea/
 node_modules/
+_site/
+lighthouse-relatorios/
+.lighthouseci/

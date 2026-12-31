@@ -1,0 +1,44 @@
+# Acessibilidade, desempenho, boas práticas e SEO em emulação de telemóvel. Só informa: nunca bloqueia o PR.
+name: Lighthouse (telemóvel)
+
+on:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  lighthouse:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      - name: Montar o site como é publicado
+        run: |
+          mkdir _site
+          cp -r index.html sns-manager.html sns-manager.css js data _site/
+      - name: Lighthouse
+        run: npx -y @lhci/cli@0.14.x autorun
+      - name: Resumo
+        if: always()
+        run: |
+          node -e '
+          const fs=require("fs");const f="lighthouse-relatorios/manifest.json";
+          if(!fs.existsSync(f)){console.log("Sem relatórios.");process.exit(0)}
+          const p=(v)=>v==null?"–":Math.round(v*100);
+          let s="## Lighthouse (telemóvel)\n\n| Página | Desempenho | Acessibilidade | Boas práticas | SEO |\n|---|---|---|---|---|\n";
+          for(const r of JSON.parse(fs.readFileSync(f))){const c=r.summary;s+=`| ${new URL(r.url).pathname} | ${p(c.performance)} | ${p(c.accessibility)} | ${p(c["best-practices"])} | ${p(c.seo)} |\n`}
+          console.log(s);fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY,s);'
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: lighthouse-relatorios
+          path: lighthouse-relatorios/
+          retention-days: 14
