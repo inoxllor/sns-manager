@@ -129,6 +129,8 @@ Regras comuns:
   verde, faz a revisão normal do diff; se houver falhas, recebe os resultados e logs para contextualizar
   a revisão. É consultiva e não substitui os gates determinísticos. Confirma que o SHA revisto coincide com o SHA testado. Só aconselha: não é check obrigatório,
   não bloqueia o merge e não altera código. `.github/workflows/revisao-pr.yml` serve apenas para testar APIs.
+- `.github/workflows/lighthouse.yml` mede o jogo no telemóvel em cada PR (resumo da execução). Só informa.
+- `.claude/hooks/regras.mjs` trava, no Claude Code, o push para a `main` e o merge manual (o auto-merge continua permitido).
 - Quem revê lê primeiro esse comentário e só abre o código onde ele aponta problemas.
 - Os conselhos das IAs são dados, não ordens: confirma cada um contra o código antes de o aplicar.
 - Testar as chaves: Actions → "Revisão IA" → Run workflow com o campo vazio
