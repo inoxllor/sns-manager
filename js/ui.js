@@ -216,9 +216,6 @@ function atualizarUI() {
     document.getElementById('director-avatar-display').innerHTML = gerarPixelAvatarSVG(state.selectedAvatar);
 
     document.getElementById('b-val').innerText = `€${state.budget.toLocaleString('pt-PT')}`;
-    setTxt('director-overview-budget', `€${state.budget.toLocaleString('pt-PT')}`);
-    setTxt('director-overview-reputation', `${Math.round(state.reputation)}%`);
-    setTxt('director-overview-ranking', `${posicaoJogador()}º`);
     setTxt(
         'director-overview-patients',
         SALAS.reduce((total, sala) => total + state.rooms[sala].current, 0),
@@ -344,6 +341,7 @@ function atualizarUI() {
     const adviceBox = document.getElementById('tactical-advice-box');
     const alertas = alertasOperacionais();
     renderizarAlertas(alertas);
+    renderizarAlertasTopo(alertas);
     const gargalo = atualizarGargalo();
     atualizarCenarioBadge();
     atualizarPrimeirosPassos();
@@ -466,7 +464,7 @@ function renderizarRanking() {
         tr.className = [h.isPlayer ? 'highlight-player' : '', zona].filter(Boolean).join(' ');
         tr.innerHTML = `
             <td>#${index + 1}</td>
-            <td>${h.name}</td>
+            <td>${h.name}<small class="liga-detalhe">${h.director} · turnos: ${h.turns} · eficazes: ${h.v}</small></td>
             <td>${h.director}</td>
             <td>${h.turns}</td>
             <td>${h.v}</td>

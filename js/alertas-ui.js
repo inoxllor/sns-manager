@@ -71,6 +71,43 @@ function renderizarAlertas(alertas) {
     }
 }
 
+// Alertas graves ao lado do gargalo, à vista em qualquer ecrã. O sector que a barra já explica não se repete.
+// Os botões atualizam-se no lugar, pela mesma razão da lista.
+function renderizarAlertasTopo(alertas) {
+    const caixa = document.getElementById('alertas-topo');
+    if (!caixa) return;
+    const naBarra = `sector:${gargaloDominante().sectorId}`;
+    const graves = alertas.filter((a) => a.gravidade !== 'aviso' && a.id !== naBarra);
+    const itens = graves.slice(0, ALERTAS.maxTopo).map((a) => ({ id: a.id, texto: a.titulo, acao: () => executarAcaoAlerta(a.acoes[0]) }));
+    const resto = graves.length - itens.length;
+    if (resto > 0) itens.push({ id: 'resto', texto: `+${resto}`, nome: `Ver mais ${resto} alerta(s) grave(s)`, acao: verTodosAlertas });
+    const existentes = new Map([...caixa.children].map((b) => [b.dataset.id, b]));
+    itens.forEach((item, i) => {
+        let b = existentes.get(item.id);
+        existentes.delete(item.id);
+        if (!b) {
+            b = document.createElement('button');
+            b.type = 'button';
+            b.className = 'alerta-topo';
+            b.dataset.id = item.id;
+        }
+        if (b.textContent !== item.texto) b.textContent = item.texto;
+        if (item.nome) b.setAttribute('aria-label', item.nome);
+        b.onclick = item.acao;
+        if (caixa.children[i] !== b) caixa.insertBefore(b, caixa.children[i] || null);
+    });
+    existentes.forEach((b) => {
+        b.remove();
+    });
+    caixa.hidden = !itens.length;
+}
+
+function verTodosAlertas() {
+    switchTab('simulacao');
+    mudarVistaUrgencia('resumo');
+    document.querySelector('.alertas-card').scrollIntoView({ block: 'center' });
+}
+
 // Chamado em cada passo do turno: só fala dos alertas novos ou que pioraram. Os críticos aparecem
 // também como notificação, com o botão da ação. jaAvisado = sector que a pausa inteligente já explicou.
 function notificarAlertasNovos(alertas, jaAvisado = null) {

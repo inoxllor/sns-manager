@@ -486,8 +486,7 @@ function sincronizarMapa() {
         }
         const info = document.getElementById('edinfo-' + id);
         if (info) {
-            const filaMCDT = id === 'mcdt' ? ` · ${state.mcdt.fila.length} em fila · ${state.mcdt.emCurso.length} em curso` : '';
-            info.textContent = `${op.equipa.length} prof. · fadiga ${op.fadigaMedia}%${op.alertas.length ? ` · ${op.alertas.length} alerta(s)` : ''}${filaMCDT}`;
+            info.textContent = `${op.equipa.length} prof. · fadiga ${op.fadigaMedia}%${op.alertas.length ? ` · ${op.alertas.length} alerta(s)` : ''}`;
         }
     });
     const folgas = state.staff.filter((s) => estadoEscala(s) === 'folga').length;
@@ -499,6 +498,11 @@ function sincronizarMapa() {
     if (elE) elE.textContent = state.flow.admissao || '';
     const elT = document.getElementById('edcount-triagem');
     if (elT) elT.textContent = state.flow.triagem || '';
+    const elM = document.getElementById('edcount-mcdt');
+    if (elM) {
+        elM.textContent = state.mcdt.fila.length ? `${state.mcdt.fila.length} em fila` : '';
+        elM.title = 'Exames à espera de técnico';
+    }
     const elA = document.getElementById('edcount-altas');
     if (elA) elA.textContent = state.turno.altas || '';
 }
@@ -813,8 +817,11 @@ function renderizarPainelMapa() {
         (s) => s.role === sec.papelReq && s.assignedSector !== sectorId && s.escala !== 'baixa' && deServico(s),
     );
     const livres = state.equipment.filter((e) => !e.sector && EQUIP_CATALOG[e.tipo].sectores.includes(sectorId));
+    // Triagem com fila e sem ninguém que a reforce: a saída que resta durante o turno
+    const desvio = sectorId === 'triagem' && op.gravidade && !sugestaoReforco('triagem') ? vizinhoParaDesvio() : null;
     const chave = JSON.stringify([
         sectorId,
+        desvio?.id,
         op.equipa.map((p) => p.id),
         elegiveis.map((p) => p.id),
         candidatosAcao.map((p) => [p.id, p.assignedSector]),
@@ -825,13 +832,16 @@ function renderizarPainelMapa() {
     if (chave === chavePainelMapa) return;
     chavePainelMapa = chave;
     // A lotação conta por hora: alocarNoSector (js/escalas.js) encaixa a escala nas horas com lugar
-    let html = op.equipa.map((p) => `<button class="btn-secondary" onclick="removerAlocacao(${p.id})">Retirar ${p.name}</button>`).join('');
+    let html = desvio
+        ? `<button class="btn-success" onclick="desviarAmbulanciasUI('${desvio.id}')">🚑 Desviar ambulâncias para ${nomeVizinho(desvio.id)} (−${Math.round((1 - REDE.desvio.afluencia) * 100)}% de doentes, ${REDE.desvio.minutos / 60} h)</button>`
+        : '';
+    html += op.equipa.map((p) => `<button class="btn-secondary" onclick="removerAlocacao(${p.id})">Retirar ${p.name}</button>`).join('');
     if (candidatosAcao.length) {
         html += `<div class="ed-acao-rapida"><strong>Acção rápida</strong>${candidatosAcao.map((p) => `<button class="btn-success" onclick="moverProfissionalParaSector(${p.id}, '${sectorId}')">${p.assignedSector ? 'Mover' : 'Colocar'} ${p.name} (${NOME_ROLE[p.role]})</button>`).join('')}</div>`;
     }
     if (elegiveis.length) {
         html += `<label class="ed-painel-campo">Adicionar ${NOME_ROLE[sec.papelReq].toLowerCase()}<select onchange="adicionarAlocacao('${sectorId}', this.value)"><option value="">Escolher…</option>${elegiveis.map((p) => `<option value="${p.id}">${p.name} · exp ${p.exp}% · fadiga ${Math.round(p.fatigue)}%</option>`).join('')}</select></label>`;
-    } else html += `<p class="ed-painel-vazio">Ninguém livre com este perfil. Contrata entre turnos.</p>`;
+    } else if (!candidatosAcao.length) html += `<p class="ed-painel-vazio">Ninguém livre com este perfil. Contrata entre turnos.</p>`;
     html += equipDoSector(sectorId)
         .map(
             (e) =>

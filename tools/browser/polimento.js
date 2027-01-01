@@ -33,6 +33,19 @@ module.exports = async ({ browser, url, erros, captura }) => {
             );
         }
 
+        // Gabinete abre na caixa de entrada e a Liga mostra os pontos sem deslizar a tabela
+        await page.evaluate(() => switchTab('gabinete'));
+        const entrada = await caixa('#gabinete-caixa');
+        const estado = await caixa('.director-overview');
+        verificar(
+            entrada.y < estado.y && entrada.y + entrada.height <= viewport.height,
+            `${nome}: a caixa de entrada não está primeiro, à vista.`,
+        );
+        await page.evaluate(() => switchTab('ranking'));
+        const pontos = await caixa('#ranking-table-body tr:first-child td:last-child');
+        verificar(pontos.x + pontos.width <= viewport.width, `${nome}: os pontos da Liga estão fora do ecrã.`);
+        await page.evaluate(() => switchTab('simulacao'));
+
         // O cartão inteiro abre a sala, também longe do nome
         const cartao = await caixa('#room-verde');
         await page.locator('#room-verde').click({ position: { x: cartao.width - 20, y: cartao.height - 12 } });

@@ -71,6 +71,36 @@ module.exports = async function percursoAlertas({ browser, url, erros, captura }
             assert.equal(await page.locator(alerta(id)).count(), 0, `${nome}: ${id} não desapareceu depois de resolvido.`);
         }
 
+        // Os graves veem-se logo no primeiro ecrã, e o sector que o gargalo já explica não se repete
+        await page.evaluate(() => {
+            state.flow.admissao = limiarFilaTriagem();
+            state.mcdt.fila = [{ id: 1, sala: 'verde', exame: 'imagem', passosRestantes: 2, passosEspera: 26, alertaAtraso: true }];
+            atualizarUI();
+            window.scrollTo(0, 0);
+        });
+        const topo = page.locator('#alertas-topo button');
+        assert.deepEqual(await topo.allTextContents(), ['MCDT: 1 exame atrasado (até 6h30)'], `${nome}: alertas errados no topo.`);
+        const caixaTopo = await topo.boundingBox();
+        verificar(caixaTopo.y + caixaTopo.height < 300, `${nome}: o alerta grave não está no topo do ecrã.`);
+        await premir('#alertas-topo button');
+        assert.equal(await page.evaluate(() => zonaSelecionada), 'mcdt', `${nome}: o alerta do topo não abriu os exames.`);
+
+        // Triagem sem reforço: o painel mostra o alerta e a saída que resta, e ela funciona
+        await page.evaluate(() => {
+            const fica = pessoalDoSector('triagem')[0].id;
+            state.staff.forEach((p) => {
+                if (p.role === 'enfermeiro' && p.id !== fica) p.escala = 'baixa';
+            });
+            selecionarZona('triagem');
+            atualizarUI();
+        });
+        const painel = await page.locator('#ed-painel').innerText();
+        verificar(/doentes na fila/.test(painel) && !/Sem alertas/.test(painel), `${nome}: o painel da triagem contradiz o alerta.`);
+        await premir('#ed-painel button[onclick^="desviarAmbulanciasUI"]');
+        verificar(await page.evaluate(() => !!state.rede.desvio), `${nome}: o desvio de ambulâncias não começou.`);
+        await acalmar(page);
+        verificar(!(await page.locator('#alertas-topo').isVisible()), `${nome}: o topo ficou com alertas já resolvidos.`);
+
         // Pessoas: a ficha abre, para o turno e devolve-o ao fechar
         await page.evaluate(() => {
             state.staff[0].fatigue = 90;

@@ -528,6 +528,7 @@ const ALERTAS = {
     horasTarefeiroAviso: 6, // horas do próximo turno pagas a tarefeiros a partir das quais se avisa
     cargaParaCeder: 0.5, // um sector com metade da lotação ou menos pode ceder o seu único profissional
     maxAcoes: 3, // botões por alerta
+    maxTopo: 2, // alertas graves ao lado do gargalo, no topo do ecrã; os outros contam-se num botão
 };
 
 // --- INTERNAMENTO E BOARDING (processarInternamento em js/simulacao.js) ---
