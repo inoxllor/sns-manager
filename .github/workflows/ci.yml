@@ -41,7 +41,7 @@ jobs:
           fi
       - name: Disponibilizar patch do Biome
         if: always() && steps.biome_fix.outputs.patch_created == 'true'
-        uses: actions/upload-artifact@v5
+        uses: actions/upload-artifact@v7
         with:
           name: biome-fix-patch
           path: ${{ runner.temp }}/biome-fix.patch
@@ -90,7 +90,7 @@ jobs:
         run: npm run testar:browser -- --turnos 1 --capturas browser-capturas
       - name: Publicar capturas para auditoria visual
         if: always() && steps.browser_test.outcome == 'success'
-        uses: actions/upload-artifact@v5
+        uses: actions/upload-artifact@v7
         with:
           name: browser-capturas
           path: browser-capturas/*.jpg
