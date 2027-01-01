@@ -314,9 +314,12 @@
         </header>
 
         <!-- Gargalo dominante (gargaloDominante em js/regras.js): sempre visível, abre o mapa tático -->
+        <div class="barra-pressao">
         <button id="gargalo-bar" class="gargalo-bar" onclick="abrirGargalo()" title="Recurso que mais limita a urgência agora. Abre a sala no mapa.">
             <span class="gargalo-label">Gargalo</span><span id="gargalo-texto">—</span>
         </button>
+        <div id="alertas-topo" class="alertas-topo" role="group" aria-label="Alertas graves" hidden></div>
+        </div>
 
         <details id="turno-registo" class="card log-card turno-registo-sticky" data-recolher-mobile open>
             <summary class="card-header"><span>Registo do turno</span> <span id="registo-ultimo" class="registo-ultimo" aria-hidden="true"></span><span class="registo-hint">Recolher / expandir</span></summary>
@@ -543,17 +546,6 @@ var(--border-highlight); border-radius:10px; padding:15px; display:flex; flex-di
             <button type="button" class="active" data-vista="decisoes" aria-pressed="true" onclick="abrirVistaGabinete('decisoes')">Decisões e objetivos</button>
             <button type="button" data-vista="lideranca" aria-pressed="false" onclick="abrirVistaGabinete('lideranca')">Liderança e escalas</button>
         </div>
-        <section class="card director-overview" aria-labelledby="director-overview-title">
-            <div class="card-header"><span id="director-overview-title">Visão global do Diretor</span></div>
-            <div class="director-overview-grid">
-                <div class="director-overview-item"><span>Orçamento</span><strong id="director-overview-budget">—</strong></div>
-                <div class="director-overview-item"><span>Reputação</span><strong id="director-overview-reputation">—</strong></div>
-                <div class="director-overview-item"><span>Posição na Liga</span><strong id="director-overview-ranking">—</strong></div>
-                <div class="director-overview-item"><span>Doentes em atendimento</span><strong id="director-overview-patients">—</strong></div>
-                <div class="director-overview-item"><span>À espera de cama</span><strong id="director-overview-beds">—</strong></div>
-                <div class="director-overview-item"><span>Stock da farmácia</span><strong id="director-overview-pharmacy">—</strong></div>
-            </div>
-        </section>
         <div class="grid-2">
             <div style="display:flex; flex-direction:column; gap:16px;">
             <div class="card">
@@ -564,6 +556,14 @@ var(--border-highlight); border-radius:10px; padding:15px; display:flex; flex-di
                 <div id="gabinete-pedidos" class="gabinete-lista"></div>
                 <div id="gabinete-caixa" class="gabinete-lista"></div>
             </div>
+            <section class="card director-overview" aria-labelledby="director-overview-title">
+                <div class="card-header"><span id="director-overview-title">Estado do hospital</span></div>
+                <div class="director-overview-grid">
+                    <div class="director-overview-item"><span>Doentes em atendimento</span><strong id="director-overview-patients">—</strong></div>
+                    <div class="director-overview-item"><span>À espera de cama</span><strong id="director-overview-beds">—</strong></div>
+                    <div class="director-overview-item"><span>Stock da farmácia</span><strong id="director-overview-pharmacy">—</strong></div>
+                </div>
+            </section>
             <div class="card">
                 <div class="card-header"><span>🏗️ Obras do hospital</span></div>
                 <div id="gabinete-obras"></div>
@@ -711,10 +711,10 @@ var(--border-highlight); border-radius:10px; padding:15px; display:flex; flex-di
                 <span id="liga-regra" class="liga-regra"></span>
             </div>
             <div style="overflow-x:auto;" tabindex="0" role="region" aria-label="Classificação da Liga SNS">
-                <table class="ranking-table">
+                <table class="ranking-table liga-tabela">
                     <thead>
                         <tr>
-                            <th>Posição</th>
+                            <th>Pos.</th>
                             <th>Unidade Hospitalar / ULS</th>
                             <th>Diretor Clínico</th>
                             <th>Turnos</th>

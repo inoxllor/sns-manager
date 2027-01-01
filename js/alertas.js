@@ -34,6 +34,18 @@ function textoReforco(sectorId) {
     return `Sem outro ${PAPEL_POR_EXTENSO[SECTORS[sectorId].papelReq]} disponível agora.`;
 }
 
+// Triagem: sem ninguém para reforçar, ainda se pode cortar as chegadas com um desvio de ambulâncias (js/rede.js)
+function vizinhoParaDesvio() {
+    return state.rede.vizinhos.filter((v) => podeDesviar(v).ok).sort((a, b) => a.carga - b.carga)[0] || null;
+}
+
+function conselhoTriagem() {
+    const reforco = textoReforco('triagem');
+    if (sugestaoReforco('triagem')) return reforco;
+    const v = vizinhoParaDesvio();
+    return `${reforco} ${v ? `Podes desviar ambulâncias para ${nomeVizinho(v.id)}.` : 'Reforça a escala ou contrata entre turnos.'}`;
+}
+
 const abrirSala = (sectorId, rotulo = 'Abrir a sala') => ({ tipo: 'sala', alvo: sectorId, rotulo });
 
 // Um só alerta por sector, com a causa principal no título e as outras no detalhe
@@ -60,7 +72,7 @@ function alertaDoSector(sectorId) {
             tipo: 'triagem',
             gravidade: op.atual >= limiar * ALERTAS.triagemCritica ? 'critico' : op.atual >= limiar ? 'grave' : 'aviso',
             titulo: `Triagem: ${op.atual} doentes na fila`,
-            detalhe: `A equipa tria ${capacidadeTriagem()} por 15 min. ${textoReforco('triagem')}`,
+            detalhe: `A equipa tria ${capacidadeTriagem()} por 15 min. ${conselhoTriagem()}`,
             acoes: [abrirSala('triagem', 'Abrir a triagem')],
         };
     }
@@ -115,15 +127,14 @@ function alertaEscala() {
 
 function alertaMCDT() {
     if (!state.shiftRunning) return null;
-    const atrasados = [...state.mcdt.fila, ...state.mcdt.emCurso].filter((p) => p.alertaAtraso);
-    if (!atrasados.length) return null;
-    const espera = Math.max(...atrasados.map((p) => p.passosEspera)) * 15;
+    const atraso = atrasoMCDT();
+    if (!atraso) return null;
     return {
         id: 'mcdt',
         tipo: 'mcdt',
-        gravidade: espera >= ALERTAS.mcdtGraveMin ? 'grave' : 'aviso',
-        titulo: `MCDT: ${atrasados.length} exame(s) atrasado(s)`,
-        detalhe: `A maior espera é de ${espera} min e os doentes ocupam a sala até ao resultado. ${textoReforco('mcdt')}`,
+        gravidade: atraso.gravidade,
+        titulo: `MCDT: ${atraso.texto}`,
+        detalhe: `Os doentes ocupam a sala até ao resultado. ${textoReforco('mcdt')}`,
         acoes: [abrirSala('mcdt', 'Abrir os exames')],
     };
 }

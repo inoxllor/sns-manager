@@ -87,7 +87,7 @@ function tickSimulacao() {
         switchTab('simulacao');
         selecionarZona(diagnostico.zona);
         logConsole(`⏸️ Pausa inteligente: ${diagnostico.motivo} ${diagnostico.acao}`, 'warn');
-        mostrarToast(`⏸️ ${diagnostico.motivo} ${diagnostico.acao}`);
+        mostrarToast(`⏸️ ${diagnostico.motivo}`); // curto: o que fazer está no registo e no painel que se abriu
     }
     atualizarUI();
     if (state.historias.ativa && !historiaMostrada) abrirHistoria(); // js/historias-ui.js

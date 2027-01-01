@@ -366,3 +366,11 @@ Lista curta para não voltar a discutir. Acrescentar uma linha por decisão nova
 - 2026-12-24: Liderança e escalas dentro do Gabinete (pedido do RG). Deixa de haver entrada própria no menu lateral. O Gabinete
   tem duas vistas no topo, "Decisões e objetivos" e "Liderança e escalas", porque numa só página a escala ficava por baixo de
   todos os cartões. Os alertas e o mapa continuam a abrir a escala diretamente.
+
+- 2027-01-01: Revisão final da interface (pedido do RG; método "UI Finish-Gate Reviewer"). Quatro correções. (1) A pausa por
+  fila na triagem só sugere reforço se houver quem possa ir; senão propõe desviar ambulâncias, com botão no painel, ou
+  remete para a escala entre turnos. O painel da sala usa os mesmos limites dos alertas e deixa de dizer "Sem alertas" com a
+  fila cheia ou exames atrasados. (2) Os alertas graves aparecem ao lado do gargalo, no máximo dois e um "+N", sem repetir
+  o sector que o gargalo já explica; a fila do MCDT tem contador no mapa. (3) No telemóvel a Liga mostra posição,
+  hospital, reputação e pontos; diretor, turnos e turnos eficazes passam para baixo do nome. (4) O Gabinete abre na caixa de
+  entrada; saldo, reputação e Liga só no cabeçalho. Simulação igual antes e depois.

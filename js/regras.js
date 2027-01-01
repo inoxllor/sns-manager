@@ -278,6 +278,16 @@ function estadoOperacional(sectorId) {
     const esperaCama = room ? state.internamento.aguardam[sectorId] || 0 : 0;
     if (esperaCama && max && esperaCama >= max * OPERACAO.camaAviso)
         alertas.push({ gravidade: 'aviso', texto: `${esperaCama} doente(s) à espera de cama de internamento` });
+    // Os mesmos limites dos alertas da urgência: o painel da sala não pode dizer "sem alertas" quando há um
+    if (sectorId === 'triagem') {
+        const limiar = limiarFilaTriagem();
+        if (atual >= limiar * ALERTAS.triagemAviso)
+            alertas.push({ gravidade: atual >= limiar ? 'grave' : 'aviso', texto: `${atual} doentes na fila (limiar ${limiar})` });
+    }
+    if (sectorId === 'mcdt') {
+        const atraso = atrasoMCDT();
+        if (atraso) alertas.push({ gravidade: atraso.gravidade, texto: atraso.texto });
+    }
     if (fadigaMedia > OPERACAO.fadigaAviso) alertas.push({ gravidade: 'aviso', texto: `Equipa com fadiga média de ${fadigaMedia}%` });
     equipa
         .filter((p) => p.fatigue > ESCALA.baixaLimiar)
@@ -397,13 +407,30 @@ function limiarFilaTriagem() {
     return Math.max(8, capacidadeTriagem() * 2);
 }
 
+// Exames à espera há mais do que o limite: quantos, a maior espera (minutos) e a gravidade. null se não houver.
+function atrasoMCDT() {
+    const atrasados = [...state.mcdt.fila, ...state.mcdt.emCurso].filter((p) => p.alertaAtraso);
+    if (!atrasados.length) return null;
+    const espera = Math.max(...atrasados.map((p) => p.passosEspera)) * 15;
+    const n = atrasados.length;
+    return {
+        espera,
+        gravidade: espera >= ALERTAS.mcdtGraveMin ? 'grave' : 'aviso',
+        texto: `${n} ${n === 1 ? 'exame atrasado' : 'exames atrasados'} (até ${textoDuracao(espera)})`,
+    };
+}
+
+function textoDuracao(min) {
+    return min >= 60 ? `${Math.floor(min / 60)}h${String(min % 60).padStart(2, '0')}` : `${min} min`;
+}
+
 function diagnosticoPausaInteligente() {
     const reanimacao = state.rooms.reanima;
     if (reanimacao.current >= reanimacao.max && reanimacao.max > 0) {
         return {
             zona: 'reanima',
             motivo: 'Reanimação atingiu 100% de ocupação.',
-            acao: 'Libertar capacidade na Reanimação ou reforçar a equipa médica.',
+            acao: `Libertar capacidade na Reanimação. ${textoReforco('reanima')}`,
         };
     }
     const filaTriagem = state.flow.admissao + state.flow.triagem;
@@ -412,7 +439,7 @@ function diagnosticoPausaInteligente() {
         return {
             zona: 'triagem',
             motivo: `Fila de triagem atingiu ${filaTriagem} doentes (limiar ${limiarTriagem}).`,
-            acao: 'Reforçar a triagem com um enfermeiro disponível.',
+            acao: conselhoTriagem(), // js/alertas.js: só sugere quem pode mesmo ir
         };
     }
     return null;

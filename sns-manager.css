@@ -1904,7 +1904,7 @@ body.theme-retro .ed-room .ed-room-label::before {
     font-variant-numeric: tabular-nums;
 }
 @media (max-width: 620px) {
-    .director-overview-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .director-overview-item { padding: 8px; }
 }
 
 /* --- CONTROLO DO TURNO: um botão principal e o estado por texto, forma e cor --- */
@@ -2361,3 +2361,32 @@ body.preferencia-movimento-reduzido .capa-ambulancia { animation: none; transfor
 .medalhas-novas { display: grid; gap: 8px; margin: 12px 0; }
 .som-volume { display: flex; align-items: center; gap: 12px; margin-top: 10px; }
 .som-volume input { flex: 1; min-height: 32px; accent-color: var(--accent-cyan); }
+
+/* --- ALERTAS GRAVES NO TOPO: ao lado do gargalo (renderizarAlertasTopo em js/alertas-ui.js) --- */
+.barra-pressao { display: flex; align-items: stretch; background: var(--panel-bg); border-bottom: 1px solid var(--border-color); }
+.barra-pressao .gargalo-bar { flex: 1 1 0; min-width: 0; border-bottom: 0; }
+.alertas-topo { display: flex; align-items: center; gap: 8px; max-width: 60%; padding: 4px 24px 4px 8px; }
+.alertas-topo[hidden] { display: none; }
+.alertas-topo .alerta-topo {
+    min-height: 30px; padding: 4px 10px; background: var(--crit); color: var(--on-crit); border: 0; border-radius: var(--radius-md);
+    font-size: 0.78rem; font-weight: 700; text-align: left;
+}
+@media (max-width: 820px) {
+    .barra-pressao { flex-direction: column; }
+    .barra-pressao .gargalo-bar { flex: none; }
+    .alertas-topo { max-width: none; padding: 0 12px 8px; }
+    .alertas-topo .alerta-topo { flex: 1 1 0; min-height: 44px; }
+    .alertas-topo .alerta-topo[data-id="resto"] { flex: none; text-align: center; }
+}
+
+/* --- LIGA EM ECRÃS PEQUENOS: posição, hospital, reputação e pontos; o resto vai por baixo do nome --- */
+.liga-detalhe { display: none; }
+@media (max-width: 820px) {
+    .liga-tabela { display: table; white-space: normal; }
+    .liga-tabela :is(th, td):is(:nth-child(3), :nth-child(4), :nth-child(5)) { display: none; }
+    .liga-tabela :is(th, td) { padding: 10px 6px; }
+    .liga-tabela th { font-size: 0.68rem; }
+    .liga-tabela td:last-child { white-space: nowrap; }
+    .liga-detalhe { display: block; margin-top: 2px; color: var(--text-muted); font-size: 0.72rem; font-weight: 400; }
+    #tab-ranking .card-header { flex-wrap: wrap; gap: 4px 12px; }
+}
