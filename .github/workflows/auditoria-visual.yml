@@ -57,7 +57,7 @@ jobs:
 
       - name: Obter capturas do Chromium
         if: steps.localizar.outputs.ci_conclusion == 'success'
-        uses: actions/download-artifact@v5
+        uses: actions/download-artifact@v8
         with:
           name: browser-capturas
           path: capturas
